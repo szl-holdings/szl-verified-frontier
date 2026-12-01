@@ -1,0 +1,132 @@
+{
+  "schema": "szl.c.invariants/v1",
+  "plane": "audit/c/",
+  "d_rung_basis": {
+    "main_commit": "2af7690773c553c99a8cc6e3c950aafcc1660088",
+    "frozen_d_base": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d"
+  },
+  "rule": "every witnessed invariant cites the landed receipt and check names that ground it; nothing is asserted from imagination",
+  "invariants": [
+    {
+      "invariant_id": "KV-001",
+      "status": "witnessed_from_D",
+      "statement": "coffee_tmm_1d differential outcomes stay within the frozen D envelope: DIFF_GREEN, 361 points, 0 tolerance failures, certified band holds both sides; platform envelopes are tolerance-bounded and never relabeled as bit-identical.",
+      "grounded_by": {
+        "receipt": "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json",
+        "checks": [
+          "differential_tmm_exit_zero",
+          "tmm_frozen_outcome"
+        ],
+        "observed": "observed=('DIFF_GREEN', 361, 263, 0, True, True) expected=('DIFF_GREEN', 361, 263, 0, True, True) (frozen from ci.yml)"
+      },
+      "blocking_for_cache_impl": true
+    },
+    {
+      "invariant_id": "KV-002",
+      "status": "witnessed_from_D",
+      "statement": "dot_f64 differential is bit-exact on both platforms: DIFF_GREEN 40/40, frozen outcome tuple observed == expected.",
+      "grounded_by": {
+        "receipt": "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json",
+        "checks": [
+          "differential_dot_exit_zero",
+          "dot_frozen_outcome"
+        ],
+        "observed": "observed=(40, 40, [], 'DIFF_GREEN', '40a95d81a98ef607', '40a95d81a98ef607') expected=(40, 40, [], 'DIFF_GREEN', '40a95d81a98ef607', '40a95d81a98ef607') (frozen from ci.yml)"
+      },
+      "blocking_for_cache_impl": true
+    },
+    {
+      "invariant_id": "KV-003",
+      "status": "witnessed_from_D",
+      "statement": "Determinism: three repeat runs of the same program produce identical artifact_sha256, no retries.",
+      "grounded_by": {
+        "receipt": "audit/receipts/szl-verified-frontier/pass07_determinism.json",
+        "checks": [
+          "determinism_run1",
+          "determinism_run2",
+          "determinism_run3",
+          "deterministic_artifact_identical_3_runs",
+          "exactly_three_runs_no_retry"
+        ],
+        "observed": "artifact sha d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f identical across 3 distinct processes and output dirs; volatile field excluded: created_at; full-receipt shas (incl. created_at) recorded and differ by design"
+      },
+      "blocking_for_cache_impl": true
+    },
+    {
+      "invariant_id": "KV-004",
+      "status": "witnessed_from_D",
+      "statement": "Cache-key rule: block-KV cache keys must be derived from the artifact/semantic hash with volatile fields (created_at) excluded; the raw receipt sha256 (which includes created_at and differs across runs BY DESIGN) is forbidden as a cache key.",
+      "grounded_by": {
+        "receipt": "audit/receipts/szl-verified-frontier/pass07_determinism.json",
+        "checks": [
+          "deterministic_artifact_identical_3_runs"
+        ],
+        "observed": "artifact sha identical across 3 runs while raw receipt hashes differ (created_at volatile; INV-006 finding; corroborated independently by the dc-lane D chain, wave-logs mesh/2026-12-01/ouroboros/dtx14-d-passes-blockkv-gate/)"
+      },
+      "blocking_for_cache_impl": true
+    },
+    {
+      "invariant_id": "KV-005",
+      "status": "witnessed_from_D",
+      "statement": "Fail-closed parsing: every malformed corpus case exits nonzero with the expected exception class, corpus sha pinned, and no partial receipt written.",
+      "grounded_by": {
+        "receipt": "audit/receipts/szl-verified-frontier/pass03_language_fail_closed.json",
+        "checks": [
+          "corpus_absorption_range",
+          "corpus_all_cases_measured",
+          "corpus_bad_char",
+          "corpus_density_unit",
+          "corpus_loss_factor_range",
+          "corpus_missing_backing",
+          "corpus_missing_brace_eof",
+          "corpus_missing_brace_middle",
+          "corpus_speed_unit",
+          "corpus_thickness_unit",
+          "corpus_unknown_statement",
+          "corpus_zero_density",
+          "corpus_zero_thickness"
+        ],
+        "observed": "all 13 corpus cases rc nonzero, expected class, sha_ok, no partial receipt"
+      },
+      "blocking_for_cache_impl": true
+    },
+    {
+      "invariant_id": "KV-006",
+      "status": "witnessed_from_D",
+      "statement": "Receipt-chain integrity: every receipt links to a green predecessor by sha256; enumeration matches disk.",
+      "grounded_by": {
+        "receipt": "audit/receipts/szl-verified-frontier/pass08_receipt_chain.json",
+        "checks": [
+          "predecessor_receipt_green",
+          "git_enumeration_matches_disk"
+        ],
+        "observed": "pass08 green, chain validated by validate_receipts.py v2.1"
+      },
+      "blocking_for_cache_impl": false
+    },
+    {
+      "invariant_id": "KV-007",
+      "status": "witnessed_from_D",
+      "statement": "Frozen-base measurement: all pass 03-10 receipts measured at one frozen base commit, enforced by the harness and validator v2.1.",
+      "grounded_by": {
+        "receipt": "audit/receipts/szl-verified-frontier/pass03_language_fail_closed.json",
+        "checks": [
+          "expect_base_enforced",
+          "frozen_base_consistent"
+        ],
+        "observed": "frozen base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d"
+      },
+      "blocking_for_cache_impl": false
+    },
+    {
+      "invariant_id": "KV-008",
+      "status": "design_target_not_yet_witnessed",
+      "statement": "Cache-on vs cache-off execution must be bit-identical (with cache-off the default), including cold/warm/repeated/reordered/interrupted scenarios and mutation tests, INV-008 across the platform matrix.",
+      "grounded_by": {
+        "source": "Kimi rulings DTX14-BLOCKKV-1200Z-7c2e91 (q3) and DTX15-CRUNG1-1620Z-b3f7a2 (q4, local-degraded advisory)",
+        "note": "NOT observed behavior: no cache implementation exists yet. To be witnessed by the rung C PR#3 differential harness before any cache is enabled. Listed here honestly as a design target, not as a witnessed invariant."
+      },
+      "blocking_for_cache_impl": true
+    }
+  ]
+}

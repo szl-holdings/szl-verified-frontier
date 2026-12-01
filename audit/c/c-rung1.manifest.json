@@ -1,0 +1,45 @@
+{
+  "schema": "szl.c.rung1-manifest/v1",
+  "rung": "C",
+  "step": 1,
+  "pr_strategy": "4 stacked propose-only PRs; this is PR#1 (handover/schema, no behavior change)",
+  "behavior_change": "none",
+  "main_commit_at_authoring": "2af7690773c553c99a8cc6e3c950aafcc1660088",
+  "frozen_d_base": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "pins": {
+    "audit/charter.md": "8edd8803d439090a5bd10c3286e7903b9c02267a898320f4469d8a7e49d77262",
+    "audit/tools/validate_receipts.py": "99c2cac8b9f1433f0c3e320bfb27ffdc91502e92cb9597a1058cec792e7b4ec9",
+    "audit/inventory/invariants.json": "94d9d27e8de1de9ed9051ced0c61c782dedaffa322fbd795d9e6f9bf4ac3c65d",
+    "audit/receipts/summary.json": "ec40e59ec854c98bd1c0ee37eefa47a9d383baad69f3c3fbe4912aa2a6f20c45",
+    "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json": "7f0c78670e7702aaa2924b95d3db501fe4670e082e283990d2aec16b89c51420",
+    "audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json": "9f14c1695557c0119fb57aa254e9e967ac303bc3229932d83784478a31ab9384",
+    "audit/receipts/szl-verified-frontier/pass03_language_fail_closed.json": "69d56dbe1a507f419e09bdfa0c6bfa23a75a3c9c4e419dfab733ff747e3ecd0e",
+    "audit/receipts/szl-verified-frontier/pass04_solver_contract.json": "b4a08cc48312a96131eed895bc04d98df221edd27418776d57793bdf3b1982e6",
+    "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json": "fd954d4d21f2c4629b6874e7db65d0274eeed257fb8cf99ea4e4a2aeb339f996",
+    "audit/receipts/szl-verified-frontier/pass06_lean_planes.json": "9a6efdc12e83b6a9e4ecd9a79314618a2879183e7241de1833634cf09a283618",
+    "audit/receipts/szl-verified-frontier/pass07_determinism.json": "4058b892682b30c7bb45f140a6b59d5e7d0f966aeec3922f12b74a26b1e348aa",
+    "audit/receipts/szl-verified-frontier/pass08_receipt_chain.json": "d8ab661f4eea0a823b3a3d19174a9c1b6b7437f632b049ae72f7b8a45bf765db",
+    "audit/receipts/szl-verified-frontier/pass09_phase4_recon.json": "5f2194569efcbefaa7363ca1c3436aa956040b2456054ee63735289ddc0425e1",
+    "audit/receipts/szl-verified-frontier/pass10_phase4_readiness.json": "d34d5ac859421b924dfdbd46f4f0fb7f3c8206fb1d83942c49cecb8b9cf79327"
+  },
+  "this_pr_files": {
+    "audit/c/handover.md": null,
+    "audit/c/blockkv.schema.json": "c69691f04934ec2e7976f5b55606934b20e46cd9db1e333940e18837f3ff2eff",
+    "audit/c/state-invariants.json": "d72a1a6db32439643889861d7b7738563c80b002bf43c044be38e71cb0a6ae3b",
+    "audit/tests/test_c_rung1_handover.py": null
+  },
+  "schemas": {
+    "blockkv": "szl.blockkv.state/v1",
+    "invariants": "szl.c.invariants/v1",
+    "manifest": "szl.c.rung1-manifest/v1"
+  },
+  "rulings": {
+    "DTX14-BLOCKKV-1200Z-7c2e91": "cloud Kimi ruling: C rung 1 as 4 stacked propose-only PRs, cache differential requirements, every C invariant from observed behavior",
+    "DTX15-CRUNG1-1620Z-b3f7a2": "local-degraded advisory confirming the rung-1 start (cloud rail 401 disclosed, nonce echo imperfect, never gates)"
+  },
+  "parallel_evidence": {
+    "wave_logs": "mesh/2026-12-01/ouroboros/dtx14-d-passes-blockkv-gate/ (15 files sha-exact)",
+    "note": "independent dc-lane D chain at base 4c934a21; PR#14 closed superseded with disclosure"
+  },
+  "ci_wiring_note": "the handover test runs standalone via python -m unittest audit.tests.test_c_rung1_handover (or pytest); CI wiring arrives with PR#2 (harness)."
+}
