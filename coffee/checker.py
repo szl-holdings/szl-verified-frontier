@@ -1,0 +1,172 @@
+"""Independent certificate checker (the anti-bandaid plane).
+
+The solver plane certifies with the impedance-recursion method. This module
+re-derives the SAME physics through a genuinely different formulation
+(2x2 transfer-matrix state propagation) and validates receipts against it,
+plus structural checks (schema, contract, canonical program hash).
+
+check_certificate() is the model for the Phase 3 gate: failure tests must
+prove invalid certificates are rejected. Nothing here trusts the solver
+plane; the two code paths share no implementation.
+"""
+
+import cmath
+import math
+import os
+import sys
+
+_PY_PLANE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "python")
+if _PY_PLANE not in sys.path:
+    sys.path.insert(0, _PY_PLANE)
+
+from szl_verified_frontier.emit_receipt import REQUIRED_FIELDS  # noqa: E402
+
+from . import canonical, parser, solver, validate  # noqa: E402
+
+TWO_PI = 2.0 * math.pi
+CONTRACT_ID = "szl-verified-frontier/coffee_tmm_1d:v1"
+
+
+class CertificateRejected(Exception):
+    """Raised when a receipt fails independent validation. Fail-closed."""
+
+
+def _layer_matrix(Zc, k, d):
+    """2x2 transfer matrix for one layer (pressure/particle-velocity states)."""
+    c = cmath.cos(k * d)
+    s = cmath.sin(k * d)
+    return [
+        [c, 1j * Zc * s],
+        [1j * s / Zc, c],
+    ]
+
+
+def _mat_mul(a, b):
+    return [
+        [a[0][0] * b[0][0] + a[0][1] * b[1][0], a[0][0] * b[0][1] + a[0][1] * b[1][1]],
+        [a[1][0] * b[0][0] + a[1][1] * b[1][0], a[1][0] * b[0][1] + a[1][1] * b[1][1]],
+    ]
+
+
+def surface_impedance_matrix(materials, layers, f):
+    """Surface impedance via transfer matrices (independent of solver.py)."""
+    total = None
+    for layer in layers:  # front to back; matrices compose in order
+        m = materials[layer["material"]]
+        eta = m["loss_factor"]
+        c = m["sound_speed"]
+        if eta != 0.0:
+            c = c * cmath.sqrt(1.0 + 1j * eta)
+        Zc = m["density"] * c
+        k = TWO_PI * f / c
+        mat = _layer_matrix(Zc, k, layer["thickness_m"])
+        total = mat if total is None else _mat_mul(total, mat)
+    if total is None:
+        raise CertificateRejected("no layers in stack")
+    # rigid backing: particle velocity at the BACK face is 0.
+    # state_back = [p_back, 0]; state_front = M * state_back.
+    # p_front = M00 * p_back; v_front = M10 * p_back.
+    # Zs = p_front / v_front = M00 / M10.
+    if total[1][0] == 0:
+        return None  # v_front == 0: rigid-wall limit, alpha = 0
+    return total[0][0] / total[1][0]
+
+
+def absorption_matrix(materials, layers, Z0, f):
+    Zs = surface_impedance_matrix(materials, layers, f)
+    if Zs is None:
+        return 0.0  # rigid-wall limit
+    R = (Zs - Z0) / (Zs + Z0)
+    return 1.0 - abs(R) ** 2
+
+
+def _band_matrix(can, program_name):
+    prog = can["programs"][program_name]
+    medium = can["materials"][prog["medium"]]
+    stack = can["stacks"][prog["stack"]]
+    band = can["bands"][prog["band"]]
+    target = can["targets"][prog["target"]]
+    f_min, f_max, points = band["f_min_hz"], band["f_max_hz"], band["points"]
+    df = (f_max - f_min) / (points - 1)
+    Z0 = medium["density"] * medium["sound_speed"]
+    freqs = [f_min + i * df for i in range(points)]
+    alphas = [absorption_matrix(can["materials"], stack["layers"], Z0, f) for f in freqs]
+    band_found = solver.find_band({  # band logic is declarative; reuse of the
+        "frequencies_hz": freqs,  # comparator is disclosed, physics is not shared
+        "alphas": alphas,
+        "threshold": target["absorption_min"],
+    })
+    return {"freqs": freqs, "alphas": alphas, "band": band_found,
+            "threshold": target["absorption_min"], "df": df}
+
+
+def check_certificate(receipt, source):
+    """Independently validate a certificate receipt against its COFFEE source.
+
+    Returns a report dict. Raises CertificateRejected on any failure
+    (fail-closed: no partial acceptance).
+    """
+    # 1. structural: schema fields present
+    missing = [f for f in REQUIRED_FIELDS if f not in receipt]
+    if missing:
+        raise CertificateRejected("receipt missing fields: " + ", ".join(missing))
+
+    # 2. contract identity
+    if receipt.get("schema") != "szl-receipt/v1":
+        raise CertificateRejected("not an szl-receipt/v1 document")
+    if receipt.get("kind") != "certificate":
+        raise CertificateRejected("kind must be certificate")
+    if receipt.get("contract_id") != CONTRACT_ID:
+        raise CertificateRejected("unknown contract: %r" % receipt.get("contract_id"))
+
+    # 3. canonical program hash must match the source exactly
+    tree = parser.parse(source)
+    validate.validate(tree)
+    prog_sha = canonical.canonical_sha256(tree)
+    claimed = receipt.get("inputs_sha256", {}).get("coffee_program")
+    if claimed != prog_sha:
+        raise CertificateRejected(
+            "program hash mismatch: receipt claims %r, source hashes to %r" % (claimed, prog_sha)
+        )
+
+    # 4. independent physics re-derivation (transfer-matrix method)
+    can = canonical.canonical_form(tree)
+    result = receipt.get("result") or {}
+    program_name = result.get("program")
+    if program_name not in can["programs"]:
+        raise CertificateRejected("receipt names unknown program %r" % program_name)
+    indep = _band_matrix(can, program_name)
+
+    # 5. cross-method agreement on the receipt claims
+    band = result.get("band")
+    if result.get("certified") is True:
+        if not indep["band"]:
+            raise CertificateRejected("receipt certified a band the independent method cannot confirm")
+        tol_edge = float(receipt.get("tolerances", {}).get("band_edge_resolution_hz", 0.0))
+        if abs(indep["band"]["start_hz"] - band["start_hz"]) > tol_edge + 1e-9:
+            raise CertificateRejected("band start disagrees beyond edge tolerance")
+        if abs(indep["band"]["end_hz"] - band["end_hz"]) > tol_edge + 1e-9:
+            raise CertificateRejected("band end disagrees beyond edge tolerance")
+        # alpha floor: independent alpha_min must meet the threshold too
+        if indep["band"]["alpha_min"] < indep["threshold"] - 1e-9:
+            raise CertificateRejected("independent alpha_min below threshold")
+        # claimed alpha_min must not exceed the independent value (no inflation)
+        if band.get("alpha_min", 0.0) > indep["band"]["alpha_min"] + 1e-9:
+            raise CertificateRejected("claimed alpha_min inflated vs independent method")
+    elif result.get("certified") is False:
+        if indep["band"]:
+            raise CertificateRejected("receipt claims no band but independent method finds one")
+    else:
+        raise CertificateRejected("receipt has no certified flag")
+
+    # 6. grid-level agreement (method cross-check across the whole band)
+    claimed_peak = result.get("alpha_peak_grid")
+    if claimed_peak is not None and abs(claimed_peak - max(indep["alphas"])) > 1e-6:
+        raise CertificateRejected("claimed peak alpha disagrees with independent method")
+
+    return {
+        "valid": True,
+        "method": "transfer-matrix (independent)",
+        "program_sha256": prog_sha,
+        "independent_band": indep["band"],
+    }

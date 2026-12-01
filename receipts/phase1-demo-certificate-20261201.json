@@ -1,0 +1,45 @@
+{
+ "assumptions": [
+  "normal-incidence plane longitudinal waves",
+  "rigid backing (no transmission into a supporting structure)",
+  "linear viscoelastic structural loss factor model c* = c*sqrt(1+i*eta)",
+  "frequency-independent material parameters within the band",
+  "no thermal or viscous boundary-layer corrections",
+  "double-precision arithmetic; band membership compared at full precision",
+  "band edges resolved only to the frequency grid resolution df/2"
+ ],
+ "backend": "cpython/reference",
+ "contract_id": "szl-verified-frontier/coffee_tmm_1d:v1",
+ "created_at": "2026-12-01T02:00:25.964297+00:00",
+ "fp_mode": "f64/cmath-deterministic/strict-iteration-order",
+ "inputs_sha256": {
+  "coffee_program": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7"
+ },
+ "kernel_version": 1,
+ "kind": "certificate",
+ "prior_receipt": null,
+ "result": {
+  "alpha_min_grid": 0.3665661818361673,
+  "alpha_peak_grid": 0.9919885512396922,
+  "band": {
+   "alpha_min": 0.9005500471267569,
+   "alpha_peak": 0.9366672940547623,
+   "end_hz": 2000.0,
+   "start_hz": 690.0
+  },
+  "certified": true,
+  "df_hz": 5.0,
+  "points": 361,
+  "program": "broadband_absorber",
+  "threshold": 0.9
+ },
+ "schema": "szl-receipt/v1",
+ "tolerances": {
+  "alpha_comparison_guard": 0.0,
+  "band_edge_resolution_hz": 2.5
+ },
+ "toolchain": {
+  "plane": "python-reference",
+  "python": "3.12.14"
+ }
+}
