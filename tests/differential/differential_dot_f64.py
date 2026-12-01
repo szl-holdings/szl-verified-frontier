@@ -1,11 +1,18 @@
-"""Differential harness: rust dot_f64 vs python strict left-to-right reference.
-Deterministic, stdlib-only. Generates fixed vectors, runs the dot_dump
-witness binary, compares f64 BIT patterns (not tolerance). Fail-closed:
-any bit mismatch or subprocess error = FAIL, no partial green."""
-import json, struct, subprocess, sys, time, hashlib, os, platform
+"""Compare a Rust dot_f64 witness to Python on 40 deterministic finite vectors."""
 
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EXE = os.path.join(REPO, 'rust', 'target', 'debug', 'dot_dump.exe')
+import argparse
+import json
+from pathlib import Path
+import platform
+import struct
+import subprocess
+import sys
+import time
+
+REPO = Path(__file__).resolve().parents[2]
+TRIALS = 40
+DEFAULT_RECEIPT = Path(__file__).with_name("diff_dot_f64_receipt.json")
+
 
 def gen_trial(t):
     n = 1 + (t * 7) % 64
@@ -13,52 +20,79 @@ def gen_trial(t):
     b = [((i * 13 - t * 29) % 1001 - 500) / 11.0 for i in range(n)]
     return a, b
 
+
 def ref_dot(a, b):
     acc = 0.0
     for x, y in zip(a, b):
         acc += x * y
     return acc
 
-def bits(x):
-    return '{:016x}'.format(struct.unpack('<Q', struct.pack('<d', x))[0])
 
-TRIALS = 40
-matches = 0
-mismatches = []
-first_ref = None
-first_got = None
-for t in range(TRIALS):
-    a, b = gen_trial(t)
-    stdin_text = ' '.join('{!r}'.format(v) for v in a + b)
-    proc = subprocess.run([EXE], input=stdin_text, capture_output=True, text=True, timeout=30)
-    if proc.returncode != 0:
-        print('SUBPROCESS_FAIL trial', t, proc.stderr[:200]); sys.exit(3)
-    got = proc.stdout.strip()
-    ref = ref_dot(a, b)
-    rb = bits(ref)
-    if t == 0:
-        first_ref, first_got = rb, got
-    if got == rb:
-        matches += 1
-    else:
-        mismatches.append({'trial': t, 'ref': rb, 'got': got})
+def bits(value):
+    return struct.pack(">d", value).hex()
 
-ok = matches == TRIALS and not mismatches
-receipt = {
-    'contract': 'szl-verified-frontier/dot_f64:v1',
-    'diff_kind': 'python-vs-rust bit-exact f64, strict left-to-right, no FMA both sides',
-    'trials': TRIALS,
-    'matches': matches,
-    'mismatches': mismatches,
-    'first_trial_ref_bits': first_ref,
-    'first_trial_got_bits': first_got,
-    'python': platform.python_version(),
-    'fp_mode': 'f64/strict-left-to-right/no-simd/no-fma',
-    'status': 'DIFF_GREEN' if ok else 'DIFF_FAIL',
-    'when': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-}
-outp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diff_dot_f64_receipt.json')
-with open(outp, 'w') as f:
-    json.dump(receipt, f, indent=1)
-print(receipt['status'], matches, '/', TRIALS)
-sys.exit(0 if ok else 4)
+
+def build_witness():
+    """Use the executable Cargo built for this checkout and target directory."""
+    result = subprocess.run(
+        ["cargo", "build", "--manifest-path", str(REPO / "rust/Cargo.toml"),
+         "--bin", "dot_dump", "--message-format=json-render-diagnostics"],
+        cwd=REPO, check=True, stdout=subprocess.PIPE, text=True, timeout=180,
+    )
+    artifacts = [json.loads(line) for line in result.stdout.splitlines()]
+    for artifact in artifacts:
+        if (artifact["reason"] == "compiler-artifact"
+                and artifact["target"]["name"] == "dot_dump"
+                and artifact.get("executable")):
+            return Path(artifact["executable"])
+    raise RuntimeError("Cargo did not report the dot_dump executable")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--receipt", type=Path, default=DEFAULT_RECEIPT)
+    output = parser.parse_args().receipt
+    receipt = {
+        "contract": "szl-verified-frontier/dot_f64:v1",
+        "diff_kind": "python-vs-rust bit-exact f64, strict left-to-right, no FMA both sides",
+        "trials": TRIALS,
+        "matches": 0,
+        "mismatches": [],
+        "first_trial_ref_bits": None,
+        "first_trial_got_bits": None,
+        "python": platform.python_version(),
+        "fp_mode": "f64/strict-left-to-right/no-simd/no-fma",
+        "status": "DIFF_FAIL",
+        "when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    try:
+        witness = build_witness()
+        for t in range(TRIALS):
+            a, b = gen_trial(t)
+            proc = subprocess.run(
+                [witness], input=" ".join(map(repr, a + b)),
+                capture_output=True, text=True, timeout=30, check=True,
+            )
+            expected = bits(ref_dot(a, b))
+            got = proc.stdout.strip()
+            if t == 0:
+                receipt["first_trial_ref_bits"] = expected
+                receipt["first_trial_got_bits"] = got
+            if got == expected:
+                receipt["matches"] += 1
+            else:
+                receipt["mismatches"].append({"trial": t, "ref": expected, "got": got})
+        if receipt["matches"] == TRIALS:
+            receipt["status"] = "DIFF_GREEN"
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        receipt["error"] = str(error)
+
+    output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(receipt["status"], receipt["matches"], "/", TRIALS)
+    if "error" in receipt:
+        print(receipt["error"], file=sys.stderr)
+    return 0 if receipt["status"] == "DIFF_GREEN" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
