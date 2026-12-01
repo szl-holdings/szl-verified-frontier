@@ -9,3 +9,4 @@ __pycache__/
 .DS_Store
 # Lean/lake build artifacts (first-compile lap 2026-12-01)
 lean/.lake/
+lean-mathlib/.lake/

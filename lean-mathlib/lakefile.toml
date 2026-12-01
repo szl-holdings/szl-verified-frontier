@@ -1,0 +1,16 @@
+name = "szl-mathlib-plane"
+version = "0.1.0"
+defaultTargets = ["SzlVerifiedFrontierMathlib"]
+
+# Phase-2 mathlib plane: Real-number band certificate on mathlib4.
+# Kept as a SEPARATE lake project (lean-mathlib/) so the stdlib-only
+# fast lane (lean/ + lean-ci.yml) never pays the mathlib fetch cost.
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "SzlVerifiedFrontierMathlib"
+roots = ["SzlVerifiedFrontier.Mathlib"]
