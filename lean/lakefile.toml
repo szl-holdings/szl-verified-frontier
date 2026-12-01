@@ -1,8 +1,9 @@
-# Phase 0 stub (UNVERIFIED: not yet compiled; toolchain lands in Phase 1).
-# Requires Lean 4 + mathlib (leanprover/mathlib4) once the toolchain is pinned.
-[[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
+name = "szl-verified-frontier"
+version = "0.1.0"
+defaultTargets = ["SzlVerifiedFrontier"]
 
 [lean_options]
 pp.unicode.fun = true
+
+[[lean_lib]]
+name = "SzlVerifiedFrontier"

@@ -1,0 +1,27 @@
+{
+ "kind": "szl.lean-first-compile/v1",
+ "ts_utc": "2026-12-01T02:43:28Z",
+ "toolchain": "leanprover/lean4:v4.35.0 (elan default, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc)",
+ "lake_rc": 0,
+ "stdlib_only": true,
+ "mathlib_used": false,
+ "theorems": [
+  "withinAbsI_self",
+  "band_roundtrip"
+ ],
+ "olean_files": [
+  {
+   "path": ".lake\\build\\lib\\lean\\SzlVerifiedFrontier.olean",
+   "bytes": 1328,
+   "sha256_16": "2c885f0cb3df2c8b"
+  },
+  {
+   "path": ".lake\\build\\lib\\lean\\SzlVerifiedFrontier\\Basic.olean",
+   "bytes": 78368,
+   "sha256_16": "ba1ffe4a6ddce271"
+  }
+ ],
+ "kimi_design_receipt": "kimi_vf_lean_design_receipt_20261201.json",
+ "branch": "phase1-lean-first-compile",
+ "base": "origin/main 105b625"
+}

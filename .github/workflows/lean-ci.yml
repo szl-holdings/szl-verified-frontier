@@ -1,0 +1,37 @@
+name: lean-proof
+
+on:
+  push:
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean-ci.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean-ci.yml"
+
+# Actions are SHA-pinned per org policy (sha_pinning_required).
+# checkout = v4.2.2 (same pin as ci.yml).
+
+jobs:
+  lean-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install elan + pinned Lean toolchain
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan default leanprover/lean4:v4.35.0
+      - name: lake build (stdlib-only, no mathlib)
+        working-directory: lean
+        run: |
+          lake --version
+          lake build
+      - name: Build artifact present (first compiled theorem)
+        working-directory: lean
+        run: |
+          OLEANS=$(find .lake/build -name "*.olean" | wc -l)
+          test "$OLEANS" -ge 2
+          echo "OLEAN_PRESENT count=$OLEANS"
+          find .lake/build -name "*.olean" -exec sha256sum {} +
