@@ -1,0 +1,40 @@
+{
+  "schema": "szl.c.rung2-golden/v1",
+  "canonical_spec": "szl.blockkv.canonical/v1",
+  "vectors": {
+    "volatile_pair_a.json": {
+      "raw_sha256": "59ca66e26980362a700b06724d065031354999f2e5cc27cef90ec45937517f1e",
+      "canonical_sha256": "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149"
+    },
+    "volatile_pair_b.json": {
+      "raw_sha256": "73ce98ac6655148cddb5fcf1f27700cb6d85e6cd6c13b550915ccd4e1064d3af",
+      "canonical_sha256": "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149"
+    },
+    "payload_pair_a.json": {
+      "raw_sha256": "59ca66e26980362a700b06724d065031354999f2e5cc27cef90ec45937517f1e",
+      "canonical_sha256": "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149"
+    },
+    "payload_pair_b.json": {
+      "raw_sha256": "321eef989dfca06eed335c5052730c7fa7418bdbf28096507fea483a6bd03a8a",
+      "canonical_sha256": "777c99ccb0167138c70a2dbcbee8e58d8cdeadd0bd76f6319ca7e2adb0f3aad3"
+    },
+    "duplicate_collision_a.json": {
+      "raw_sha256": "59ca66e26980362a700b06724d065031354999f2e5cc27cef90ec45937517f1e",
+      "canonical_sha256": "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149"
+    },
+    "duplicate_collision_b.json": {
+      "raw_sha256": "c9c93b46924f34fb957d6b6dabca7f09fa58a4e86d75249073db7b12a958a8af",
+      "canonical_sha256": "777c99ccb0167138c70a2dbcbee8e58d8cdeadd0bd76f6319ca7e2adb0f3aad3"
+    }
+  },
+  "relations": {
+    "equal_canonical": [
+      "volatile_pair_a.json",
+      "volatile_pair_b.json"
+    ],
+    "divergent_canonical": [
+      "payload_pair_a.json",
+      "payload_pair_b.json"
+    ]
+  }
+}
