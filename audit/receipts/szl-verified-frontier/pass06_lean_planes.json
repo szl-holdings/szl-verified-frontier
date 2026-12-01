@@ -1,0 +1,228 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass06_lean_planes",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:15:02.769248+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass06_lean_planes.json",
+    "progress_file": "pass06_lean_planes.progress.jsonl"
+  },
+  "tools": {
+    "lake_stdlib_jobs": "Build completed successfully (4 jobs).",
+    "lake_mathlib_jobs": "Build completed successfully (886 jobs).",
+    "lean": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by pass03_language_fail_closed)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "staged_external evidence/pass05_rust_differentials.json sha256=fd954d4d21f2c4629b6874e7db65d0274eeed257fb8cf99ea4e4a2aeb339f996",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "lake_build_stdlib_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: Build completed successfully (4 jobs).",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "lake_build_mathlib_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: Build completed successfully (886 jobs).",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "olean_lean",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"ok\": true, \"path\": \"lean/.lake/build/lib/lean/SzlVerifiedFrontier/Basic.olean\", \"size_bytes\": 78368, \"sha256\": \"ba1ffe4a6ddce2716206c76fe6c011e1c7ab56362ded6bdadfee41666b860823\"}",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "olean_lean-mathlib",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"ok\": true, \"path\": \"lean-mathlib/.lake/build/lib/lean/SzlVerifiedFrontier/Mathlib.olean\", \"size_bytes\": 10136, \"sha256\": \"d784f8cdc72102292f710962a24c0b4576d50066cd9f9994c88f48b713ed29dc\"}",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "check_declarations_stdlib",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 resolved=['SzlVerifiedFrontier.withinAbsI_self', 'SzlVerifiedFrontier.band_roundtrip'] :: SzlVerifiedFrontier.withinAbsI_self : ∀ (r t : Int), 0 ≤ t → SzlVerifiedFrontier.WithinAbsI r r t @SzlVerifiedFrontier.band_roundtrip : ∀ {f fNom df err : Int},",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "check_declarations_mathlib",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 resolved=['SzlVerifiedFrontier.withinAbsR_self', 'SzlVerifiedFrontier.band_roundtripR'] :: SzlVerifiedFrontier.withinAbsR_self : ∀ (r err : ℝ), 0 ≤ err → SzlVerifiedFrontier.WithinAbsR r r err @SzlVerifiedFrontier.band_roundtripR : ∀ {f fNom df err : ",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "theorem_declarations_total_4",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "compiler-resolved declarations: 4 of 4 expected",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "evidence/pass05_rust_differentials.json",
+    "sha256": "fd954d4d21f2c4629b6874e7db65d0274eeed257fb8cf99ea4e4a2aeb339f996",
+    "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+    "all_ok": true,
+    "source": "staged_external"
+  },
+  "pass06": {
+    "olean": {
+      "lean": {
+        "ok": true,
+        "path": "lean/.lake/build/lib/lean/SzlVerifiedFrontier/Basic.olean",
+        "size_bytes": 78368,
+        "sha256": "ba1ffe4a6ddce2716206c76fe6c011e1c7ab56362ded6bdadfee41666b860823"
+      },
+      "lean-mathlib": {
+        "ok": true,
+        "path": "lean-mathlib/.lake/build/lib/lean/SzlVerifiedFrontier/Mathlib.olean",
+        "size_bytes": 10136,
+        "sha256": "d784f8cdc72102292f710962a24c0b4576d50066cd9f9994c88f48b713ed29dc"
+      }
+    },
+    "theorem_probes": [
+      {
+        "plane": "lean",
+        "exit_code": 0,
+        "resolved": [
+          "SzlVerifiedFrontier.withinAbsI_self",
+          "SzlVerifiedFrontier.band_roundtrip"
+        ]
+      },
+      {
+        "plane": "lean-mathlib",
+        "exit_code": 0,
+        "resolved": [
+          "SzlVerifiedFrontier.withinAbsR_self",
+          "SzlVerifiedFrontier.band_roundtripR"
+        ]
+      }
+    ],
+    "declarations_expected": {
+      "stdlib": [
+        "SzlVerifiedFrontier.withinAbsI_self",
+        "SzlVerifiedFrontier.band_roundtrip"
+      ],
+      "mathlib": [
+        "SzlVerifiedFrontier.withinAbsR_self",
+        "SzlVerifiedFrontier.band_roundtripR"
+      ]
+    }
+  }
+}
