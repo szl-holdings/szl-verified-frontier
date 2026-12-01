@@ -1,0 +1,295 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass08_receipt_chain",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:15:06.738090+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass08_receipt_chain.json",
+    "progress_file": "pass08_receipt_chain.progress.jsonl"
+  },
+  "tools": {
+    "committed_receipts": [
+      "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+      "audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json"
+    ],
+    "staged_receipts": [
+      "pass03_language_fail_closed.json",
+      "pass04_solver_contract.json",
+      "pass05_rust_differentials.json",
+      "pass06_lean_planes.json",
+      "pass07_determinism.json"
+    ],
+    "python": "Python 3.12.10"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by pass03_language_fail_closed)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "staged_external evidence/pass07_determinism.json sha256=4058b892682b30c7bb45f140a6b59d5e7d0f966aeec3922f12b74a26b1e348aa",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "git_enumeration_matches_disk",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "git=2 disk=2",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "validator_committed_tree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: AUDIT_VALIDATION_OK(v2) receipts=2 inventory_entries=8 d_rung_complete=false",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "validator_merged_chain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: AUDIT_VALIDATION_OK(v2,dir-mode) receipts=7",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "phase1_strict_receipts_valid",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "strict=1 provenance=5 priors_all_null=True unresolved=[]",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "phase1_provenance_docs_parse",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "n=6 strict=1 provenance=5",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "phase1_tamper_rejected_by_checker",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=3 valid=False reason=claimed alpha_min inflated vs independent method",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_control_passes",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: AUDIT_VALIDATION_OK(v2,dir-mode) receipts=7",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_not_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=1 (expected 1: rejected) :: AUDIT_VALIDATION_FAIL: C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass08\\tamper\\not_green\\szl-verified-frontier\\pass07_dete",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_not_clean",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=1 (expected 1: rejected) :: AUDIT_VALIDATION_FAIL: C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass08\\tamper\\not_clean\\szl-verified-frontier\\pass07_dete",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_bad_schema",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=1 (expected 1: rejected) :: AUDIT_VALIDATION_FAIL: C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass08\\tamper\\bad_schema\\szl-verified-frontier\\pass07_det",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_broken_link",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=1 (expected 1: rejected) :: AUDIT_VALIDATION_FAIL: C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass08\\tamper\\broken_link\\szl-verified-frontier\\pass07_de",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_renamed_file",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=1 (expected 1: rejected) :: AUDIT_VALIDATION_FAIL: C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass08\\tamper\\renamed_file\\szl-verified-frontier\\wrongly_",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_bad_pass_id",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=1 (expected 1: rejected) :: AUDIT_VALIDATION_FAIL: C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass08\\tamper\\bad_pass_id\\szl-verified-frontier\\pass07_de",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_base_commit_not_hex",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=1 (expected 1: rejected) :: AUDIT_VALIDATION_FAIL: C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass08\\tamper\\base_commit_not_hex\\szl-verified-frontier\\p",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 22,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "evidence/pass07_determinism.json",
+    "sha256": "4058b892682b30c7bb45f140a6b59d5e7d0f966aeec3922f12b74a26b1e348aa",
+    "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+    "all_ok": true,
+    "source": "staged_external"
+  },
+  "pass08": {
+    "committed": [
+      "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+      "audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json"
+    ],
+    "staged": [
+      "pass03_language_fail_closed.json",
+      "pass04_solver_contract.json",
+      "pass05_rust_differentials.json",
+      "pass06_lean_planes.json",
+      "pass07_determinism.json"
+    ],
+    "phase1_files": [
+      "receipts/kimi-cto-codesign-20261201.json",
+      "receipts/lean-first-compile-20261201.json",
+      "receipts/lean-mathlib-first-compile-20261201.json",
+      "receipts/phase1-demo-certificate-20261201.json",
+      "receipts/rust-differential-dot-f64-20261201.json",
+      "receipts/rust-tmm-differential-20261201.json"
+    ],
+    "phase1_chain_computed_shas": {
+      "receipts/phase1-demo-certificate-20261201.json": "050e870fde2288cc892dce9cb0080e1c8540bd24b991b211c1a7462a253c0ee6"
+    },
+    "tamper_mutants": [
+      "not_green",
+      "not_clean",
+      "bad_schema",
+      "broken_link",
+      "renamed_file",
+      "bad_pass_id",
+      "base_commit_not_hex"
+    ]
+  }
+}
