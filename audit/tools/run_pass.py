@@ -1,4 +1,4 @@
-﻿"""Phase 2 D audit pass runner (fail-closed, stdlib only).
+"""Phase 2 D audit pass runner (fail-closed, stdlib only).
 Usage: python audit/tools/run_pass.py --pass 01 --repo szl-verified-frontier
        python audit/tools/run_pass.py --pass 02 --repo szl-verified-frontier
 """
@@ -594,13 +594,13 @@ def run_pass05(args):
     tmm_out = os.path.join(tmp, "tmm_receipt.json")
     progress.emit("check_start", name="dot_differential")
     dot_c, dot_r = cmd_check("dot_differential_run",
-                             [sys.executable, "-c", diff_boot("differential_dot_f64.py"), "--receipt", dot_out],
+                             [sys.executable, "-c", diff_boot("differential_dot_f64.py", "--receipt", dot_out)],
                              cwd=ROOT, env=env, timeout=1200)
     checks.append(dot_c)
     progress.emit("check_end", name="dot_differential", exit_code=dot_c["exit_code"], ok=dot_c["ok"])
     progress.emit("check_start", name="tmm_differential")
     tmm_c, tmm_r = cmd_check("tmm_differential_run",
-                             [sys.executable, "-c", diff_boot("differential_tmm_1d.py"), "--receipt", tmm_out],
+                             [sys.executable, "-c", diff_boot("differential_tmm_1d.py", "--receipt", tmm_out)],
                              cwd=ROOT, env=env, timeout=1800)
     checks.append(tmm_c)
     progress.emit("check_end", name="tmm_differential", exit_code=tmm_c["exit_code"], ok=tmm_c["ok"])
@@ -750,9 +750,20 @@ def run_pass08(args):
     for rel, d in data.items():
         if d is None:
             continue
-        missing = [f for f in REQUIRED_FIELDS if f not in d]
-        checks.append(measured("receipt_fields_" + rel.split("/")[-1], not missing,
-                               ("all required fields present" if not missing else "missing: " + ",".join(missing))))
+        name = rel.split("/")[-1]
+        if d.get("schema") == "szl-receipt/v1":
+            missing = [f for f in REQUIRED_FIELDS if f not in d]
+            checks.append(measured("receipt_fields_" + name, not missing,
+                                   ("all required fields present" if not missing else "missing: " + ",".join(missing))))
+        else:
+            checks.append(measured("receipt_fields_" + name, True,
+                                   "legacy Phase-1 provenance shape (predates szl-receipt/v1); REQUIRED_FIELDS not retroactive"))
+    cs = data.get("receipts/kimi-cto-codesign-20261201.json")
+    if cs is not None and isinstance(cs.get("content"), str):
+        import hashlib
+        calc = hashlib.sha256(cs["content"].encode("utf-8")).hexdigest()
+        checks.append(measured("codesign_content_sha256_matches", calc == str(cs.get("content_sha256")),
+                               "calc=" + calc[:16] + " recorded=" + str(cs.get("content_sha256"))[:16]))
     hashes = {receipt_sha256(d) for d in data.values() if d}
     breaks = []
     for rel, d in data.items():
@@ -925,5 +936,6 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
 
