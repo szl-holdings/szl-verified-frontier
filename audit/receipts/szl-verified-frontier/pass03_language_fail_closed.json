@@ -1,0 +1,390 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass03_language_fail_closed",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:14:39.577994+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass03_language_fail_closed.json",
+    "progress_file": "pass03_language_fail_closed.progress.jsonl"
+  },
+  "tools": {
+    "python": "Python 3.12.10",
+    "corpus": "12 frozen cases; expected classes MEASURED on device 2026-12-01 (never invented); manifest sha256-verified per case"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by this run, verified against --expect-base; all 03-10 receipts must share it)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "committed audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json sha256=9f14c1695557c0119fb57aa254e9e967ac303bc3229932d83784478a31ab9384",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_bad_char",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeSyntaxError expected=CoffeeSyntaxError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeSyntaxError: unexpected character '@' at line 5, col 1",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_unknown_statement",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeSyntaxError expected=CoffeeSyntaxError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeSyntaxError: expected a statement keyword (material/stack/band/target/program), got 'widget' at line 5",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_missing_brace_eof",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeSyntaxError expected=CoffeeSyntaxError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeSyntaxError: expected name, got '' (eof) at line 27",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_missing_brace_middle",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeSyntaxError expected=CoffeeSyntaxError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeSyntaxError: expected colon, got 'porous_foam' (name) at line 4",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_loss_factor_range",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: material 'porous_foam': loss_factor must be in [0, 2]",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_absorption_range",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: target 'high_absorption': absorption_min must be in (0, 1]",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_zero_density",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: material 'air': density must be > 0",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_zero_thickness",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: stack 'absorber' layer 0: thickness must be > 0",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_density_unit",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: material 'air': unit 'Hz' not valid for 'density'",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_speed_unit",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: material 'air': unit 'kg' not valid for 'sound_speed'",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_thickness_unit",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: stack 'absorber' layer 1: unit 'Hz' not valid for 'thickness'",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_missing_backing",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=2 class=CoffeeValidationError expected=CoffeeValidationError sha_ok=True no_partial_receipt=True :: CERTIFY_FAILED CoffeeValidationError: stack 'absorber': v0.1 supports backing: rigid only",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "corpus_all_cases_measured",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "12/12 cases rejected fail-closed with the expected diagnostic class",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "canonical_idempotence_run1",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 parse=6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7 reparse=6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7 identical=True frozen_expected=6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "canonical_idempotence_run2",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 parse=6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7 reparse=6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7 identical=True frozen_expected=6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "canonical_two_processes_agree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "two independent processes produced 6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 24,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json",
+    "sha256": "9f14c1695557c0119fb57aa254e9e967ac303bc3229932d83784478a31ab9384",
+    "base_commit": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+    "all_ok": true,
+    "source": "committed"
+  },
+  "pass03": {
+    "corpus_cases": [
+      {
+        "case_id": "bad_char",
+        "family": "bad_tokens",
+        "exit_code": 2,
+        "failure_class": "CoffeeSyntaxError",
+        "stderr_sha256": "0e838499cea09a3a34fee691e4c3dd689b2dd9e9768db5c99078ce4a69f91742",
+        "ok": true
+      },
+      {
+        "case_id": "unknown_statement",
+        "family": "bad_tokens",
+        "exit_code": 2,
+        "failure_class": "CoffeeSyntaxError",
+        "stderr_sha256": "f012ea8f9b0b9ba4216fcdcede797bfa86caac8b514496acf203d81449bccf8b",
+        "ok": true
+      },
+      {
+        "case_id": "missing_brace_eof",
+        "family": "unbalanced_constructs",
+        "exit_code": 2,
+        "failure_class": "CoffeeSyntaxError",
+        "stderr_sha256": "6cef70c46f8b7fea18f681e5089912405bae970e79457a73f3501286bd7a058c",
+        "ok": true
+      },
+      {
+        "case_id": "missing_brace_middle",
+        "family": "unbalanced_constructs",
+        "exit_code": 2,
+        "failure_class": "CoffeeSyntaxError",
+        "stderr_sha256": "86e3320eccb9d6faade61cc02ead34154e0c6691a65f9e9628b9484264c45a6a",
+        "ok": true
+      },
+      {
+        "case_id": "loss_factor_range",
+        "family": "out_of_range",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "a3d78788d941e5e1797213024dc94cbdf7462e85d3c36d21dc7394487d5a072c",
+        "ok": true
+      },
+      {
+        "case_id": "absorption_range",
+        "family": "out_of_range",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "f42bb2325dc0e5038fb1b8876ccb7c78a44f53d6250e2a5fe7f5f1c5bdc6de29",
+        "ok": true
+      },
+      {
+        "case_id": "zero_density",
+        "family": "out_of_range",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "a66855edb98df8d0002d0e0e3b2cb68588a28356af686d9f06ee89482c77163e",
+        "ok": true
+      },
+      {
+        "case_id": "zero_thickness",
+        "family": "out_of_range",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "76c8d52d3af01b9a090b91d02e5807537109d77e50adbbb066f1cafead7ae048",
+        "ok": true
+      },
+      {
+        "case_id": "density_unit",
+        "family": "unit_errors",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "1e39ffc46a44bfd2830a25c3368bddd8eb4a9c10136d13829d0ebc78852db73b",
+        "ok": true
+      },
+      {
+        "case_id": "speed_unit",
+        "family": "unit_errors",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "4dfd2e6f753652a39a543a0c947d540ac12b6cb42ba541397aac57051e26a187",
+        "ok": true
+      },
+      {
+        "case_id": "thickness_unit",
+        "family": "unit_errors",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "3e8c4f5e9c515e9b0cb9b591d9f1473e37adf04ec80db3f4327fcf15ac5013eb",
+        "ok": true
+      },
+      {
+        "case_id": "missing_backing",
+        "family": "missing_required",
+        "exit_code": 2,
+        "failure_class": "CoffeeValidationError",
+        "stderr_sha256": "ff83abe8fd2ff898b6aba0556b63dcd6cc1f8f7d97c431ab3774514faf710eff",
+        "ok": true
+      }
+    ],
+    "canonical": {
+      "frozen_example": "examples/multilayer_absorber.coffee",
+      "canonical_sha256": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+      "runs": [
+        {
+          "parse_sha256": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+          "reparse_sha256": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+          "identical": true,
+          "bytes_len": 542
+        },
+        {
+          "parse_sha256": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+          "reparse_sha256": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+          "identical": true,
+          "bytes_len": 542
+        }
+      ]
+    }
+  }
+}

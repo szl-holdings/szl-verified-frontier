@@ -1,0 +1,189 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass07_determinism",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:15:03.761241+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass07_determinism.json",
+    "progress_file": "pass07_determinism.progress.jsonl"
+  },
+  "tools": {
+    "python": "Python 3.12.10",
+    "determinism_env": "PYTHONHASHSEED=0 recorded; not claimed as proof of determinism"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by pass03_language_fail_closed)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "staged_external evidence/pass06_lean_planes.json sha256=9a6efdc12e83b6a9e4ecd9a79314618a2879183e7241de1833634cf09a283618",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "determinism_run1",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 program_sha_ok=True artifact_sha256=d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "determinism_run2",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 program_sha_ok=True artifact_sha256=d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "determinism_run3",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 program_sha_ok=True artifact_sha256=d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "deterministic_artifact_identical_3_runs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "artifact sha d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f identical across 3 distinct processes and output dirs; volatile field excluded: created_at; full-receipt shas (incl. created_at) recorded and differ by design",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "exactly_three_runs_no_retry",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "3 runs executed, no retries; all raw artifacts retained in the evidence dir",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 13,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "evidence/pass06_lean_planes.json",
+    "sha256": "9a6efdc12e83b6a9e4ecd9a79314618a2879183e7241de1833634cf09a283618",
+    "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+    "all_ok": true,
+    "source": "staged_external"
+  },
+  "pass07": {
+    "runs": [
+      {
+        "run": 1,
+        "dir": "run1",
+        "full_receipt_sha256": "65f44ce740da640e1a7b7a80b710e3516cb85f6d5de8c6c40ce82d78677331ab",
+        "artifact_sha256": "d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f",
+        "exit_code": 0
+      },
+      {
+        "run": 2,
+        "dir": "run2",
+        "full_receipt_sha256": "bf3ec36fddcaaad75587bfd488dfd216f14467776284f648c080758809f0a113",
+        "artifact_sha256": "d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f",
+        "exit_code": 0
+      },
+      {
+        "run": 3,
+        "dir": "run3",
+        "full_receipt_sha256": "6c518e801d288eb1da8f10a6716171d2d36e7d258773d03bfc9addf4824c4c17",
+        "artifact_sha256": "d573bcd22f90d0ef4c5737cbba288be003b6b9879d927fc3c3c357e4af65cc5f",
+        "exit_code": 0
+      }
+    ],
+    "volatile_field": "created_at",
+    "artifact_definition": "certificate receipt minus created_at, canonical JSON serialization (sort_keys, separators), sha256 over the exact bytes"
+  }
+}

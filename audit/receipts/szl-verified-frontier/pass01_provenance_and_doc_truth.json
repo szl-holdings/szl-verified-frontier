@@ -1,0 +1,293 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass01_provenance_and_doc_truth",
+  "repo": "szl-verified-frontier",
+  "base_commit": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+  "ts_utc": "2026-12-01T11:17:57.493954+00:00",
+  "tree_clean": true,
+  "tools": {
+    "python_version": "Python 3.12.10",
+    "cargo_version": "ABSENT rc=127",
+    "rustc_version": "ABSENT rc=127",
+    "elan_version": "elan 4.4.0 (3cc76985a 2026-11-18)",
+    "lean_version": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "lake_version": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+      "stdout_sha256": "47b912e39b2dd8d1c54d72734781c2d4ed82dc542c50f48d16b4ba1b9d71ceb9",
+      "duration_s": 0.045
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "clean tree",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duration_s": 0.058
+    },
+    {
+      "name": "python_version",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Python 3.12.10",
+      "stdout_sha256": "9dcfe8b0cd3c0e7dc319ce79c66bba0bef6c1928973103b72d03f57bf32bb412",
+      "duration_s": 0.017
+    },
+    {
+      "name": "cargo_version",
+      "kind": "command",
+      "required": false,
+      "ok": false,
+      "exit_code": 127,
+      "detail": "executable not found: cargo",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duration_s": 0.002
+    },
+    {
+      "name": "rustc_version",
+      "kind": "command",
+      "required": false,
+      "ok": false,
+      "exit_code": 127,
+      "detail": "executable not found: rustc",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duration_s": 0.001
+    },
+    {
+      "name": "elan_version",
+      "kind": "command",
+      "required": false,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "elan 4.4.0 (3cc76985a 2026-11-18)",
+      "stdout_sha256": "f9df549f4f5a9fcf2eeb8ffda0b2455423339ac6a809f138745c27567e995563",
+      "duration_s": 0.03
+    },
+    {
+      "name": "lean_version",
+      "kind": "command",
+      "required": false,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "stdout_sha256": "cf9749f49a3b102ce1920c0af00c7bfac45ed75e63b4e66b487611ee5d9a7b3a",
+      "duration_s": 0.134
+    },
+    {
+      "name": "lake_version",
+      "kind": "command",
+      "required": false,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "stdout_sha256": "165f92ed239a8c7db772bf5ee9d58c59357b489951582a12c86dc9d8e06b23a2",
+      "duration_s": 0.147
+    },
+    {
+      "name": "file_exists_LICENSE",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "LICENSE",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_README.md",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "README.md",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_docs/PHASES.md",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "docs/PHASES.md",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_docs/COFFEE-SPEC.md",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "docs/COFFEE-SPEC.md",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_audit/charter.md",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "audit/charter.md",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_audit/inventory/invariants.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "audit/inventory/invariants.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_audit/inventory/kernels.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "audit/inventory/kernels.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_audit/inventory/adapters.md",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "audit/inventory/adapters.md",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_receipts/kimi-cto-codesign-20261201.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "receipts/kimi-cto-codesign-20261201.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_receipts/lean-first-compile-20261201.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "receipts/lean-first-compile-20261201.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_receipts/lean-mathlib-first-compile-20261201.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "receipts/lean-mathlib-first-compile-20261201.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_receipts/phase1-demo-certificate-20261201.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "receipts/phase1-demo-certificate-20261201.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_receipts/receipt-schema.v1.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "receipts/receipt-schema.v1.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_receipts/rust-differential-dot-f64-20261201.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "receipts/rust-differential-dot-f64-20261201.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "file_exists_receipts/rust-tmm-differential-20261201.json",
+      "kind": "file",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "receipts/rust-tmm-differential-20261201.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "readme_says_phase1_complete",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "README.md contains 'Phase 1 COMPLETE'",
+      "stdout_sha256": "07a2106f7cf8503318875fc6547420053db4b0042cff752e1f506edef98305b1",
+      "duration_s": 0.0
+    },
+    {
+      "name": "phases_says_phase2_in_progress",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "docs/PHASES.md contains 'IN PROGRESS'",
+      "stdout_sha256": "bc94f66a1c839db48d928d39b51a7a3aaaeb8f155e6a166c27353a64bb850a01",
+      "duration_s": 0.0
+    },
+    {
+      "name": "license_is_apache",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "LICENSE contains 'Apache License'",
+      "stdout_sha256": "145a78cf10c6cfd87e99b94dd7ede2839a9103ba2293e287ed5fdc1674f81ac6",
+      "duration_s": 0.0
+    },
+    {
+      "name": "inventory_parses_with_entries",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "8 entries",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 25,
+    "failed": 2
+  },
+  "all_ok": true
+}

@@ -1,0 +1,309 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass09_phase4_recon",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:15:10.337070+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass09_phase4_recon.json",
+    "progress_file": "pass09_phase4_recon.progress.jsonl"
+  },
+  "tools": {
+    "gh": "gh version 2.102.0 (2026-09-30)"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by pass03_language_fail_closed)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "staged_external evidence/pass08_receipt_chain.json sha256=d8ab661f4eea0a823b3a3d19174a9c1b6b7437f632b049ae72f7b8a45bf765db",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-acoustic-research_root",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"url\": \"GET /repos/szl-holdings/szl-acoustic-research\", \"status_line\": \"HTTP/2.0 200 OK\", \"exit_code\": 0, \"body_sha256\": \"3d15c14701697f26211ff4b7e555ceba15c0d6682186548a3cdf6820fa9a1350\", \"full_name",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-acoustic-research_languages",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"url\": \"GET /repos/szl-holdings/szl-acoustic-research/languages\", \"status_line\": \"HTTP/2.0 200 OK\", \"exit_code\": 0, \"body_sha256\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", ",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-acoustic-research_contents",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"url\": \"GET /repos/szl-holdings/szl-acoustic-research/contents\", \"status_line\": \"HTTP/2.0 200 OK\", \"exit_code\": 0, \"body_sha256\": \"06715058a95ae8d765a72f4c37399e9d8ab0331daf3ae7b15e5229c9f1926e6a\", \"",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-acoustic-research_readme_docs_present",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "readme_present=True",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-muhu-frontier_root",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"url\": \"GET /repos/szl-holdings/szl-muhu-frontier\", \"status_line\": \"HTTP/2.0 200 OK\", \"exit_code\": 0, \"body_sha256\": \"685dbab51bc1f42fc27026b69087523c602c98a32e34f4fea75b51ea347a1382\", \"full_name\": \"",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-muhu-frontier_languages",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"url\": \"GET /repos/szl-holdings/szl-muhu-frontier/languages\", \"status_line\": \"HTTP/2.0 200 OK\", \"exit_code\": 0, \"body_sha256\": \"4a66b6afe9ddb014fee2058d49946313aaf77abdd2b5683df04de545165d79aa\", \"lan",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-muhu-frontier_contents",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "{\"url\": \"GET /repos/szl-holdings/szl-muhu-frontier/contents\", \"status_line\": \"HTTP/2.0 200 OK\", \"exit_code\": 0, \"body_sha256\": \"80a92285ab397cb7ac2bea9fcfc8b207dcd1ea0ed1a778a7ec2df9e17b63c324\", \"root",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "recon_szl-muhu-frontier_readme_docs_present",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "readme_present=True",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "adapters_recon_only_annotated",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "audit/inventory/adapters.md carries the RECON_ONLY annotation",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "method_allowlist_get_only",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "the runner issues exactly 6 frozen GET urls via 'gh api --include'; no write verb and no dynamic URL construction exists in the harness",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 18,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "evidence/pass08_receipt_chain.json",
+    "sha256": "d8ab661f4eea0a823b3a3d19174a9c1b6b7437f632b049ae72f7b8a45bf765db",
+    "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+    "all_ok": true,
+    "source": "staged_external"
+  },
+  "pass09": {
+    "targets": {
+      "szl-acoustic-research": {
+        "root": {
+          "url": "GET /repos/szl-holdings/szl-acoustic-research",
+          "status_line": "HTTP/2.0 200 OK",
+          "exit_code": 0,
+          "body_sha256": "3d15c14701697f26211ff4b7e555ceba15c0d6682186548a3cdf6820fa9a1350",
+          "full_name": "szl-holdings/szl-acoustic-research",
+          "private": true,
+          "default_branch": "main",
+          "pushed_at": "2026-12-01T12:15:17Z",
+          "html_url": "https://github.com/szl-holdings/szl-acoustic-research"
+        },
+        "languages": {
+          "url": "GET /repos/szl-holdings/szl-acoustic-research/languages",
+          "status_line": "HTTP/2.0 200 OK",
+          "exit_code": 0,
+          "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "languages": {}
+        },
+        "contents": {
+          "url": "GET /repos/szl-holdings/szl-acoustic-research/contents",
+          "status_line": "HTTP/2.0 200 OK",
+          "exit_code": 0,
+          "body_sha256": "06715058a95ae8d765a72f4c37399e9d8ab0331daf3ae7b15e5229c9f1926e6a",
+          "root_entries": [
+            ".github",
+            "CITATION.cff",
+            "CODEOWNERS",
+            "LICENSE",
+            "NOTICE",
+            "PROVENANCE.md",
+            "README.md",
+            "SECURITY.md",
+            "docs"
+          ],
+          "readme_present": true,
+          "docs_dir_present": true
+        }
+      },
+      "szl-muhu-frontier": {
+        "root": {
+          "url": "GET /repos/szl-holdings/szl-muhu-frontier",
+          "status_line": "HTTP/2.0 200 OK",
+          "exit_code": 0,
+          "body_sha256": "685dbab51bc1f42fc27026b69087523c602c98a32e34f4fea75b51ea347a1382",
+          "full_name": "szl-holdings/szl-muhu-frontier",
+          "private": false,
+          "default_branch": "main",
+          "pushed_at": "2026-12-01T12:17:07Z",
+          "html_url": "https://github.com/szl-holdings/szl-muhu-frontier"
+        },
+        "languages": {
+          "url": "GET /repos/szl-holdings/szl-muhu-frontier/languages",
+          "status_line": "HTTP/2.0 200 OK",
+          "exit_code": 0,
+          "body_sha256": "4a66b6afe9ddb014fee2058d49946313aaf77abdd2b5683df04de545165d79aa",
+          "languages": {
+            "Python": 279111,
+            "Dockerfile": 306
+          }
+        },
+        "contents": {
+          "url": "GET /repos/szl-holdings/szl-muhu-frontier/contents",
+          "status_line": "HTTP/2.0 200 OK",
+          "exit_code": 0,
+          "body_sha256": "80a92285ab397cb7ac2bea9fcfc8b207dcd1ea0ed1a778a7ec2df9e17b63c324",
+          "root_entries": [
+            ".dockerignore",
+            ".gitattributes",
+            ".github",
+            ".gitignore",
+            "CITATION.cff",
+            "CODEOWNERS",
+            "Dockerfile",
+            "LICENSE",
+            "MANIFEST.in",
+            "README.md",
+            "SECURITY.md",
+            "app.py",
+            "cloudflare",
+            "dataset",
+            "docs",
+            "docs.md",
+            "muhu",
+            "pyproject.toml",
+            "release",
+            "research",
+            "tests"
+          ],
+          "readme_present": true,
+          "docs_dir_present": true
+        }
+      }
+    },
+    "interpretation": "read-only recon; no writes to target repos; adapters.md RECON_ONLY notes pre-exist from the state-discovery pass; raw responses preserved in the evidence dir"
+  }
+}
