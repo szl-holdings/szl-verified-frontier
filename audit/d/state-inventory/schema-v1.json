@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "szl-state-inventory/v1",
+  "title": "SZL D-rung state-discovery inventory (pass format v1)",
+  "description": "Normative reference for audit/d/state-inventory inventories. Enforcement lives in validator/validate.py, which implements this contract fail-closed: structural conformance, canonical serialization, pinned evidence, unique ids, fact/evidence referential integrity, and validator-derived c_eligible. An invariant is c_eligible for rung C only when it is status=fact, its kind is a defined v1 kind (never 'other'), its params conform to the kind's v1 params schema, and every basis id resolves to a fact. Inference-to-C promotion and free-text-only C invariants are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "audit", "repos", "facts", "inferences", "unknowns"],
+  "properties": {
+    "schema_version": { "const": "szl-state-inventory/v1" },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rung", "pass", "generated_utc", "generated_by", "complete", "scope_note"],
+      "properties": {
+        "rung": { "const": "D" },
+        "pass": { "type": "integer", "minimum": 1 },
+        "generated_utc": { "type": "string" },
+        "generated_by": { "type": "string" },
+        "complete": { "const": false, "description": "A partial pass must state complete=false honestly." },
+        "scope_note": { "type": "string" }
+      }
+    },
+    "repos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repo", "default_branch", "commit_sha", "pinned_at_utc", "lane_policy", "coverage", "state_classes"],
+        "properties": {
+          "repo": { "type": "string" },
+          "default_branch": { "type": "string" },
+          "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Pinned commit audited; must equal every fact source commit_sha for this repo." },
+          "pinned_at_utc": { "type": "string" },
+          "lane_policy": { "enum": ["read-only-audit", "read-only-host"] },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["complete", "include_paths", "note"],
+            "properties": {
+              "complete": { "const": false },
+              "include_paths": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "note": { "type": "string" }
+            }
+          },
+          "state_classes": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/definitions/state_class" }
+          }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/fact" }
+    },
+    "inferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement", "based_on_fact_ids"],
+        "properties": {
+          "id": { "type": "string" },
+          "statement": { "type": "string" },
+          "based_on_fact_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement", "blocks_c"],
+        "properties": {
+          "id": { "type": "string" },
+          "statement": { "type": "string" },
+          "blocks_c": { "type": "boolean", "description": "True when the unknown must be resolved before rung C can rely on the affected state class." }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "state_class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "role", "storage", "key_model", "value_model", "operations", "concurrency", "lifecycle", "failure_semantics", "provenance", "invariants"],
+      "properties": {
+        "id": { "type": "string", "description": "Globally unique, e.g. 'a11oy:v2-state-store'." },
+        "kind": { "enum": ["file", "sqlite", "lmdb", "jsonl", "policy_json", "remote_dataset", "ci_artifact"] },
+        "role": { "type": "string" },
+        "storage": { "type": "string" },
+        "key_model": { "type": "string" },
+        "value_model": { "type": "string" },
+        "operations": { "type": ["string", "array"] },
+        "concurrency": { "type": "string" },
+        "lifecycle": { "type": "string" },
+        "failure_semantics": { "type": "string" },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["basis_ids"],
+          "properties": { "basis_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+        },
+        "invariants": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/invariant" }
+        }
+      }
+    },
+    "invariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "params", "statement", "status", "basis_ids", "c_eligible"],
+      "properties": {
+        "id": { "type": "string", "description": "Globally unique across the inventory." },
+        "kind": {
+          "enum": ["atomic_single_key_write", "bounded_size", "content_digest_integrity", "append_only_chain", "monotonic_sequence", "writer_fencing", "fail_closed_read", "fail_closed_write", "lease_single_writer", "snapshot_immutability", "deterministic_identity", "chain_digest_binding", "review_gate", "single_writer_lock", "other"],
+          "description": "'other' is valid but never c_eligible: free-text-only invariants cannot ground rung C."
+        },
+        "params": {
+          "type": "object",
+          "description": "v1 params schemas: bounded_size requires {max_bytes:int}; lease_single_writer requires {heartbeat_s:int, stale_s:int}; all other kinds take no params."
+        },
+        "statement": { "type": "string" },
+        "status": { "enum": ["fact", "inference", "unknown", "conflicted"] },
+        "basis_ids": { "type": "array", "items": { "type": "string" }, "description": "For status=fact every id must resolve to a fact." },
+        "c_eligible": { "type": "boolean", "description": "Stated for readability but validator-derived; a mismatch is an error." }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repo", "statement", "source"],
+      "properties": {
+        "id": { "type": "string" },
+        "repo": { "type": "string" },
+        "statement": { "type": "string", "description": "Atomic scoped statement; absence claims must be bounded." },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "repo", "commit_sha", "path", "line_start", "line_end", "blob_sha"],
+          "properties": {
+            "kind": { "enum": ["code", "ci", "receipt"] },
+            "repo": { "type": "string" },
+            "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "path": { "type": "string", "description": "Repository-relative; credentials redacted." },
+            "line_start": { "type": "integer", "minimum": 1 },
+            "line_end": { "type": "integer", "minimum": 1 },
+            "blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+          }
+        }
+      }
+    }
+  }
+}

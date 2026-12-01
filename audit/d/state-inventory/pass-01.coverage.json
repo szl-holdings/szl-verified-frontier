@@ -1,0 +1,66 @@
+{
+  "schema_version": "szl-state-inventory-coverage/v1",
+  "pass": 1,
+  "rung": "D",
+  "generated_utc": "2026-12-01T05:10:00Z",
+  "repos": [
+    {
+      "repo": "szl-estate-os",
+      "commit_sha": "2b38a9e3ea00ababc235821911bea66824d3a725",
+      "audited_paths": ["tools/szl_estate/src/szl_estate/storage.py", "estate_state.json", "ci/build_remediation_queue.py"],
+      "state_classes": ["estate-os:integrity-envelope-state", "estate-os:remediation-queue", "estate-os:committed-snapshot"],
+      "out_of_scope": "Remaining repo surface (other tools, workflows, docs) deferred to a later pass."
+    },
+    {
+      "repo": "a11oy",
+      "commit_sha": "deba19520a529adc0dbd497c35b35b35cae45ee5",
+      "audited_paths": ["a11oy_state_store.py", "gdw_durable_storage.py"],
+      "state_classes": ["a11oy:v2-state-store", "a11oy:durable-store-fence"],
+      "out_of_scope": "FREEZE FAMILY: strictly read-only audit; remaining modules deferred."
+    },
+    {
+      "repo": "szl-second-brain",
+      "commit_sha": "06e5bff9616f7be5804651767acefbc05a3890a8",
+      "audited_paths": ["second_brain/local_memory.py", "second_brain/refinement_memory.py", ".github/workflows/continuous-frontier-memory.yml"],
+      "state_classes": ["second-brain:local-memory", "second-brain:refinement-public-state", "second-brain:frontier-candidates-ci"],
+      "out_of_scope": "Remaining modules and workflows deferred."
+    },
+    {
+      "repo": "szl-evidence-core",
+      "commit_sha": "ee9104a879e54f495f4c936fef436c05cb426f00",
+      "audited_paths": ["src/szl_evidence_core/chain.py", "src/szl_evidence_core/receipts_rollup.py"],
+      "state_classes": ["evidence-core:unified-receipt-chain", "evidence-core:receipts-rollup"],
+      "out_of_scope": "Remaining package modules deferred."
+    },
+    {
+      "repo": ".github",
+      "commit_sha": "ab2859b9d5a2b78bf4139192e22e0fcf92c9c236",
+      "audited_paths": [".github/data/control_plane_effect_policy.json"],
+      "state_classes": ["github:control-plane-effect-policy"],
+      "out_of_scope": "Gate implementation and the workflow corpus deferred (the CP-eBOM diagnosis debt is tracked separately in the estate ledger)."
+    },
+    {
+      "repo": "szl-verified-frontier",
+      "commit_sha": "6ae73c7db24d5eb2c74d954dceae14d96b927437",
+      "audited_paths": ["receipts/"],
+      "state_classes": ["verified-frontier:receipts"],
+      "out_of_scope": "Host repo for this deliverable; deeper state classes (coffee IR, lake manifests) deferred."
+    }
+  ],
+  "summary": {
+    "complete": false,
+    "facts": 59,
+    "state_classes": 12,
+    "invariants_total": 32,
+    "invariants_c_eligible": 25,
+    "inferences": 1,
+    "unknowns": 4,
+    "unknowns_blocking_c": 2,
+    "note": "Partial pass-1 state discovery per the Kimi design ruling (receipt ac66ee46...). Absence here means not-established, never absent-from-estate. Counts are pinned to pass-01.inventory.json by the coverage-integrity test."
+  },
+  "next_pass_pointers": [
+    "Extend the same schema to the remaining szl-holdings repos (pass 2+).",
+    "Resolve U-001 (receipts/ rewrite protection) and U-002 (policy expiry behavior) before rung C relies on those classes.",
+    "Rung C (block-KV) may draw only on invariants whose c_eligible the validator derives true."
+  ]
+}
