@@ -520,7 +520,7 @@ def run_pass03(args):
     corpus.append(("unbalanced_brace", source[:idx] + source[idx + 1:] if idx >= 0 else source))
     corpus.append(("unknown_statement", source + "\nfrobnicate 42\n"))
     corpus.append(("bad_token", "material broken { density: -5 kg/m3, sound_speed: 0 m/s,"))
-    m = re.sub(r"threshold:[^\n]*", "threshold: 5.0", source, count=1)
+    m = re.sub(r"absorption_min:\s*[\d.]+", "absorption_min: 5.0", source, count=1)
     corpus.append(("threshold_out_of_range", m))
     tmp = tempfile.mkdtemp(prefix="dtx14_corpus_")
     for name, text in corpus:
@@ -925,4 +925,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
