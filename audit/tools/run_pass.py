@@ -51,6 +51,17 @@ v3.3 hardening (pass06 device crash, 2026-12-01; fail-closed held, no receipt):
   point. All pass outputs are re-measured at the v3.3 tip; the receipts
   staged in the first (aborted) evidence run at 64cfabf4 are discarded and
   disclosed, never re-used.
+
+v3.4 hardening (pass08 lane-5 tamper suite, 2026-12-01; fail-closed held):
+- clone_dir returns the REPO-LEVEL directory (tamper/<mut>/<repo>), but the
+  validator's dir mode expects the PARENT (layout DIR/<repo>/*.json). The
+  control and every mutant were validated with --receipts-dir pointed at the
+  repo-level dir, so the validator failed with "no receipt directories" for
+  ALL of them: the control was spuriously failed and the mutants were
+  spuriously "rejected" for the wrong reason. Lane 5 could never pass.
+- Fix: --receipts-dir now receives clone_dir(...).parent for the control and
+  for every mutant. The mutants are now genuinely exercised: each mutation
+  must be rejected on its own merits.
 """
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -414,7 +425,7 @@ def finish_pass(ctx, args, checks, tools, extra=None):
         "base_commit": ctx["base_commit"],
         "ts_utc": now_iso(),
         "tree_clean": post_clean,
-        "harness_revision": "run_pass.py v3.3 (passes 03-10; frozen interfaces per "
+        "harness_revision": "run_pass.py v3.4 (passes 03-10; frozen interfaces per "
                             "audit/d/pass03-10-manifest.md)",
         "evidence": {"location": "external evidence dir (outside the repository; the receipt "
                                  "lands by byte-exact copy in a dedicated PR per pass)",
@@ -957,7 +968,7 @@ def run_pass08(args):
     # control
     ctrl = clone_dir("control")
     rc_ctrl = run_cmd([sys.executable, "audit/tools/validate_receipts.py",
-                       "--receipts-dir", str(ctrl)], cwd=ROOT, timeout=300)
+                       "--receipts-dir", str(ctrl.parent)], cwd=ROOT, timeout=300)
     checks.append(gate("tamper_control_passes", rc_ctrl["exit_code"] == 0,
                        "rc=%d :: %s" % (rc_ctrl["exit_code"], (rc_ctrl["stdout"] + rc_ctrl["stderr"]).strip()[:120])))
     mutations = []
@@ -985,15 +996,15 @@ def run_pass08(args):
     doc = load_last(d); doc["pass"] = "not-a-valid-pass-id"
     save_last(d, doc)
     mutations.append(("bad_pass_id", d))
-    # NOTE: v2 deliberately does NOT tie one repo's receipts to a single base
-    # (v1 semantics; the versioned change is recorded in the manifest), so the
-    # tamper suite exercises the per-receipt 40-hex pattern instead:
+    # NOTE: v2.1 ties passes 03-10 to ONE frozen measurement base (the frozen
+    # base_commit is itself 40-hex per receipt, checked by validate_receipt_file);
+    # the tamper suite additionally exercises the per-receipt 40-hex pattern:
     d = clone_dir("base_commit_not_hex")
     doc = load_last(d); doc["base_commit"] = "z" * 40; save_last(d, doc)
     mutations.append(("base_commit_not_hex", d))
     for mut_name, d in mutations:
         rc = run_cmd([sys.executable, "audit/tools/validate_receipts.py",
-                      "--receipts-dir", str(d)], cwd=ROOT, timeout=300)
+                      "--receipts-dir", str(d.parent)], cwd=ROOT, timeout=300)
         checks.append(gate("tamper_rejected_" + mut_name, rc["exit_code"] == 1,
                            "rc=%d (expected 1: rejected) :: %s"
                            % (rc["exit_code"], (rc["stdout"] + rc["stderr"]).strip()[:120])))

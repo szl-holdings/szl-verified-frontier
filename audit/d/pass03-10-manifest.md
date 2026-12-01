@@ -267,3 +267,36 @@ point. Consequences, disclosed:
 - pass01/pass02 receipts (base 8188ecb9, harness v2, PR #12) are untouched
   immutable facts; the v2.1 chain rules permit the 03-10 frozen base to
   differ from the historical 01/02 bases.
+
+## 10. v3.4 hardening (pass08 lane-5 tamper suite invocation bug, 2026-12-01)
+
+At frozen base 42e6dd80 (post-v3.3 tip), the re-measured chain ran passes
+03-07 green (receipts staged in evidence dir v2), then pass08 failed its
+tamper-suite CONTROL gate (`tamper_control_passes`). Diagnosis with a
+non-issuing debug copy of the runner (hardcoded ROOT, no receipt written):
+
+- `clone_dir` returns the REPO-LEVEL directory (`tamper/<mut>/<repo>`), but
+  the validator's `--receipts-dir` mode expects the PARENT (layout
+  `DIR/<repo>/*.json`). Both the control and every mutant were validated
+  with `--receipts-dir` pointed at the repo-level dir, so the validator
+  failed with `no receipt directories under ...` for ALL of them: the
+  control was spuriously failed, and every mutant was spuriously
+  "rejected" for the wrong reason. Lane 5 could never have passed.
+- The same input validated green when pointed at the parent (verified
+  manually and by a 20-iteration stress run, all rc=0), which localized
+  the bug to the invocation path, not the validator or the fixtures.
+
+Fix (v3.4; no gate weakened): `--receipts-dir` now receives
+`clone_dir(...).parent` for the control and for every mutant, so the
+control must genuinely pass and each mutation must be rejected on its own
+merits. Consequences, disclosed:
+
+- The fix must be on main before measuring, so it lands as its own PR;
+  the post-merge tip becomes the frozen measurement base for all of
+  passes 03-10 (third measurement lap).
+- The receipts staged in evidence dir v2 (pass03..pass07 at base
+  42e6dd80, harness v3.3) are DISCARDED, never committed, for the same
+  one-base/one-revision reason as section 9. The full 03-10 chain is
+  re-measured at the v3.4 tip with a fresh evidence dir.
+- The stale in-code comment about v2 base semantics was corrected (v2.1
+  ties passes 03-10 to one frozen base).
