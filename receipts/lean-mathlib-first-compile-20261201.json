@@ -1,0 +1,42 @@
+{
+  "kind": "szl.lean-mathlib-first-compile/v1",
+  "ts_utc": "2026-12-01T04:11:47.566281+00:00",
+  "toolchain": "leanprover/lean4:v4.35.0 (elan default)",
+  "mathlib": "v4.35.0 tag, commit 56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lake_rc": 0,
+  "build_jobs": 886,
+  "warnings": 0,
+  "stdlib_only": false,
+  "mathlib_used": true,
+  "module": "SzlVerifiedFrontier.Mathlib",
+  "theorems": [
+    "withinAbsR_self",
+    "band_roundtripR"
+  ],
+  "olean_files": [
+    {
+      "path": ".lake/build/lib/lean/SzlVerifiedFrontier/Mathlib.olean",
+      "bytes": 2432,
+      "sha256_16": "0996dbbb4cb49ba2",
+      "sha256": "0996dbbb4cb49ba2ed162ebdf59ed8f720d7d616c286bd2b60bf4a4c3524cdce"
+    }
+  ],
+  "withinabs_probe": {
+    "method": "full-tree grep for def/abbrev/structure WithinAbs over mathlib v4.35.0 Mathlib/",
+    "matches": 0,
+    "verdict": "WithinAbs absent from mathlib4 v4.35.0; plane stated directly in closed |f - fNom| <= err form per Kimi advisory hand-off gate"
+  },
+  "cache": {
+    "lake_update_rc": 0,
+    "cache_get_rc": 0,
+    "files_decompressed": 9031,
+    "cache_on_update": true
+  },
+  "kimi_design_receipt": "kimi_vf_mathlib_design_receipt_20261201.json",
+  "kimi_advisory_only": true,
+  "separate_project_rationale": "lean-mathlib/ kept as its own lake project so the stdlib-only fast lane (lean/ + lean-ci.yml) never pays the mathlib fetch cost",
+  "branch": "phase2-mathlib-band",
+  "base": "origin/main cfe51be2",
+  "propose_only": true,
+  "owner_merges": true
+}

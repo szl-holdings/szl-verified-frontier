@@ -1,0 +1,50 @@
+name: lean-mathlib-proof
+
+on:
+  push:
+    paths:
+      - "lean-mathlib/**"
+      - ".github/workflows/lean-mathlib-ci.yml"
+  pull_request:
+    paths:
+      - "lean-mathlib/**"
+      - ".github/workflows/lean-mathlib-ci.yml"
+
+# Actions are SHA-pinned per org policy (sha_pinning_required).
+# checkout = v4.2.2 (same pin as ci.yml and lean-ci.yml).
+
+permissions:
+  contents: read
+
+jobs:
+  lean-mathlib-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install elan + pinned Lean toolchain
+        run: |
+          cd "$RUNNER_TEMP"
+          archive=elan-x86_64-unknown-linux-gnu.tar.gz
+          curl --fail --silent --show-error --location --retry 3 --output "$archive"             "https://github.com/leanprover/elan/releases/download/v4.4.0/$archive"
+          echo "0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2  $archive" | sha256sum --check
+          tar -xzf "$archive" elan-init
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" default leanprover/lean4:v4.35.0
+      - name: Fetch mathlib oleans and build the mathlib plane
+        working-directory: lean-mathlib
+        run: |
+          lake --version
+          lake exe cache get
+          lake build
+      - name: Verify compiled mathlib-plane module
+        working-directory: lean-mathlib
+        run: |
+          artifact=".lake/build/lib/lean/SzlVerifiedFrontier/Mathlib.olean"
+          test -s "$artifact"
+          sha256sum "$artifact"
+      - name: Verify the public proof API and band boundaries
+        working-directory: lean-mathlib
+        run: lake env lean test/BandApi.lean
