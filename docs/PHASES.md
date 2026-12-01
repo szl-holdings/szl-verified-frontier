@@ -3,28 +3,34 @@
 ## Phase 0 - Charter (DONE 2026-12-01)
 PROPOSE-ONLY charter, skeleton, receipt schema v1. Root commit 4fa1bc5; CI SHA-pinned green at 4d3a697.
 
-## Phase 1 - Contract spine + COFFEE (IN PROGRESS, owner GO 2026-12-01)
+## Phase 1 - Contract spine + COFFEE (DONE 2026-12-01, verified on main at 22f6dd3)
 
-**Operational now (this seat, Python plane):**
-- COFFEE v0.1 material-science language: lexer, parser, canonical IR, fail-closed validation, CLI (docs/COFFEE-SPEC.md).
-- Reference solver for the first contract szl-verified-frontier/coffee_tmm_1d:v1: 1D normal-incidence layered-medium response, rigid backing, band certification with df/2 edge tolerance.
-- Receipt chain live: szl-receipt/v1 with prior_receipt linking; demo certificate receipts/phase1-demo-certificate-20261201.json.
-- Independent certificate checker (coffee/checker.py): transfer-matrix re-derivation, cross-method agreement (max diff ~4e-16 on the example), tamper-rejection failure tests (the Phase 3 gate, pulled early). 32 tests total (lexing, parsing, canonical determinism, validation fail-closed, physics sanity, band finding, chain linking, end-to-end determinism, checker agreement + tamper rejection).
+All lanes landed through reviewed, merged PRs (#1-#4, #6), all CI green:
+- COFFEE v0.1 material-science language: lexer, parser, canonical IR, fail-closed validation, CLI (docs/COFFEE-SPEC.md). Python plane 32 tests green on a pristine clone.
+- Reference solver contract szl-verified-frontier/coffee_tmm_1d:v1: 1D normal-incidence layered-medium response, rigid backing, band certification with df/2 edge tolerance. Semantics frozen at v1.
+- Independent certificate checker (coffee/checker.py): transfer-matrix re-derivation, zero shared code, cross-method agreement ~4.4e-16, tamper-rejection failure tests green.
+- Rust plane: cargo 1.100.1, 12 tests pass, exit 0: dot_f64 contract kernel, coffee_tmm_1d complex-math kernel, dot_dump/tmm_dump differential witnesses (PR #3, #4).
+- Lean plane: stdlib theorems WithinAbsI + band_roundtrip (PR #2) and mathlib4 v4.35.0 theorems withinAbsR_self + band_roundtripR, 886 jobs zero warnings, separate lean-mathlib project + lean-mathlib-ci.yml green on main (PR #6).
+- Kimi Pro completion review verdict: Phase 1 COMPLETE under her LAP-84 stated conditions (reviewed PRs only, no self-authorization, semantics frozen); nothing missing. Receipt content_sha256 9687a0282e0b8ddef9eb440c83ad4e29767b5c47b6360c240ccd3e93099a0e71.
+- Apache-2.0 LICENSE added (estate licensing lap).
 
-**Remaining to close (device rail required):** Rust kernel compile + differential tests + determinism gate; pinned Lean 4 + mathlib toolchain (lean/ compiles, toy theorem proof-checks, assumptions wired into receipts); Kimi Pro co-review session.
+Phase 1 receipts live on HF SZLHOLDINGS/wave-logs (device laps) and in receipts/; the completion-verification evidence is in docs/PROVENANCE.md.
 
-**Gate for Phase 1 completion:** the remaining items above, with receipts recording commit, toolchain, inputs, backend, and result for every run.
-- Rust kernel compiles + differential tests against the Python reference + repeated-run determinism gate in CI.
-- Pinned Lean 4 + mathlib toolchain compiles lean/; the toy tolerance theorem proof-checks; assumptions wired into receipts.
-- Receipts record commit, toolchain, inputs, backend, and result for every run.
+## Phase 2 - Deterministic evaluation and KV cache (IN PROGRESS)
+Rung 1 DONE: mathlib band certificate (withinAbsR_self + band_roundtripR) merged, lean-mathlib CI green.
 
-## Phase 2 - Deterministic evaluation and KV cache
-Implement pinned CPU replay first, then block-KV transitions and selected attention backends.
+Queue (Kimi Pro co-review 2026-12-01, ranked):
+1. Doc-truth pass - this change; a green estate whose README says pending is an unauditable estate.
+2. D - 10-pass per-repo audit of szl-holdings: builds Phase 4 adapters on audited reality and produces the invariant inventory C needs.
+3. C - block-KV deterministic cache: highest leverage, highest design risk; start only after D hands over the state-invariant list so Lean-checked invariants are grounded in observed repo behavior, with a runtime differential test (cache on vs off, bit-identical) alongside the proofs.
+
+Banked risks (Kimi): (a) v1 semantics drift - version-pin the semantics document, gate semantic changes on a new version tag plus regenerated witnesses, add a golden-vector CI check on dump outputs; (b) C invariants written from imagination instead of audit facts; (c) cross-method agreement is necessary, not sufficient - add adversarial/known-answer benchmarks before Phase 4 adapters consume certificates.
+
 **Gate:** proof-checked state invariants as applicable, differential tests, replay receipts, and documented cross-backend tolerance rather than universal bitwise claims.
 
 ## Phase 3 - Certified acoustic slice
 Extend COFFEE to 1D/2D benchmarks with a Rust solver, Python reference, formal error theorem, and certificate checker; independent fixture verification and failure tests proving invalid certificates are rejected.
-**Gate:** independent fixture verification, assumption coverage report, failure tests (tamper-rejection suite already live in Phase 1: coffee/checker.py).
+**Gate:** independent fixture verification, assumption coverage report, failure tests (tamper-rejection suite already live: coffee/checker.py).
 
 ## Phase 4 - Estate integration
 Add adapters to szl-acoustic-research and szl-muhu-frontier through versioned APIs and fixtures.
