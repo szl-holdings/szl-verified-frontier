@@ -1,0 +1,13 @@
+{
+ "contract": "szl-verified-frontier/dot_f64:v1",
+ "diff_kind": "python-vs-rust bit-exact f64, strict left-to-right, no FMA both sides",
+ "trials": 40,
+ "matches": 40,
+ "mismatches": [],
+ "first_trial_ref_bits": "40a95d81a98ef607",
+ "first_trial_got_bits": "40a95d81a98ef607",
+ "python": "3.12.10",
+ "fp_mode": "f64/strict-left-to-right/no-simd/no-fma",
+ "status": "DIFF_GREEN",
+ "when": "2026-12-01T03:29:24Z"
+}
