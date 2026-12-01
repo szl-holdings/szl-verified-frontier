@@ -18,13 +18,13 @@ REQUIRED_RECEIPTS = [
 
 def run_cmd(cmd):
     t0 = time.perf_counter()
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    return {
-        "exit_code": p.returncode,
-        "stdout": p.stdout,
-        "stderr": p.stderr,
-        "duration_s": round(time.perf_counter() - t0, 3),
-    }
+    try:
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        rc, stdout, stderr = p.returncode, p.stdout, p.stderr
+    except FileNotFoundError:
+        rc, stdout, stderr = 127, "", "executable not found: " + cmd[0]
+    return {"exit_code": rc, "stdout": stdout, "stderr": stderr,
+            "duration_s": round(time.perf_counter() - t0, 3)}
 
 def sha_text(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
