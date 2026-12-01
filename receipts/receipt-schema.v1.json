@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "szl-verified-frontier/receipt-schema.v1.json",
+  "title": "SZL verified-frontier receipt v1",
+  "description": "Append-only execution/proof receipt for every kernel run, check, and claim in this initiative. Concealment refused: receipts stay accurate.",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "contract_id",
+    "kernel_version",
+    "toolchain",
+    "inputs_sha256",
+    "fp_mode",
+    "backend",
+    "result",
+    "tolerances",
+    "assumptions",
+    "prior_receipt",
+    "created_at"
+  ],
+  "properties": {
+    "schema": { "const": "szl-receipt/v1" },
+    "kind": { "type": "string", "description": "kernel-run | proof-check | certificate | benchmark" },
+    "contract_id": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9_]+:v[0-9]+$" },
+    "kernel_version": { "type": "integer", "minimum": 1 },
+    "toolchain": { "type": "object", "description": "pinned toolchain versions: rust, python, lean, coq" },
+    "inputs_sha256": { "type": "object", "description": "content hashes of every input artifact" },
+    "fp_mode": { "type": "string", "description": "explicit floating-point mode, e.g. f64/strict-left-to-right/no-simd/no-fma" },
+    "backend": { "type": "string", "description": "pinned execution backend" },
+    "result": { "type": "object", "description": "canonical result payload" },
+    "tolerances": { "type": "object", "description": "explicit tolerances used or proved" },
+    "assumptions": { "type": "array", "items": { "type": "string" }, "description": "every gap between theorem assumptions and machine arithmetic must be listed here" },
+    "prior_receipt": { "type": ["string", "null"], "description": "sha256 of the previous receipt in the chain, or null for the first" },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": true
+}

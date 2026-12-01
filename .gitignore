@@ -1,0 +1,9 @@
+/target
+/lake-packages
+.lean
+*.aux
+*.vo
+*.glob
+__pycache__/
+*.pyc
+.DS_Store

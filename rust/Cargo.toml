@@ -1,0 +1,9 @@
+[package]
+name = "szl-verified-frontier"
+version = "0.1.0"
+edition = "2021"
+description = "Contract-spine skeleton for the szl-verified-frontier initiative (Phase 0, PROPOSE-ONLY)"
+
+[lib]
+name = "szl_verified_frontier"
+path = "src/lib.rs"

@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-selfcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Phase 0 self-check (skeleton consistency only)
+        run: python python/selfcheck.py
+
+  # Phase 1 (pending, never marked green before it runs):
+  #   rust-kernel: cargo test with pinned toolchain + repeated-run determinism gate
+  #   lean-proof: lake build with pinned mathlib
+  #   coq-proof: coqchk on the certificate checker
+  # See docs/PHASES.md. Nothing in this repo is certified while these are absent.
