@@ -1,0 +1,280 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass04_solver_contract",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:14:40.787754+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass04_solver_contract.json",
+    "progress_file": "pass04_solver_contract.progress.jsonl"
+  },
+  "tools": {
+    "python": "Python 3.12.10",
+    "checker": "coffee/checker.py check_certificate via audit/tools/run_checker.py (checker.py has no CLI; the driver is the frozen interface)"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by pass03_language_fail_closed)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "staged_external evidence/pass03_language_fail_closed.json sha256=69d56dbe1a507f419e09bdfa0c6bfa23a75a3c9c4e419dfab733ff747e3ecd0e",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cli_certify_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: program_sha256 6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7\nreceipt_sha256 878053beae6810f662bed770ea047bd6ae1211e32194b3f6c80fef01318feac8\n",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cert_schema",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "schema=szl-receipt/v1",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cert_kind",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "kind=certificate",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cert_contract_id",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "szl-verified-frontier/coffee_tmm_1d:v1",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cert_program_sha_frozen",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cert_certified_true",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "certified=True",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cert_band_frozen",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "band=690.0..2000.0 (frozen phase-1 band 690..2000)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cert_threshold_frozen",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "threshold=0.9",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "checker_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: {\"valid\": true, \"method\": \"transfer-matrix (independent)\", \"program_sha256\": \"6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7\", \"independent_ba",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "checker_valid_true",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "verdict={\"valid\": true, \"method\": \"transfer-matrix (independent)\", \"program_sha256\": \"6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7\", \"independent_band\": {\"start_hz\": 690.0, \"end_hz\": 2000.",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "checker_program_sha_frozen",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "checker_band_agreement",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "independent_band={\"start_hz\": 690.0, \"end_hz\": 2000.0, \"alpha_min\": 0.900550047126757, \"alpha_peak\": 0.9366672940547623}",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "checker_method_recorded",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "transfer-matrix (independent)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_by_checker",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=3 valid=False reason=claimed alpha_min inflated vs independent method",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 22,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "evidence/pass03_language_fail_closed.json",
+    "sha256": "69d56dbe1a507f419e09bdfa0c6bfa23a75a3c9c4e419dfab733ff747e3ecd0e",
+    "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+    "all_ok": true,
+    "source": "staged_external"
+  },
+  "pass04": {
+    "band": {
+      "alpha_min": 0.9005500471267569,
+      "alpha_peak": 0.9366672940547623,
+      "end_hz": 2000.0,
+      "start_hz": 690.0
+    },
+    "threshold": 0.9,
+    "tolerances": {
+      "alpha_comparison_guard": 0.0,
+      "band_edge_resolution_hz": 2.5
+    },
+    "checker_verdict": {
+      "valid": true,
+      "method": "transfer-matrix (independent)",
+      "program_sha256": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+      "independent_band": {
+        "start_hz": 690.0,
+        "end_hz": 2000.0,
+        "alpha_min": 0.900550047126757,
+        "alpha_peak": 0.9366672940547623
+      }
+    },
+    "tamper_negative": {
+      "file": "tampered_alpha_inflation.json",
+      "rejected": true
+    }
+  }
+}
