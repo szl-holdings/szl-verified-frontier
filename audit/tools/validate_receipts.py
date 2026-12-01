@@ -1,13 +1,19 @@
 """Validates audit receipts, the pass10 summary artifact, and the invariant
 inventory (stdlib only, fail-closed). Runs in CI on every change to audit/.
 
-VALIDATOR VERSION 2 (versioned semantics change; see audit/d/pass03-10-manifest.md).
-v1 required all receipts of a repo to agree on base_commit. v2 replaces that
+VALIDATOR VERSION 2.1 (versioned semantics change; see audit/d/pass03-10-manifest.md).
+v1 required all receipts of a repo to agree on base_commit. v2 replaced that
 with explicit hash-chain linkage: for a receipt of pass NN, previous_receipt.sha256
 must equal the sha256 of the pass NN-1 receipt file of the same repo, and the
-predecessor must be green. Historical base_commit values are immutable facts;
-receipts are never modified or regenerated to satisfy validation (append-only).
-Completion (d_rung_complete) is computed here, from the committed receipts only.
+predecessor must be green. v2.1 (Kimi PR13 merge-ruling NO-GO fix) adds
+cross-consistency: previous_receipt.path must name the actual predecessor file
+(committed or evidence form), previous_receipt.base_commit must equal the
+predecessor receipt's real base_commit, previous_receipt.source must be a known
+form when present, and all pass 03-10 receipts present must share ONE frozen
+measurement base (the frozen-base invariant of the staged-evidence workflow).
+Historical base_commit values are immutable facts; receipts are never modified
+or regenerated to satisfy validation (append-only). Completion (d_rung_complete)
+is computed here, from the committed receipts only.
 
 Modes:
   default          committed audit receipts + summary + inventory
@@ -55,7 +61,8 @@ def validate_receipt_file(f, rel):
 
 
 def validate_chain(repo_dir):
-    """Validate every receipt in repo_dir and the passNN-1 hash linkage."""
+    """Validate every receipt in repo_dir, the passNN-1 hash linkage, the
+    recorded-predecessor fact consistency, and the frozen D measurement base."""
     by_no = {}
     for f in sorted(repo_dir.glob("*.json")):
         rel = str(f)
@@ -63,8 +70,19 @@ def validate_chain(repo_dir):
         if no in by_no:
             fail(rel + " duplicate pass number")
         by_no[no] = (f, doc)
+    frozen_d_base = None
     for no in sorted(by_no):
         f, doc = by_no[no]
+        # v2.1 frozen-base rule: passes 03-10 are all measured at ONE frozen
+        # base (staged-evidence workflow); disagreeing bases are a violation.
+        if no >= 3:
+            b = str(doc.get("base_commit"))
+            if frozen_d_base is None:
+                frozen_d_base = b
+            elif b != frozen_d_base:
+                fail(str(f) + " violates the frozen D measurement base: pass 03-10 "
+                     "receipts must share one base_commit; found " + b
+                     + " after " + frozen_d_base)
         if no == 1:
             continue  # chain head
         prev = doc.get("previous_receipt")
@@ -80,6 +98,20 @@ def validate_chain(repo_dir):
             fail(str(f) + " missing predecessor pass%02d receipt in the same repo" % (no - 1))
         if sha_file(pred[0]) != psha:
             fail(str(f) + " previous_receipt.sha256 does not match predecessor file " + str(pred[0]))
+        # v2.1 cross-consistency (Kimi PR13 NO-GO fix): every recorded fact
+        # about the predecessor must match the actual predecessor receipt.
+        allowed_paths = ("audit/receipts/" + repo_dir.name + "/" + pred[0].name,
+                         "evidence/" + pred[0].name)
+        if prev.get("path") not in allowed_paths:
+            fail(str(f) + " previous_receipt.path does not name the predecessor file: "
+                 + repr(prev.get("path")) + " (allowed: " + ", ".join(allowed_paths) + ")")
+        if prev.get("base_commit") != pred[1].get("base_commit"):
+            fail(str(f) + " previous_receipt.base_commit " + repr(prev.get("base_commit"))
+                 + " does not match the predecessor receipt's actual base_commit "
+                 + repr(pred[1].get("base_commit")))
+        src = prev.get("source")
+        if src is not None and src not in ("committed", "staged_external"):
+            fail(str(f) + " previous_receipt.source is not a known form: " + repr(src))
     return by_no
 
 

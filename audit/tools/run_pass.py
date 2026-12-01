@@ -1,8 +1,8 @@
 """Phase 2 D audit pass runner v3 (fail-closed, stdlib only).
 Usage: python audit/tools/run_pass.py --pass 01 --repo szl-verified-frontier
        python audit/tools/run_pass.py --pass 02 --repo szl-verified-frontier
-       python audit/tools/run_pass.py --pass 03 --repo szl-verified-frontier --evidence-dir <ABSOLUTE path OUTSIDE the repo>
-       ... through --pass 10 (same frozen evidence dir for the whole 03-10 chain)
+       python audit/tools/run_pass.py --pass 03 --repo szl-verified-frontier --evidence-dir <ABSOLUTE path OUTSIDE the repo> --expect-base <full 40-hex sha of the post-PR-A main tip>
+       ... through --pass 10 (same frozen evidence dir and --expect-base for the whole 03-10 chain)
 
 Passes 03-10 are governed by the frozen interface manifest
 audit/d/pass03-10-manifest.md (seat-approved 2026-12-01; Kimi advisory design
@@ -20,8 +20,16 @@ Key v3 rules (per the manifest):
   in the tree or staged in the evidence dir).
 - Receipts are written by a single fail-closed issuance path only when every
   required check is green.
+
+v3.1 hardening (response to the Kimi PR13 merge-ruling NO-GO, honored):
+- --expect-base is MANDATORY for passes 03-10: HEAD must equal it and the
+  checkout must be on branch main. The harness never self-freezes a base
+  discovered from an unverified HEAD.
+- The post-run clean-tree gate is computed BEFORE the failed-required list and
+  is required=True by construction, so a dirty post-run tree always blocks
+  receipt issuance (locked by an adversarial negative test).
 """
-import argparse, datetime, hashlib, json, os, subprocess, sys, time
+import argparse, datetime, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 SCHEMA = "szl.audit.receipt/v1"
@@ -271,6 +279,27 @@ def begin_pass(pass_no, args):
         print("FAIL could not read HEAD", file=sys.stderr)
         return None
     gates.append(gate("git_rev_parse_head", True, head))
+    # v3.1 (Kimi PR13 NO-GO fix): the base is never self-frozen from an
+    # unverified HEAD. The caller MUST pass --expect-base; HEAD must equal it;
+    # the checkout must be on branch main.
+    expect = getattr(args, "expect_base", None)
+    if not isinstance(expect, str) or not re.fullmatch(r"[0-9a-f]{40}", expect):
+        print("FAIL --expect-base <40-hex sha> is required for passes 03-10: the "
+              "frozen measurement base must be declared, not discovered; refusing",
+              file=sys.stderr)
+        return None
+    if head != expect:
+        print("FAIL HEAD " + head + " != --expect-base " + expect
+              + "; refusing to freeze an unverified base", file=sys.stderr)
+        return None
+    br = run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    branch = (br["stdout"] or "").strip()
+    if br["exit_code"] != 0 or branch != "main":
+        print("FAIL passes 03-10 must run with the worktree checked out on "
+              "'main' (got branch: " + repr(branch) + "); refusing", file=sys.stderr)
+        return None
+    gates.append(gate("expect_base_enforced", True,
+                      "HEAD == --expect-base " + expect + " on branch main"))
     # Frozen measurement base: every 03-10 receipt records the same base_commit.
     fb_path = ev / "frozen_base.json"
     if fb_path.is_file():
@@ -288,13 +317,13 @@ def begin_pass(pass_no, args):
         gates.append(gate("frozen_base_consistent", True,
                            "base " + head + " (frozen by " + str(frozen_base.get("set_by_pass")) + ")"))
     else:
-        branch_r = run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
         frozen_base = {"schema": FROZEN_BASE_SCHEMA, "base_commit": head,
-                      "branch": branch_r["stdout"].strip(), "set_by_pass": name,
+                      "expect_base": expect, "branch": branch, "set_by_pass": name,
                       "ts_utc": now_iso()}
         fb_path.write_text(json.dumps(frozen_base, indent=2) + "\n", encoding="utf-8")
         gates.append(gate("frozen_base_consistent", True,
-                          "base " + head + " (frozen by this run; all 03-10 receipts must share it)"))
+                          "base " + head + " (frozen by this run, verified against --expect-base; "
+                          "all 03-10 receipts must share it)"))
     # core.autocrlf must not translate the frozen corpus bytes on checkout (Kimi q3).
     ac = run_cmd(["git", "config", "--get", "core.autocrlf"])
     acv = (ac["stdout"] or "").strip()
@@ -336,6 +365,13 @@ def finish_pass(ctx, args, checks, tools, extra=None):
                        "clean tree (all run outputs went to the external evidence dir)"
                        if post_clean else "unexpected entries: " + "; ".join(entries or [])[:200]))
     failed = [c["name"] for c in checks if c["required"] and not c["ok"]]
+    # v3.1 belt-and-braces (Kimi PR13 NO-GO lock): the post-run tree gate MUST
+    # be present and required in the check list; a missing or non-required
+    # tree gate is itself a failure. No receipt can ever be issued from an
+    # unverified post-run tree state.
+    tgate = next((c for c in checks if c["name"] == "tree_unchanged_after_run"), None)
+    if tgate is None or tgate.get("required") is not True:
+        failed.append("tree_unchanged_after_run_gate_missing_or_not_required")
     receipt = {
         "schema": SCHEMA,
         "pass": ctx["name"],
@@ -1278,6 +1314,10 @@ def main():
                     help="per-build-lane timeout in seconds (default 1800)")
     ap.add_argument("--evidence-dir", default=None,
                     help="ABSOLUTE external evidence dir, OUTSIDE the repo (required for passes 03-10)")
+    ap.add_argument("--expect-base", default=None,
+                    help="REQUIRED for passes 03-10: full 40-hex sha of the post-PR-A main tip; "
+                         "HEAD must equal it and the checkout must be on main (the harness "
+                         "never self-freezes a base from an unverified HEAD)")
     args = ap.parse_args()
     runners = {
         "01": run_pass01,

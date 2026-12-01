@@ -145,3 +145,55 @@ the negative-test suite (`audit/tests/run_negative_tests.py`, wired into
 `audit.yml`), and this manifest. **No green receipts are included or implied.**
 Receipts land one PR per pass, each with a fresh Kimi GO on the actual diff
 before merge, under the merge-if-green doctrine.
+
+## 7. v3.1 hardening (response to the Kimi PR13 merge-ruling NO-GO, honored 2026-12-01)
+
+Kimi Pro ruled NO-GO on the PR-A diff (ruling receipt
+`C:/SZL/kimi_lane/pr13_merge_ruling_20261201.json`, diff_sha256
+`cd380b22811eff0404956e4f5d377a688fb09519ee3d451aa6174f5fa71daa20`,
+content_sha256 `286217348ff8ae25836f020f1d95a5ceb590db28ac9637755f6ed05ea2b3a1c8`).
+The seat honored the advisory and adjudicated each reason against the real
+source before acting:
+
+- **Verified REAL, fixed**: the frozen measurement base could self-freeze from
+  an unverified HEAD on any branch. Fix: `--expect-base <40-hex sha>` is now
+  MANDATORY for passes 03-10; HEAD must equal it and the checkout must be on
+  branch `main` (`expect_base_enforced` gate); the harness never self-freezes.
+- **Verified REAL, fixed**: validator v2 accepted recorded predecessor facts
+  without cross-checking them against the actual predecessor receipt, and did
+  not enforce the single frozen D base. Fix (validator v2.1):
+  `previous_receipt.path` must name the actual predecessor file (committed or
+  `evidence/` form), `previous_receipt.base_commit` must equal the
+  predecessor's real `base_commit`, `previous_receipt.source` must be a known
+  form when present, and every pass 03-10 receipt present in a repo must share
+  ONE frozen `base_commit` (the frozen-base invariant of the staged-evidence
+  workflow; pass01/02 historical bases are immutable facts outside the rule).
+- **Verified FALSE against the source** (Kimi misread; no code change was
+  needed, but the invariant is now locked by adversarial tests): the claim
+  that `failed` is computed before appending the post-run tree check. In the
+  actual code the `tree_unchanged_after_run` gate is appended BEFORE
+  `failed` is computed and `gate()` marks every gate `required=True`, so a
+  dirty post-run tree always blocks issuance. A v3.1 belt-and-braces clause
+  additionally fails the pass if the tree gate is missing or not required, and
+  two new tests exercise the REAL `finish_pass`:
+  `finish_pass_writes_no_receipt_when_post_run_tree_dirty` (refusal) and
+  `finish_pass_control_clean_tree_writes_green_receipt` (control).
+- **Verified REAL (coverage gap), fixed**: the negative tests only exercised
+  validator fixtures. Ten new adversarial tests now drive the REAL harness
+  gates against real temporary git repositories: missing `--expect-base`,
+  HEAD/expect-base mismatch, non-main checkout, dirty pre-run tree, existing
+  staged receipt (append-only), plus validator v2.1 mutants: frozen-base
+  violation, prev.base_commit mismatch, prev.path mismatch, prev.source
+  unknown form, and a fully consistent control chain.
+- **Verified, disclosed** (diff-visibility artifact, not a defect): the
+  workflow keeps `permissions: contents: read` and SHA-pinned actions
+  (`actions/checkout@11bd71901bbe5b1630ceea73d27597364c9e...` # v4.2.2,
+  `actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065` # v5.6.0),
+  unchanged from the merged PR #8 workflow; the PR diff only showed the added
+  negative-tests step, so the pins/permissions were not visible to the
+  reviewer. The pinned steps and permissions are unchanged by PR-A.
+
+Run commands for passes 03-10 now require `--expect-base`:
+`python audit/tools/run_pass.py --pass NN --repo szl-verified-frontier
+--evidence-dir <ABSOLUTE external dir> --expect-base <full sha of the
+post-PR-A main tip>`.

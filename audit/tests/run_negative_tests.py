@@ -8,10 +8,14 @@ observed, if the control is rejected, or if the suite discovers zero tests
 Run in CI (audit.yml) and usable standalone:
   python audit/tests/run_negative_tests.py
 """
+import hashlib
+import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -209,6 +213,283 @@ def corpus_manifest_hashes_verifiable():
         got = hashlib.sha256(data).hexdigest()
         assert got == case["sha256"], "case %s hash mismatch: %s != %s" % (
             case["file"], got, case["sha256"])
+
+
+# ---------------------------------------------------------------------------
+# v2.1 adversarial tests (Kimi PR13 merge-ruling NO-GO response). These
+# exercise the REAL validator and the REAL harness gates, not fixtures only.
+# ---------------------------------------------------------------------------
+
+def build_chain(d, bases=None, repo="fixrepo"):
+    """Write a sequential 4-receipt fixture chain (pass01..pass04) whose
+    linkage facts are computed from the actual predecessor bytes. Per-pass
+    base_commit overrides via `bases`. Returns (paths, prev_of_last)."""
+    bases = bases or {}
+    rd = d / repo
+    rd.mkdir(parents=True, exist_ok=True)
+    prev = None
+    paths = {}
+    for pid in ("pass01_alpha", "pass02_beta", "pass03_gamma", "pass04_delta"):
+        doc = base_receipt(pid, prev=prev, base_commit=bases.get(pid, "1" * 40))
+        p = rd / (pid + ".json")
+        p.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+        paths[pid] = p
+        prev = {"path": "audit/receipts/" + repo + "/" + p.name,
+                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                "base_commit": doc["base_commit"], "all_ok": True}
+    return paths, prev
+
+
+def rewrite(path, doc):
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+@test
+def control_v21_consistent_chain_passes():
+    """Control: a fully consistent chain (linkage facts match reality, one
+    frozen base for passes 03+) must PASS under validator v2.1."""
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        build_chain(d)
+        rc, out = run_validator(d)
+        assert rc == 0, "consistent chain must PASS, got rc=%d: %s" % (rc, out)
+
+
+@test
+def mutant_frozen_base_violation_rejected():
+    """Two pass-03+ receipts with DIFFERENT base_commit values must be
+    REJECTED (frozen D measurement base invariant)."""
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        paths, prev4 = build_chain(d)
+        rewrite(paths["pass04_delta"],
+                base_receipt("pass04_delta", prev=prev4, base_commit="3" * 40))
+        rc, out = run_validator(d)
+        assert rc == 1, "frozen-base violation must be REJECTED, got rc=%d: %s" % (rc, out)
+        assert "frozen D measurement base" in out
+
+
+@test
+def mutant_prev_base_mismatch_rejected():
+    """previous_receipt.base_commit that disagrees with the predecessor's
+    actual base_commit must be REJECTED (recorded facts must match reality)."""
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        paths, prev4 = build_chain(d)
+        bad_prev = dict(prev4)
+        bad_prev["base_commit"] = "9" * 40
+        rewrite(paths["pass04_delta"],
+                base_receipt("pass04_delta", prev=bad_prev))
+        rc, out = run_validator(d)
+        assert rc == 1, "prev.base_commit mismatch must be REJECTED, got rc=%d: %s" % (rc, out)
+        assert "actual base_commit" in out
+
+
+@test
+def mutant_prev_path_mismatch_rejected():
+    """previous_receipt.path that does not name the predecessor file must be
+    REJECTED (no arbitrary linkage paths)."""
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        paths, prev4 = build_chain(d)
+        bad_prev = dict(prev4)
+        bad_prev["path"] = "audit/receipts/fixrepo/not_the_predecessor.json"
+        rewrite(paths["pass04_delta"],
+                base_receipt("pass04_delta", prev=bad_prev))
+        rc, out = run_validator(d)
+        assert rc == 1, "prev.path mismatch must be REJECTED, got rc=%d: %s" % (rc, out)
+        assert "predecessor file" in out
+
+
+@test
+def mutant_prev_bad_source_rejected():
+    """previous_receipt.source with an unknown form must be REJECTED."""
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        paths, prev4 = build_chain(d)
+        bad_prev = dict(prev4)
+        bad_prev["source"] = "imaginary"
+        rewrite(paths["pass04_delta"],
+                base_receipt("pass04_delta", prev=bad_prev))
+        rc, out = run_validator(d)
+        assert rc == 1, "prev.source=imaginary must be REJECTED, got rc=%d: %s" % (rc, out)
+        assert "known form" in out
+
+
+# --- real harness gate tests (temp git repos; the actual run_pass.py runs) ---
+
+def _git(repo, *a):
+    p = subprocess.run(["git", *a], cwd=str(repo), capture_output=True,
+                       text=True, timeout=120)
+    assert p.returncode == 0, "git %s failed: %s" % (" ".join(a), p.stderr[:200])
+    return p.stdout
+
+
+def _make_repo(td, branch="main"):
+    repo = Path(td) / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-b", branch)
+    _git(repo, "config", "user.email", "neg@tests.local")
+    _git(repo, "config", "user.name", "neg-tests")
+    (repo / "seed.txt").write_text("seed\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "seed")
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    return repo, head
+
+
+def _run_runner03(repo, ev, expect_base):
+    return subprocess.run(
+        [sys.executable, str(RUNNER), "--pass", "03",
+         "--repo", "szl-verified-frontier",
+         "--evidence-dir", str(ev),
+         "--expect-base", expect_base],
+        cwd=str(repo), capture_output=True, text=True, timeout=300)
+
+
+@test
+def runner_refuses_missing_expect_base():
+    """The harness must refuse pass03 without --expect-base (never self-freeze
+    a base from an unverified HEAD)."""
+    with tempfile.TemporaryDirectory() as td:
+        repo, head = _make_repo(td)
+        ev = Path(td) / "ev"
+        ev.mkdir()
+        p = subprocess.run(
+            [sys.executable, str(RUNNER), "--pass", "03",
+             "--repo", "szl-verified-frontier",
+             "--evidence-dir", str(ev)],
+            cwd=str(repo), capture_output=True, text=True, timeout=300)
+        out = p.stdout + p.stderr
+        assert p.returncode != 0, "missing --expect-base must be refused"
+        assert "expect-base" in out, "refusal must name --expect-base; got: %r" % out[:200]
+
+
+@test
+def runner_refuses_head_mismatch():
+    """HEAD != --expect-base must be refused (no freezing an unverified base)."""
+    with tempfile.TemporaryDirectory() as td:
+        repo, head = _make_repo(td)
+        ev = Path(td) / "ev"
+        ev.mkdir()
+        expect = "a" * 40
+        assert expect != head
+        p = _run_runner03(repo, ev, expect)
+        out = p.stdout + p.stderr
+        assert p.returncode != 0, "HEAD/--expect-base mismatch must be refused"
+        assert "expect-base" in out, "refusal must name --expect-base; got: %r" % out[:200]
+
+
+@test
+def runner_refuses_non_main_branch():
+    """Passes 03-10 must refuse to run on a non-main checkout."""
+    with tempfile.TemporaryDirectory() as td:
+        repo, head = _make_repo(td)
+        _git(repo, "checkout", "-b", "feature")
+        ev = Path(td) / "ev"
+        ev.mkdir()
+        p = _run_runner03(repo, ev, head)
+        out = p.stdout + p.stderr
+        assert p.returncode != 0, "non-main checkout must be refused"
+        assert "'main'" in out, "refusal must name the main-branch rule; got: %r" % out[:200]
+
+
+@test
+def runner_refuses_dirty_tree():
+    """A dirty pre-run worktree must be refused."""
+    with tempfile.TemporaryDirectory() as td:
+        repo, head = _make_repo(td)
+        (repo / "dirt.txt").write_text("dirt\n", encoding="utf-8")
+        ev = Path(td) / "ev"
+        ev.mkdir()
+        p = _run_runner03(repo, ev, head)
+        out = p.stdout + p.stderr
+        assert p.returncode != 0, "dirty pre-run tree must be refused"
+        assert "dirty" in out, "refusal must name dirt; got: %r" % out[:200]
+
+
+@test
+def runner_refuses_existing_staged_receipt():
+    """An already-present receipt in the evidence dir must be refused
+    (append-only)."""
+    with tempfile.TemporaryDirectory() as td:
+        repo, head = _make_repo(td)
+        ev = Path(td) / "ev"
+        ev.mkdir()
+        (ev / "pass03_language_fail_closed.json").write_text("{}", encoding="utf-8")
+        p = _run_runner03(repo, ev, head)
+        out = p.stdout + p.stderr
+        assert p.returncode != 0, "existing receipt must be refused"
+        assert "append-only" in out, "refusal must name append-only; got: %r" % out[:200]
+
+
+def _load_runner_module():
+    spec = importlib.util.spec_from_file_location("run_pass_neg", RUNNER)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@test
+def finish_pass_writes_no_receipt_when_post_run_tree_dirty():
+    """Kimi PR13 NO-GO lock: a dirty post-run tree MUST block issuance even
+    when every other required check is green. Exercises the REAL finish_pass."""
+    mod = _load_runner_module()
+    with tempfile.TemporaryDirectory() as td:
+        repo, head = _make_repo(td)
+        ev = (Path(td) / "ev").resolve()
+        ev.mkdir()
+        ctx = {"progress": mod.Progress(ev / "pass03_language_fail_closed.progress.jsonl"),
+               "name": "pass03_language_fail_closed",
+               "receipt_path": ev / "pass03_language_fail_closed.json",
+               "base_commit": head,
+               "prev": {"path": "evidence/x.json", "sha256": "0" * 64,
+                        "base_commit": "1" * 40, "all_ok": True,
+                        "source": "staged_external"}}
+        args = types.SimpleNamespace(repo="szl-verified-frontier")
+        checks = [mod.gate("probe_ok", True, "green control check")]
+        (repo / "dirt.txt").write_text("dirt\n", encoding="utf-8")
+        old = os.getcwd()
+        os.chdir(str(repo))
+        try:
+            rc = mod.finish_pass(ctx, args, list(checks), {})
+        finally:
+            os.chdir(old)
+        assert rc == 1, "dirty post-run tree must fail the pass (rc=1), got rc=%r" % rc
+        assert not ctx["receipt_path"].exists(), \
+            "FAIL-CLOSED VIOLATION: a receipt was written despite a dirty post-run tree"
+
+
+@test
+def finish_pass_control_clean_tree_writes_green_receipt():
+    """Control: a clean post-run tree with all checks green yields a receipt
+    whose tree gate is present and required."""
+    mod = _load_runner_module()
+    with tempfile.TemporaryDirectory() as td:
+        repo, head = _make_repo(td)
+        ev = (Path(td) / "ev").resolve()
+        ev.mkdir()
+        ctx = {"progress": mod.Progress(ev / "pass03_language_fail_closed.progress.jsonl"),
+               "name": "pass03_language_fail_closed",
+               "receipt_path": ev / "pass03_language_fail_closed.json",
+               "base_commit": head,
+               "prev": {"path": "evidence/x.json", "sha256": "0" * 64,
+                        "base_commit": "1" * 40, "all_ok": True,
+                        "source": "staged_external"}}
+        args = types.SimpleNamespace(repo="szl-verified-frontier")
+        checks = [mod.gate("probe_ok", True, "green control check")]
+        old = os.getcwd()
+        os.chdir(str(repo))
+        try:
+            rc = mod.finish_pass(ctx, args, list(checks), {})
+        finally:
+            os.chdir(old)
+        assert rc == 0, "clean control must issue a receipt, got rc=%r" % rc
+        doc = json.loads(ctx["receipt_path"].read_text(encoding="utf-8"))
+        assert doc["all_ok"] is True
+        tg = [c for c in doc["checks"] if c["name"] == "tree_unchanged_after_run"]
+        assert len(tg) == 1 and tg[0]["required"] is True and tg[0]["ok"] is True, \
+            "tree gate must be present, required, and green in the control receipt"
 
 
 def main():
