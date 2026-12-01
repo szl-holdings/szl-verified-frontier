@@ -33,7 +33,7 @@ def test(fn):
 def run_validator(d):
     p = subprocess.run([sys.executable, str(VALIDATOR), "--receipts-dir", str(d)],
                        capture_output=True, text=True, timeout=120)
-    return p.returncode, (p.stdout + p.stderr).strip()[:200]
+    return p.returncode, (p.stdout + p.stderr).strip()[:2000]
 
 
 def base_receipt(pass_id, prev=None, **over):
@@ -205,7 +205,7 @@ def corpus_manifest_hashes_verifiable():
     pass03 frozen-hash gate has real teeth)."""
     corpus = ROOT / "audit" / "d" / "pass03-corpus"
     manifest = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest.get("schema") == "szl.audit.corpus/v1"
+    assert manifest.get("schema") == "szl.audit.corpus/v1", "corpus manifest schema mismatch"
     assert len(manifest.get("cases", [])) >= 10, "corpus must have >= 10 cases"
     import hashlib
     for case in manifest["cases"]:
@@ -223,13 +223,21 @@ def corpus_manifest_hashes_verifiable():
 def build_chain(d, bases=None, repo="fixrepo"):
     """Write a sequential 4-receipt fixture chain (pass01..pass04) whose
     linkage facts are computed from the actual predecessor bytes. Per-pass
-    base_commit overrides via `bases`. Returns (paths, prev_of_last)."""
+    base_commit overrides via `bases`. Returns (paths, prevs) where
+    prevs[pid] is the previous_receipt recorded IN pid's receipt, i.e. the
+    linkage built from pid's TRUE predecessor (None for the chain head).
+    v3.2 fix: the former return value was the linkage for a hypothetical
+    pass05; mutant tests that used it linked pass04 to ITSELF, so the
+    validator rejected on an accidental sha mismatch and the intended
+    cross-consistency rules were never exercised."""
     bases = bases or {}
     rd = d / repo
     rd.mkdir(parents=True, exist_ok=True)
     prev = None
     paths = {}
+    prevs = {}
     for pid in ("pass01_alpha", "pass02_beta", "pass03_gamma", "pass04_delta"):
+        prevs[pid] = prev
         doc = base_receipt(pid, prev=prev, base_commit=bases.get(pid, "1" * 40))
         p = rd / (pid + ".json")
         p.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -237,7 +245,7 @@ def build_chain(d, bases=None, repo="fixrepo"):
         prev = {"path": "audit/receipts/" + repo + "/" + p.name,
                 "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
                 "base_commit": doc["base_commit"], "all_ok": True}
-    return paths, prev
+    return paths, prevs
 
 
 def rewrite(path, doc):
@@ -261,12 +269,14 @@ def mutant_frozen_base_violation_rejected():
     REJECTED (frozen D measurement base invariant)."""
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
-        paths, prev4 = build_chain(d)
+        paths, prevs = build_chain(d)
         rewrite(paths["pass04_delta"],
-                base_receipt("pass04_delta", prev=prev4, base_commit="3" * 40))
+                base_receipt("pass04_delta", prev=prevs["pass04_delta"],
+                              base_commit="3" * 40))
         rc, out = run_validator(d)
         assert rc == 1, "frozen-base violation must be REJECTED, got rc=%d: %s" % (rc, out)
-        assert "frozen D measurement base" in out
+        assert "frozen D measurement base" in out, \
+            "frozen-base rejection message missing: %r" % out[:400]
 
 
 @test
@@ -275,14 +285,15 @@ def mutant_prev_base_mismatch_rejected():
     actual base_commit must be REJECTED (recorded facts must match reality)."""
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
-        paths, prev4 = build_chain(d)
-        bad_prev = dict(prev4)
+        paths, prevs = build_chain(d)
+        bad_prev = dict(prevs["pass04_delta"])
         bad_prev["base_commit"] = "9" * 40
         rewrite(paths["pass04_delta"],
                 base_receipt("pass04_delta", prev=bad_prev))
         rc, out = run_validator(d)
         assert rc == 1, "prev.base_commit mismatch must be REJECTED, got rc=%d: %s" % (rc, out)
-        assert "actual base_commit" in out
+        assert "actual base_commit" in out, \
+            "base-mismatch rejection message missing: %r" % out[:400]
 
 
 @test
@@ -291,14 +302,15 @@ def mutant_prev_path_mismatch_rejected():
     REJECTED (no arbitrary linkage paths)."""
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
-        paths, prev4 = build_chain(d)
-        bad_prev = dict(prev4)
+        paths, prevs = build_chain(d)
+        bad_prev = dict(prevs["pass04_delta"])
         bad_prev["path"] = "audit/receipts/fixrepo/not_the_predecessor.json"
         rewrite(paths["pass04_delta"],
                 base_receipt("pass04_delta", prev=bad_prev))
         rc, out = run_validator(d)
         assert rc == 1, "prev.path mismatch must be REJECTED, got rc=%d: %s" % (rc, out)
-        assert "predecessor file" in out
+        assert "predecessor file" in out, \
+            "path-mismatch rejection message missing: %r" % out[:400]
 
 
 @test
@@ -306,14 +318,15 @@ def mutant_prev_bad_source_rejected():
     """previous_receipt.source with an unknown form must be REJECTED."""
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
-        paths, prev4 = build_chain(d)
-        bad_prev = dict(prev4)
+        paths, prevs = build_chain(d)
+        bad_prev = dict(prevs["pass04_delta"])
         bad_prev["source"] = "imaginary"
         rewrite(paths["pass04_delta"],
                 base_receipt("pass04_delta", prev=bad_prev))
         rc, out = run_validator(d)
         assert rc == 1, "prev.source=imaginary must be REJECTED, got rc=%d: %s" % (rc, out)
-        assert "known form" in out
+        assert "known form" in out, \
+            "bad-source rejection message missing: %r" % out[:400]
 
 
 # --- real harness gate tests (temp git repos; the actual run_pass.py runs) ---
@@ -373,7 +386,7 @@ def runner_refuses_head_mismatch():
         ev = Path(td) / "ev"
         ev.mkdir()
         expect = "a" * 40
-        assert expect != head
+        assert expect != head, "test bug: expect-base must differ from the fixture HEAD"
         p = _run_runner03(repo, ev, expect)
         out = p.stdout + p.stderr
         assert p.returncode != 0, "HEAD/--expect-base mismatch must be refused"
@@ -486,7 +499,7 @@ def finish_pass_control_clean_tree_writes_green_receipt():
             os.chdir(old)
         assert rc == 0, "clean control must issue a receipt, got rc=%r" % rc
         doc = json.loads(ctx["receipt_path"].read_text(encoding="utf-8"))
-        assert doc["all_ok"] is True
+        assert doc["all_ok"] is True, "control receipt must be all_ok"
         tg = [c for c in doc["checks"] if c["name"] == "tree_unchanged_after_run"]
         assert len(tg) == 1 and tg[0]["required"] is True and tg[0]["ok"] is True, \
             "tree gate must be present, required, and green in the control receipt"

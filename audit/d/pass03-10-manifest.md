@@ -197,3 +197,47 @@ Run commands for passes 03-10 now require `--expect-base`:
 `python audit/tools/run_pass.py --pass NN --repo szl-verified-frontier
 --evidence-dir <ABSOLUTE external dir> --expect-base <full sha of the
 post-PR-A main tip>`.
+
+## 8. v3.2 hardening (first adversarial device run of the v3.1 suite, 2026-12-01)
+
+The v3.1 negative suite ran on device against the real branch
+(`b1787472f4e5e5afd4fc0105dbeeff630b76ed63`): 19 of 24 tests green,
+5 failed. All five root causes were found by reading the real source; none
+were fixed by weakening a gate.
+
+- **REAL harness defect, fixed (3 failures)**: every git identity command
+  (`status --porcelain`, `rev-parse HEAD`, `rev-parse --abbrev-ref HEAD`,
+  `config core.autocrlf`, `rev-parse MERGE_HEAD`, `ls-files`) ran with
+  `cwd=ROOT` (the harness's own location) instead of the invocation
+  worktree. The adversarial refusal tests (real temp git repos, runner
+  invoked with `cwd=<temp repo>`) therefore measured the AUDIT clone, not
+  the fixture: `runner_refuses_non_main_branch` and
+  `runner_refuses_dirty_tree` saw the HEAD-mismatch refusal of the wrong
+  repo, and `finish_pass_writes_no_receipt_when_post_run_tree_dirty` saw a
+  clean (wrong) tree and returned rc=0. v3.2: all git identity commands run
+  with `cwd=os.getcwd()`; tool/build lanes stay anchored at ROOT (the
+  frozen corpus). Production contract unchanged: the runner is invoked from
+  the audited repo root, where cwd and ROOT coincide.
+- **REAL interface defect, fixed**: `begin_pass` returned `None` SILENTLY
+  when the pre-run tree was dirty, when `core.autocrlf` would translate the
+  frozen corpus, or when a merge was in progress. Silence is not a
+  fail-closed interface; the runner now prints the named refusal
+  (containing the word `dirty` for a dirty tree) before refusing.
+- **TEST fixture defect, fixed (2 failures, empty assert messages)**: the
+  v2.1 mutant tests (`mutant_prev_base_mismatch_rejected`,
+  `mutant_prev_bad_source_rejected`) used `build_chain`'s former second
+  return value - the linkage for a hypothetical pass05 - as pass04's
+  `previous_receipt`, linking pass04 to ITSELF. The validator still refused
+  (fail-closed held) but on an accidental sha mismatch, so the intended
+  cross-consistency rules (prev.base_commit, prev.source) were never
+  exercised, and the expected rejection text was absent. `build_chain` now
+  returns per-pass linkage (`prevs[pid]` = the previous_receipt recorded IN
+  pid's receipt, built from its true predecessor); the mutants now target
+  the real linkage and the intended rules fire.
+- **Test-harness hygiene, fixed**: `run_validator` truncated output to 200
+  chars; on Windows the temp path alone consumed most of the window, so
+  bare substring asserts failed with EMPTY messages (no diagnostics). The
+  window is 2000 chars and every bare assert now carries a message.
+
+Post-fix expectation: NEGATIVE_TESTS_OK count=24 failed=0, validator green
+on the committed tree (receipts=2, d_rung_complete=false).

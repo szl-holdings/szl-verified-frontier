@@ -28,6 +28,19 @@ v3.1 hardening (response to the Kimi PR13 merge-ruling NO-GO, honored):
 - The post-run clean-tree gate is computed BEFORE the failed-required list and
   is required=True by construction, so a dirty post-run tree always blocks
   receipt issuance (locked by an adversarial negative test).
+
+v3.2 hardening (first adversarial device run of the v3.1 suite, 2026-12-01;
+5 of 24 negative tests failed; all root causes fixed, none weakened):
+- Git identity commands (status/rev-parse/branch/ls-files/config/MERGE_HEAD)
+  now measure the INVOCATION worktree (os.getcwd()), not the harness's own
+  location. Production contract unchanged: the runner is invoked from the
+  audited repo root, where both coincide. Tool/build lanes stay anchored at
+  ROOT (the frozen corpus location). Before this fix the pre-run gates could
+  inspect a different checkout than the one the operator invoked, so the
+  adversarial refusal tests saw refusals from the wrong repo.
+- begin_pass now PRINTS the refusal reason for a dirty pre-run tree, a
+  translating core.autocrlf, and an in-progress merge (previously these
+  returned None silently; silence is not a fail-closed interface).
 """
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -166,7 +179,7 @@ class Progress:
             os.fsync(f.fileno())
 
 def git_status_entries():
-    r = run_cmd(["git", "status", "--porcelain"])
+    r = run_cmd(["git", "status", "--porcelain"], cwd=os.getcwd())
     if r["exit_code"] != 0:
         return None
     return [ln for ln in r["stdout"].splitlines() if ln.strip()]
@@ -175,14 +188,14 @@ def is_pass01_remeasure(ln, pass01_rel):
     return ln[:2] == " M" and ln[3:].strip().strip('"') == pass01_rel
 
 def rev_parse_head():
-    r = run_cmd(["git", "rev-parse", "HEAD"])
+    r = run_cmd(["git", "rev-parse", "HEAD"], cwd=os.getcwd())
     if r["exit_code"] != 0:
         return None
     h = r["stdout"].strip()
     return h if len(h) == 40 else None
 
 def worktree_entries():
-    r = run_cmd(["git", "status", "--porcelain"])
+    r = run_cmd(["git", "status", "--porcelain"], cwd=os.getcwd())
     if r["exit_code"] != 0:
         return None
     return [ln for ln in r["stdout"].splitlines() if ln.strip()]
@@ -292,7 +305,7 @@ def begin_pass(pass_no, args):
         print("FAIL HEAD " + head + " != --expect-base " + expect
               + "; refusing to freeze an unverified base", file=sys.stderr)
         return None
-    br = run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    br = run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=os.getcwd())
     branch = (br["stdout"] or "").strip()
     if br["exit_code"] != 0 or branch != "main":
         print("FAIL passes 03-10 must run with the worktree checked out on "
@@ -325,7 +338,7 @@ def begin_pass(pass_no, args):
                           "base " + head + " (frozen by this run, verified against --expect-base; "
                           "all 03-10 receipts must share it)"))
     # core.autocrlf must not translate the frozen corpus bytes on checkout (Kimi q3).
-    ac = run_cmd(["git", "config", "--get", "core.autocrlf"])
+    ac = run_cmd(["git", "config", "--get", "core.autocrlf"], cwd=os.getcwd())
     acv = (ac["stdout"] or "").strip()
     ac_ok = ac["exit_code"] in (0, 1) and acv in ("", "false")
     gates.append(gate("autocrlf_disabled_for_worktree", ac_ok,
@@ -337,11 +350,22 @@ def begin_pass(pass_no, args):
     gates.append(gate("worktree_clean_before_run", clean,
                       "clean tree" if clean else "dirty: " + "; ".join(entries or [])[:200]))
     # No in-progress merge / ambiguous HEAD.
-    mr = run_cmd(["git", "rev-parse", "--verify", "--quiet", "MERGE_HEAD"])
+    mr = run_cmd(["git", "rev-parse", "--verify", "--quiet", "MERGE_HEAD"], cwd=os.getcwd())
     merge_ok = mr["exit_code"] != 0
     gates.append(gate("no_in_progress_merge", merge_ok,
                       "MERGE_HEAD absent" if merge_ok else "MERGE_HEAD present; refusing"))
-    if not (ac_ok and clean and merge_ok):
+    if not clean:
+        print("FAIL worktree is dirty before the run: "
+              + "; ".join(entries or [])[:200] + "; refusing", file=sys.stderr)
+        return None
+    if not ac_ok:
+        print("FAIL core.autocrlf must be unset or false for this worktree "
+              + "(got: " + repr(acv) + "); frozen corpus hashes require no "
+                "checkout translation; refusing", file=sys.stderr)
+        return None
+    if not merge_ok:
+        print("FAIL MERGE_HEAD present; an in-progress merge is an ambiguous "
+              "HEAD; refusing", file=sys.stderr)
         return None
     prev = load_predecessor(pass_no, args.repo, ev)
     if prev is None:
@@ -379,7 +403,7 @@ def finish_pass(ctx, args, checks, tools, extra=None):
         "base_commit": ctx["base_commit"],
         "ts_utc": now_iso(),
         "tree_clean": post_clean,
-        "harness_revision": "run_pass.py v3 (passes 03-10; frozen interfaces per "
+        "harness_revision": "run_pass.py v3.2 (passes 03-10; frozen interfaces per "
                             "audit/d/pass03-10-manifest.md)",
         "evidence": {"location": "external evidence dir (outside the repository; the receipt "
                                  "lands by byte-exact copy in a dedicated PR per pass)",
@@ -798,7 +822,7 @@ def run_pass08(args):
     work = ev / "pass08"
     work.mkdir(parents=True, exist_ok=True)
     # Enumerate committed audit receipts from GIT (never harness-selected).
-    ls = run_cmd(["git", "ls-files", "audit/receipts"])
+    ls = run_cmd(["git", "ls-files", "audit/receipts"], cwd=os.getcwd())
     committed = sorted(ln for ln in ls["stdout"].splitlines()
                        if ln.endswith(".json") and ln != "audit/receipts/summary.json")
     on_disk = sorted(str(p.relative_to(ROOT)).replace("\\", "/")
@@ -832,7 +856,7 @@ def run_pass08(args):
     # prior_receipt must resolve to a committed receipt's recomputed canonical
     # sha; provenance docs must parse. All measured priors are null (chain
     # heads); this is recorded, not assumed.
-    p1ls = run_cmd(["git", "ls-files", "receipts"])
+    p1ls = run_cmd(["git", "ls-files", "receipts"], cwd=os.getcwd())
     phase1 = sorted(ln for ln in p1ls["stdout"].splitlines()
                     if ln.endswith(".json") and not ln.endswith("receipt-schema.v1.json"))
     REQUIRED_FIELDS = ("schema", "kind", "contract_id", "kernel_version", "toolchain",
@@ -1116,7 +1140,8 @@ def run_pass02(args):
     checks = []
     tools = {}
 
-    head_c, head_r = cmd_check("git_rev_parse_head", ["git", "rev-parse", "HEAD"])
+    head_c, head_r = cmd_check("git_rev_parse_head", ["git", "rev-parse", "HEAD"],
+                               cwd=os.getcwd())
     checks.append(head_c)
     base_commit = head_r["stdout"].strip()
     if len(base_commit) != 40:
@@ -1128,7 +1153,8 @@ def run_pass02(args):
     # the committed pass01 receipt's base is unreachable on main after the
     # squash merge of PR #8, so the honest chain is to re-measure pass01 at
     # the current base and co-measure pass02, landing both together.
-    status_c, status_r = cmd_check("git_status_porcelain", ["git", "status", "--porcelain"])
+    status_c, status_r = cmd_check("git_status_porcelain", ["git", "status", "--porcelain"],
+                                   cwd=os.getcwd())
     entries = [ln for ln in status_r["stdout"].splitlines() if ln.strip()]
     pass01_remeasure = any(is_pass01_remeasure(ln, pass01_rel) for ln in entries)
     unexpected_start = [ln for ln in entries if not is_pass01_remeasure(ln, pass01_rel)]
@@ -1244,14 +1270,16 @@ def run_pass01(args):
     checks = []
     tools = {}
 
-    head_c, head_r = cmd_check("git_rev_parse_head", ["git", "rev-parse", "HEAD"])
+    head_c, head_r = cmd_check("git_rev_parse_head", ["git", "rev-parse", "HEAD"],
+                               cwd=os.getcwd())
     checks.append(head_c)
     base_commit = head_r["stdout"].strip()
     if len(base_commit) != 40:
         print("FAIL could not read HEAD", file=sys.stderr)
         return 1
 
-    status_c, status_r = cmd_check("git_status_porcelain", ["git", "status", "--porcelain"])
+    status_c, status_r = cmd_check("git_status_porcelain", ["git", "status", "--porcelain"],
+                                   cwd=os.getcwd())
     tree_clean = status_r["stdout"].strip() == ""
     if not tree_clean:
         print("FAIL worktree is dirty; receipts require a clean tree", file=sys.stderr)
