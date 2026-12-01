@@ -32,20 +32,20 @@ def bits(value):
     return struct.pack(">d", value).hex()
 
 
-def build_witness():
+def build_witness(name="dot_dump"):
     """Use the executable Cargo built for this checkout and target directory."""
     result = subprocess.run(
         ["cargo", "build", "--manifest-path", str(REPO / "rust/Cargo.toml"),
-         "--bin", "dot_dump", "--message-format=json-render-diagnostics"],
+         "--bin", name, "--message-format=json-render-diagnostics"],
         cwd=REPO, check=True, stdout=subprocess.PIPE, text=True, timeout=180,
     )
     artifacts = [json.loads(line) for line in result.stdout.splitlines()]
     for artifact in artifacts:
         if (artifact["reason"] == "compiler-artifact"
-                and artifact["target"]["name"] == "dot_dump"
+                and artifact["target"]["name"] == name
                 and artifact.get("executable")):
             return Path(artifact["executable"])
-    raise RuntimeError("Cargo did not report the dot_dump executable")
+    raise RuntimeError(f"Cargo did not report the {name} executable")
 
 
 def main():

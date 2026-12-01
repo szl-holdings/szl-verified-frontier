@@ -1,5 +1,5 @@
-//! coffee_tmm_1d:v1 rust kernel - mirrors coffee/solver.py operation order
-//! exactly (back-to-front recursion, eta==0 bypass, same argument construction).
+//! coffee_tmm_1d:v1 Rust kernel implementing the layer recursion in coffee/solver.py
+//! (back-to-front evaluation and an eta==0 bypass).
 //! Adjudicated by Kimi DTX12-TMM-0410Z-c58e93 (conditional design approval,
 //! recorded advisory, never enforced): tolerance-differential contract with
 //! provisional WithinAbs tol 1e-12; bit-exactness is forensic only, because
@@ -67,13 +67,13 @@ pub fn csqrt_nonneg_re(z: Cx) -> Cx {
     Cx::new(t, z.im / (2.0 * t))
 }
 
-/// tan(z) mirroring CPython's cmath.tan construction exactly for moderate |y|:
+/// tan(z) evaluated as sin(z)/cos(z) for moderate |y|:
 ///   sin(z) = sin(x)*cosh(y) + i*cos(x)*sinh(y)
 ///   cos(z) = cos(x)*cosh(y) - i*sin(x)*sinh(y)
 ///   tan(z) = sin(z)/cos(z) via Smith complex division.
 /// This matters at quarter-wave poles (the certified example grid hits one at
 /// 1715 Hz): a doubled-angle form can hit an exact-zero denominator there,
-/// while CPython's form yields a huge finite value (measured 5.44e15).
+/// while the measured CPython reference yields a huge finite value (5.44e15).
 /// For |y| > 350 (exp overflow zone) a tanh-scaled algebraically-equal form
 /// keeps the kernel stable. Fail-closed on non-finite input arguments
 /// (adjudicated condition).

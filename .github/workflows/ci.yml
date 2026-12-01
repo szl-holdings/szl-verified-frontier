@@ -55,3 +55,20 @@ jobs:
               raise SystemExit(f"Incomplete or inconsistent result: {observed!r}")
           print(f"Verified {receipt['matches']} bit matches; first witness {observed[-1]}")
           PY
+      - name: Check the TMM finite-grid and band acceptance cases
+        run: python -m unittest discover -s tests/differential -p test_tmm_acceptance.py -v
+      - name: Compare the rigid absorber fixture on the full grid
+        run: |
+          python tests/differential/differential_tmm_1d.py --receipt "$RUNNER_TEMP/tmm.json"
+          python - "$RUNNER_TEMP/tmm.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          r = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          measured = (r["status"], r["points"], r["certified_band_points"], r["tol_fails"],
+                      r["py_certified_band_ok"], r["ru_certified_band_ok"])
+          if measured != ("DIFF_GREEN", 361, 263, 0, True, True):
+              raise SystemExit(f"Incomplete absorption evidence: {measured!r}")
+          print(f"Verified 361 frequencies, 263 band points, maximum deviation {r['max_abs_deviation']:.17g}")
+          PY

@@ -1,36 +1,39 @@
-//! tmm_dump: bit-level witness for the coffee_tmm_1d:v1 differential harness.
-//! Stdin format (whitespace-separated f64 tokens):
-//!   Z0 N LAYERS... M FREQS...
-//! Layers: N groups of "density sound_speed loss_factor thickness_m".
-//! The exact frequency grid is fed by the harness (python computes it via the
-//! canonical solver path), isolating the kernel differential from grid
-//! arithmetic. Prints M alphas, one per line, at 17 significant digits.
-//! Fail-closed: any parse or kernel panic aborts with nonzero exit.
+//! Read Z0, layer count, layer parameters, frequency count and frequencies.
+//! Print one finite model absorption value per frequency.
+use std::io::{self, Read};
+use std::str::SplitWhitespace;
 
-use std::io::Read;
+fn scalar(tokens: &mut SplitWhitespace<'_>) -> Result<f64, &'static str> {
+    let value: f64 = tokens.next().ok_or("missing value")?.parse().map_err(|_| "invalid f64")?;
+    if value.is_finite() { Ok(value) } else { Err("non-finite input") }
+}
 
-fn main() {
+fn count(tokens: &mut SplitWhitespace<'_>) -> Result<usize, &'static str> {
+    let value = tokens.next().ok_or("missing count")?.parse::<usize>().map_err(|_| "invalid count")?;
+    if value > 0 { Ok(value) } else { Err("empty layer or frequency list") }
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut raw = String::new();
-    std::io::stdin().read_to_string(&mut raw).expect("stdin read");
-    let mut tok = raw.split_whitespace();
-    let mut next = || tok.next().expect("unexpected EOF").parse::<f64>().expect("f64 parse");
-    let z0 = next();
-    let n_layers = next() as usize;
-    let mut layers = Vec::with_capacity(n_layers);
+    io::stdin().read_to_string(&mut raw)?;
+    let mut tokens = raw.split_whitespace();
+    let z0 = scalar(&mut tokens)?;
+    let n_layers = count(&mut tokens)?;
+    let mut layers = Vec::new();
     for _ in 0..n_layers {
-        let rho = next();
-        let c = next();
-        let eta = next();
-        let d = next();
-        layers.push((rho, c, eta, d));
+        layers.push((scalar(&mut tokens)?, scalar(&mut tokens)?, scalar(&mut tokens)?, scalar(&mut tokens)?));
     }
-    let m = next() as usize;
-    let mut freqs = Vec::with_capacity(m);
-    for _ in 0..m {
-        freqs.push(next());
+    let n_freq = count(&mut tokens)?;
+    for _ in 0..n_freq {
+        let frequency = scalar(&mut tokens)?;
+        let alpha = szl_verified_frontier::tmm::absorption_at(&layers, z0, frequency);
+        if !alpha.is_finite() {
+            return Err("non-finite absorption".into());
+        }
+        println!("{alpha:.17e}");
     }
-    for f in freqs {
-        let a = szl_verified_frontier::tmm::absorption_at(&layers, z0, f);
-        println!("{:.17e}", a);
+    if tokens.next().is_some() {
+        return Err("trailing input".into());
     }
+    Ok(())
 }
