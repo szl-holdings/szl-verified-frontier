@@ -1,0 +1,162 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass06_lean_planes",
+  "repo": "szl-verified-frontier",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:28.030484+00:00",
+  "tree_clean": true,
+  "tools": {
+    "stdlib_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_toolchain": "leanprover/lean4:v4.35.0"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+      "stdout_sha256": "b8e205c55906249067b9e7281285815b3f69cd9d209e58675e86998c347740fe",
+      "duration_s": 0.043
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "M audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json\n M audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json\n?? audit/receipts/szl-verified-frontier/pass02.prog",
+      "stdout_sha256": "89ede19bdbb78dffbd71924ae3ba4edd894e11e5cff2c3a3d0fc4f3cb3eed026",
+      "duration_s": 0.047
+    },
+    {
+      "name": "lake_build_stdlib",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Build completed successfully (4 jobs).",
+      "stdout_sha256": "aee3d70d3b2c9bacc17719f0f81462902128b1735583320360093bc2f7ae9f37",
+      "duration_s": 0.213
+    },
+    {
+      "name": "lake_build_mathlib",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Build completed successfully (886 jobs).",
+      "stdout_sha256": "8222f5338cc3d3f7269e282aabfd4e29bd8ee7fc8e211f50be0d0803385bce67",
+      "duration_s": 2.781
+    },
+    {
+      "name": "stdlib_oleans_present",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "found Basic.olean,SzlVerifiedFrontier.olean",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "mathlib_plane_olean_present",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "found Mathlib.olean",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "stdlib_theorem_withinAbsI_self",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "lean/SzlVerifiedFrontier/Basic.lean contains 'withinAbsI_self'",
+      "stdout_sha256": "786805ba4b1daaf295301e27110cffd0f4771a0ae33eba42b6edab89bd381fea",
+      "duration_s": 0.0
+    },
+    {
+      "name": "stdlib_theorem_band_roundtrip",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "lean/SzlVerifiedFrontier/Basic.lean contains 'band_roundtrip'",
+      "stdout_sha256": "786805ba4b1daaf295301e27110cffd0f4771a0ae33eba42b6edab89bd381fea",
+      "duration_s": 0.0
+    },
+    {
+      "name": "mathlib_theorem_withinAbsR_self",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "lean-mathlib/SzlVerifiedFrontier/Mathlib.lean contains 'withinAbsR_self'",
+      "stdout_sha256": "e84ef5c56860290f096a30973898454ed136de00f14f15bdae6b64bb84275f20",
+      "duration_s": 0.0
+    },
+    {
+      "name": "mathlib_theorem_band_roundtripR",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "lean-mathlib/SzlVerifiedFrontier/Mathlib.lean contains 'band_roundtripR'",
+      "stdout_sha256": "e84ef5c56860290f096a30973898454ed136de00f14f15bdae6b64bb84275f20",
+      "duration_s": 0.0
+    },
+    {
+      "name": "toolchain_pins_recorded",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "stdlib leanprover/lean4:v4.35.0 / mathlib leanprover/lean4:v4.35.0",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_except_runner_outputs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "unexpected entries: none; allowed: same-session untracked audit receipts + disclosed pass01/02 re-measure",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 12,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+    "sha256": "01d70d165ad0133cd34d0e6aab6cabbd3bfc2e9717cd438ed2d06f3aae9c3ef9",
+    "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+    "all_ok": true
+  },
+  "lean_planes": {
+    "stdlib_theorems": [
+      "withinAbsI_self",
+      "band_roundtrip"
+    ],
+    "mathlib_theorems": [
+      "withinAbsR_self",
+      "band_roundtripR"
+    ],
+    "stdlib_oleans": [
+      "Basic.olean",
+      "SzlVerifiedFrontier.olean"
+    ],
+    "mathlib_oleans": [
+      "Mathlib.olean"
+    ]
+  }
+}

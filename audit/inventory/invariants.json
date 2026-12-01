@@ -1,8 +1,8 @@
 {
   "schema": "szl.audit.inventory/v1",
   "repo": "szl-holdings/szl-verified-frontier",
-  "base_commit": "6ae73c7db24d5eb2c74d954dceae14d96b927437",
-  "ts_utc": "2026-12-01T06:00:00+00:00",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T13:00:00+00:00",
   "entries": [
     {
       "invariant_id": "INV-001",
@@ -54,32 +54,32 @@
     {
       "invariant_id": "INV-006",
       "statement": "Repeated-run determinism of the certificate path: identical inputs and toolchain produce identical receipt hashes across repeats.",
-      "status": "open",
-      "source_receipt": null,
-      "verification": "planned pass07 (3-repeat sha-stability measurement)",
+      "status": "witnessed",
+      "source_receipt": "audit/receipts/szl-verified-frontier/pass07_determinism.json",
+      "verification": "pass07: 3-repeat certificate path; semantic receipt sha (created_at excluded, repo-own test_determinism_minus_timestamp criterion) identical across repeats; raw receipt_sha256 includes created_at and is non-repeatable by design (finding recorded; cache keys must use the semantic hash)",
       "blocking_for_C": true,
       "blocking_note": "C is a determinism claim; it must stand on a measured determinism baseline",
-      "open_question": "not yet measured on a single platform; pass07 measures it"
+      "open_question": null
     },
     {
       "invariant_id": "INV-007",
       "statement": "COFFEE canonicalization is idempotent (parse -> IR -> re-parse yields the identical canonical hash) and the language is fail-closed on malformed input.",
-      "status": "open",
-      "source_receipt": null,
-      "verification": "planned pass03 (corpus + idempotence)",
+      "status": "witnessed",
+      "source_receipt": "audit/receipts/szl-verified-frontier/pass03_language_fail_closed.json",
+      "verification": "pass03: canonical sha/bytes stable across fresh re-parses of the frozen example (no source serializer exists; seam disclosed) + 6-case malformed corpus all fail-closed nonzero with no partial receipts",
       "blocking_for_C": true,
       "blocking_note": "canonical hashing is the receipt-chain anchor C depends on",
-      "open_question": "corpus not yet defined; pass03 defines and runs it"
+      "open_question": null
     },
     {
       "invariant_id": "INV-008",
       "statement": "Cross-platform floating-point envelope: which kernel outputs are bit-identical Windows-gnu vs Linux-CI and which are tolerance-bounded only.",
-      "status": "open",
-      "source_receipt": null,
-      "verification": "planned pass05/pass07 cross-comparison of receipts",
+      "status": "witnessed",
+      "source_receipt": "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json",
+      "verification": "pass05 on device (Windows-gnu): dot_f64 DIFF_GREEN 40/40 bit-exact; coffee_tmm_1d DIFF_GREEN 361 pts, max dev 5.55e-16, 0 tol fails, band holds both sides; CI (Linux) committed receipts agree: dot bit-exact both platforms, tmm tolerance-bounded envelope on both platforms, never relabeled bit-identical",
       "blocking_for_C": true,
       "blocking_note": "C must document cross-backend tolerance rather than assume bitwise equality",
-      "open_question": "envelope not yet measured; dot_f64 is bit-exact in-container, tmm is tolerance-bounded"
+      "open_question": null
     }
   ]
 }

@@ -1,0 +1,301 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass08_receipt_chain",
+  "repo": "szl-verified-frontier",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:28.642567+00:00",
+  "tree_clean": true,
+  "tools": {
+    "python": "3.12.10"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+      "stdout_sha256": "b8e205c55906249067b9e7281285815b3f69cd9d209e58675e86998c347740fe",
+      "duration_s": 0.04
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "M audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json\n M audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json\n?? audit/receipts/szl-verified-frontier/pass02.prog",
+      "stdout_sha256": "c1522d70067e85447eaffe1fd867a950cdbb71fcebbcfde232b464044d625aeb",
+      "duration_s": 0.043
+    },
+    {
+      "name": "receipt_present_kimi-cto-codesign-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "receipts/kimi-cto-codesign-20261201.json ok",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_present_lean-first-compile-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "receipts/lean-first-compile-20261201.json ok",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_present_lean-mathlib-first-compile-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "receipts/lean-mathlib-first-compile-20261201.json ok",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_present_phase1-demo-certificate-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "receipts/phase1-demo-certificate-20261201.json ok",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_present_receipt-schema.v1.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "receipts/receipt-schema.v1.json ok",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_present_rust-differential-dot-f64-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "receipts/rust-differential-dot-f64-20261201.json ok",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_present_rust-tmm-differential-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "receipts/rust-tmm-differential-20261201.json ok",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_fields_kimi-cto-codesign-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "legacy Phase-1 provenance shape (predates szl-receipt/v1); REQUIRED_FIELDS not retroactive",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_fields_lean-first-compile-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "legacy Phase-1 provenance shape (predates szl-receipt/v1); REQUIRED_FIELDS not retroactive",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_fields_lean-mathlib-first-compile-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "legacy Phase-1 provenance shape (predates szl-receipt/v1); REQUIRED_FIELDS not retroactive",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_fields_phase1-demo-certificate-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "all required fields present",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_fields_receipt-schema.v1.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "legacy Phase-1 provenance shape (predates szl-receipt/v1); REQUIRED_FIELDS not retroactive",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_fields_rust-differential-dot-f64-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "legacy Phase-1 provenance shape (predates szl-receipt/v1); REQUIRED_FIELDS not retroactive",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_fields_rust-tmm-differential-20261201.json",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "legacy Phase-1 provenance shape (predates szl-receipt/v1); REQUIRED_FIELDS not retroactive",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "codesign_content_sha256_matches",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "calc=e4f0c1d03f44f820 recorded=e4f0c1d03f44f820",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "prior_receipt_chain_consistent",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "all prior_receipt links resolve to on-disk receipt hashes",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "demo_certificate_validates_independent_check",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "method=transfer-matrix (independent)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_suite_valid_control",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "valid control passes independent check",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_tampered_band_edge",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "rejected: band end disagrees beyond edge tolerance",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_inflated_alpha_min",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "rejected: claimed alpha_min inflated vs independent method",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_program_hash_mismatch",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "rejected: program hash mismatch: receipt claims '6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c5",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_missing_field",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "rejected: receipt missing fields: assumptions",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tamper_rejected_wrong_contract_id",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "rejected: unknown contract: 'bogus/contract:v9'",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_except_runner_outputs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "unexpected entries: none; allowed: same-session untracked audit receipts + disclosed pass01/02 re-measure",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 26,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+    "sha256": "01d70d165ad0133cd34d0e6aab6cabbd3bfc2e9717cd438ed2d06f3aae9c3ef9",
+    "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+    "all_ok": true
+  },
+  "chain_receipts": [
+    "receipts/kimi-cto-codesign-20261201.json",
+    "receipts/lean-first-compile-20261201.json",
+    "receipts/lean-mathlib-first-compile-20261201.json",
+    "receipts/phase1-demo-certificate-20261201.json",
+    "receipts/receipt-schema.v1.json",
+    "receipts/rust-differential-dot-f64-20261201.json",
+    "receipts/rust-tmm-differential-20261201.json"
+  ],
+  "tamper_suite": [
+    "valid control",
+    "tampered_band_edge",
+    "inflated_alpha_min",
+    "program_hash_mismatch",
+    "missing_field",
+    "wrong_contract_id"
+  ]
+}

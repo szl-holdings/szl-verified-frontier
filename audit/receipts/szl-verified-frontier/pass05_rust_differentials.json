@@ -1,0 +1,123 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass05_rust_differentials",
+  "repo": "szl-verified-frontier",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:24.764859+00:00",
+  "tree_clean": true,
+  "tools": {
+    "python": "3.12.10",
+    "dot_receipt_when": "2026-12-01T12:40:23Z",
+    "tmm_receipt_when": "2026-12-01T12:40:24Z"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+      "stdout_sha256": "b8e205c55906249067b9e7281285815b3f69cd9d209e58675e86998c347740fe",
+      "duration_s": 0.038
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "M audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json\n M audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json\n?? audit/receipts/szl-verified-frontier/pass02.prog",
+      "stdout_sha256": "b4f403051905b43acf5f8c30c498d26c108273a90c05fdd16205ed23015c7314",
+      "duration_s": 0.039
+    },
+    {
+      "name": "dot_differential_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "DIFF_GREEN 40 / 40\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s",
+      "stdout_sha256": "dca12a673c29285e73f217b863aa6df25a8cbd07e9aca8e3544bfbb88fd00e19",
+      "duration_s": 0.751
+    },
+    {
+      "name": "tmm_differential_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "{\"contract\": \"szl-verified-frontier/coffee_tmm_1d:v1\", \"diff_kind\": \"python-certificate-path vs rust kernel, WithinAbs tolerance, bit-exact as forensic only\", \"tol\": 1e-12, \"program\": \"broadband_absor",
+      "stdout_sha256": "8d93562d9f5e1f17580a5733988cc045056c099fcca0a02aadc0186a580b7f9a",
+      "duration_s": 0.251
+    },
+    {
+      "name": "dot_bit_exact_40_of_40",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "status=DIFF_GREEN trials=40 matches=40",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tmm_within_tolerance",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "status=DIFF_GREEN max_abs_deviation=5.551115123125783e-16 tol_fails=0",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tmm_certified_band_holds_both_sides",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "py=True rust=True",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_except_runner_outputs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "unexpected entries: none; allowed: same-session untracked audit receipts + disclosed pass01/02 re-measure",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+    "sha256": "01d70d165ad0133cd34d0e6aab6cabbd3bfc2e9717cd438ed2d06f3aae9c3ef9",
+    "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+    "all_ok": true
+  },
+  "differentials": {
+    "dot_f64": {
+      "status": "DIFF_GREEN",
+      "trials": 40,
+      "matches": 40,
+      "first_trial_bits": "40a95d81a98ef607"
+    },
+    "coffee_tmm_1d": {
+      "status": "DIFF_GREEN",
+      "points": 361,
+      "max_abs_deviation": 5.551115123125783e-16,
+      "bit_exact_points": 243,
+      "tol_fails": 0,
+      "certified_band_points": 263
+    },
+    "forensic_note": "bit-exact counts are forensic; the contract gate is the 1e-12 tolerance with zero fails and band agreement both sides"
+  }
+}

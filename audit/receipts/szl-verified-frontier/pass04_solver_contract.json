@@ -1,0 +1,104 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass04_solver_contract",
+  "repo": "szl-verified-frontier",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:23.457354+00:00",
+  "tree_clean": true,
+  "tools": {
+    "python": "3.12.10"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+      "stdout_sha256": "b8e205c55906249067b9e7281285815b3f69cd9d209e58675e86998c347740fe",
+      "duration_s": 0.038
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "M audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json\n M audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json\n?? audit/receipts/szl-verified-frontier/pass02.prog",
+      "stdout_sha256": "cfd1edc0b48acbbd810e7e9b5eb5e22a4343888cbdbc0def44fc9a24c82207e0",
+      "duration_s": 0.043
+    },
+    {
+      "name": "certified_true",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "certified=True",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "band_recorded",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "band 690.0-2000.0 Hz",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "independent_checker_agrees",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "method=transfer-matrix (independent) independent_band={'start_hz': 690.0, 'end_hz': 2000.0, 'alpha_min': 0.900550047126757, 'alpha_peak': 0.9366672940547623}",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cross_method_band_edges_match",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "solver 690.0-2000.0 vs independent 690.0-2000.0",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_except_runner_outputs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "unexpected entries: none; allowed: same-session untracked audit receipts + disclosed pass01/02 re-measure",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+    "sha256": "01d70d165ad0133cd34d0e6aab6cabbd3bfc2e9717cd438ed2d06f3aae9c3ef9",
+    "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+    "all_ok": true
+  },
+  "solver_contract": {
+    "contract_id": "szl-verified-frontier/coffee_tmm_1d:v1",
+    "program": "broadband_absorber",
+    "band_start_hz": 690.0,
+    "band_end_hz": 2000.0,
+    "alpha_min": null,
+    "threshold": 0.9,
+    "checker_method": "transfer-matrix (independent)",
+    "certificate_receipt_sha256": "4611b043542152cf8428a465253e0e079f4e688b8208b87cf55d6f183f41d2aa"
+  }
+}

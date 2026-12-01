@@ -1,6 +1,6 @@
 ---
 pass: pass08_receipt_chain
-status: DEFINED (receipt pending unless noted)
+status: EXECUTED 2026-12-01: receipt audit/receipts/szl-verified-frontier/pass08_receipt_chain.json (all_ok true, base 4c934a21e6e5).
 ---
 
 Validates szl-receipt/v1 chain integrity across the committed receipts (prior_receipt linking, hash consistency) and re-runs the tamper-rejection suite.

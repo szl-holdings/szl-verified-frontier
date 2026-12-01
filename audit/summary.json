@@ -1,0 +1,87 @@
+{
+  "schema": "szl.audit.summary/v1",
+  "repo": "szl-verified-frontier",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:39.355525+00:00",
+  "passes": [
+    {
+      "pass": "pass01_provenance_and_doc_truth",
+      "all_ok": true
+    },
+    {
+      "pass": "pass02_toolchain_and_builds",
+      "all_ok": true
+    },
+    {
+      "pass": "pass03_language_fail_closed",
+      "all_ok": true
+    },
+    {
+      "pass": "pass04_solver_contract",
+      "all_ok": true
+    },
+    {
+      "pass": "pass05_rust_differentials",
+      "all_ok": true
+    },
+    {
+      "pass": "pass06_lean_planes",
+      "all_ok": true
+    },
+    {
+      "pass": "pass07_determinism",
+      "all_ok": true
+    },
+    {
+      "pass": "pass08_receipt_chain",
+      "all_ok": true
+    },
+    {
+      "pass": "pass09_phase4_recon",
+      "all_ok": true
+    }
+  ],
+  "invariants": [
+    {
+      "invariant_id": "INV-001",
+      "status": "witnessed",
+      "blocking_for_C": true
+    },
+    {
+      "invariant_id": "INV-002",
+      "status": "witnessed",
+      "blocking_for_C": true
+    },
+    {
+      "invariant_id": "INV-003",
+      "status": "witnessed",
+      "blocking_for_C": false
+    },
+    {
+      "invariant_id": "INV-004",
+      "status": "witnessed",
+      "blocking_for_C": false
+    },
+    {
+      "invariant_id": "INV-005",
+      "status": "witnessed",
+      "blocking_for_C": false
+    },
+    {
+      "invariant_id": "INV-006",
+      "status": "witnessed",
+      "blocking_for_C": true
+    },
+    {
+      "invariant_id": "INV-007",
+      "status": "witnessed",
+      "blocking_for_C": true
+    },
+    {
+      "invariant_id": "INV-008",
+      "status": "witnessed",
+      "blocking_for_C": true
+    }
+  ],
+  "d_rung_complete": true
+}

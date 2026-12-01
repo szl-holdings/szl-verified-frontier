@@ -2,8 +2,8 @@
   "schema": "szl.audit.receipt/v1",
   "pass": "pass01_provenance_and_doc_truth",
   "repo": "szl-verified-frontier",
-  "base_commit": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
-  "ts_utc": "2026-12-01T11:17:57.493954+00:00",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:18.048885+00:00",
   "tree_clean": true,
   "tools": {
     "python_version": "Python 3.12.10",
@@ -20,9 +20,9 @@
       "required": true,
       "ok": true,
       "exit_code": 0,
-      "detail": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
-      "stdout_sha256": "47b912e39b2dd8d1c54d72734781c2d4ed82dc542c50f48d16b4ba1b9d71ceb9",
-      "duration_s": 0.045
+      "detail": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+      "stdout_sha256": "b8e205c55906249067b9e7281285815b3f69cd9d209e58675e86998c347740fe",
+      "duration_s": 0.043
     },
     {
       "name": "git_status_porcelain",
@@ -32,7 +32,7 @@
       "exit_code": 0,
       "detail": "clean tree",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "duration_s": 0.058
+      "duration_s": 0.053
     },
     {
       "name": "python_version",
@@ -72,7 +72,7 @@
       "exit_code": 0,
       "detail": "elan 4.4.0 (3cc76985a 2026-11-18)",
       "stdout_sha256": "f9df549f4f5a9fcf2eeb8ffda0b2455423339ac6a809f138745c27567e995563",
-      "duration_s": 0.03
+      "duration_s": 0.022
     },
     {
       "name": "lean_version",
@@ -82,7 +82,7 @@
       "exit_code": 0,
       "detail": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
       "stdout_sha256": "cf9749f49a3b102ce1920c0af00c7bfac45ed75e63b4e66b487611ee5d9a7b3a",
-      "duration_s": 0.134
+      "duration_s": 0.108
     },
     {
       "name": "lake_version",
@@ -92,7 +92,7 @@
       "exit_code": 0,
       "detail": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
       "stdout_sha256": "165f92ed239a8c7db772bf5ee9d58c59357b489951582a12c86dc9d8e06b23a2",
-      "duration_s": 0.147
+      "duration_s": 0.11
     },
     {
       "name": "file_exists_LICENSE",

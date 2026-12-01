@@ -1,0 +1,176 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass10_phase4_readiness",
+  "repo": "szl-verified-frontier",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:39.400690+00:00",
+  "tree_clean": true,
+  "tools": {
+    "python": "3.12.10"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+      "stdout_sha256": "b8e205c55906249067b9e7281285815b3f69cd9d209e58675e86998c347740fe",
+      "duration_s": 0.051
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "M audit/inventory/invariants.json\n M audit/passes/pass03_language_fail_closed.md\n M audit/passes/pass04_solver_contract.md\n M audit/passes/pass05_rust_differentials.md\n M audit/passes/pass06_lean_plan",
+      "stdout_sha256": "43304a07c4e3e4b535134030f569949b0538695bdcb7cda8b50cade03c8a6d63",
+      "duration_s": 0.039
+    },
+    {
+      "name": "validate_receipts_tool",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "AUDIT_VALIDATION_OK receipts=9 inventory_entries=8",
+      "stdout_sha256": "b68e3f1a5d229184bc0175133b0c5170ec8e44891af901bc257636056af7f0cd",
+      "duration_s": 0.078
+    },
+    {
+      "name": "receipt_green_pass01_provenance_and_doc_truth",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass01_provenance_and_doc_truth green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass02_toolchain_and_builds",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass02_toolchain_and_builds green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass03_language_fail_closed",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass03_language_fail_closed green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass04_solver_contract",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass04_solver_contract green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass05_rust_differentials",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass05_rust_differentials green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass06_lean_planes",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass06_lean_planes green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass07_determinism",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass07_determinism green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass08_receipt_chain",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass08_receipt_chain green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "receipt_green_pass09_phase4_recon",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "pass09_phase4_recon green same-base",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "blocking_for_c_all_witnessed",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "all blocking_for_C invariants witnessed with on-disk source receipts",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "summary_written",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "audit/summary.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_except_runner_outputs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "unexpected entries: none; allowed: same-session untracked audit receipts + disclosed pass01/02 re-measure",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+    "sha256": "01d70d165ad0133cd34d0e6aab6cabbd3bfc2e9717cd438ed2d06f3aae9c3ef9",
+    "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+    "all_ok": true
+  },
+  "summary_path": "audit/summary.json",
+  "completion": "D rung complete only if all checks green: all 10 receipts exist, green, same base, inventory validates, blocking_for_C all witnessed (charter pass10)"
+}

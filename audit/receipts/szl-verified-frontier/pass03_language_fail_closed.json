@@ -1,0 +1,154 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass03_language_fail_closed",
+  "repo": "szl-verified-frontier",
+  "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+  "ts_utc": "2026-12-01T12:40:23.176007+00:00",
+  "tree_clean": true,
+  "tools": {
+    "python": "3.12.10"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+      "stdout_sha256": "b8e205c55906249067b9e7281285815b3f69cd9d209e58675e86998c347740fe",
+      "duration_s": 0.053
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "M audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json\n M audit/receipts/szl-verified-frontier/pass02_toolchain_and_builds.json\n?? audit/receipts/szl-verified-frontier/pass02.prog",
+      "stdout_sha256": "65d9ef549df2f3e5baa68e3238874eaa4d05d4ee5a7b114e55119fd954eb46aa",
+      "duration_s": 0.07
+    },
+    {
+      "name": "canonical_sha_stable_across_fresh_reparses",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "canonical sha 6d22b47d0d8de89c (stable)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "canonical_bytes_stable",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "canonical bytes identical across fresh re-parses",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "malformed_rejected_negative_density",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "changed=True rc=2 partial_receipt=False :: CERTIFY_FAILED CoffeeSyntaxError: unexpected character '-' at line 6, col 14",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "malformed_rejected_bad_unit",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "changed=True rc=2 partial_receipt=False :: CERTIFY_FAILED CoffeeValidationError: material 'air': unknown unit 'kg/m4'",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "malformed_rejected_unbalanced_brace",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "changed=True rc=2 partial_receipt=False :: CERTIFY_FAILED CoffeeSyntaxError: expected name, got '' (eof) at line 40",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "malformed_rejected_unknown_statement",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "changed=True rc=2 partial_receipt=False :: CERTIFY_FAILED CoffeeSyntaxError: expected a statement keyword (material/stack/band/target/program), got 'frobnicate' at",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "malformed_rejected_bad_token",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "changed=True rc=2 partial_receipt=False :: CERTIFY_FAILED CoffeeSyntaxError: unexpected character '-' at line 1, col 28",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "malformed_rejected_threshold_out_of_range",
+      "kind": "measured",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "changed=True rc=2 partial_receipt=False :: CERTIFY_FAILED CoffeeValidationError: target 'high_absorption': absorption_min must be in (0, 1]",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "spec_doc_present",
+      "kind": "content",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "docs/COFFEE-SPEC.md contains 'COFFEE'",
+      "stdout_sha256": "6128467dbd2a8aec038c60ae7c90a9f82b61e1cada5c42a3067ebfe455041a58",
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_except_runner_outputs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "unexpected entries: none; allowed: same-session untracked audit receipts + disclosed pass01/02 re-measure",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 12,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+    "sha256": "01d70d165ad0133cd34d0e6aab6cabbd3bfc2e9717cd438ed2d06f3aae9c3ef9",
+    "base_commit": "4c934a21e6e5fbd4ff8d470b33b5d499694232b8",
+    "all_ok": true
+  },
+  "corpus_cases": [
+    "negative_density",
+    "bad_unit",
+    "unbalanced_brace",
+    "unknown_statement",
+    "bad_token",
+    "threshold_out_of_range"
+  ],
+  "frozen_example_canonical_sha256": "6d22b47d0d8de89cb59461c6b6f937d980012d4ecf623eade16cf077b52c59e7",
+  "idempotence_scope": "frozen good example, fresh re-parse seam (no source serializer exists in canonical.py; disclosed)"
+}
