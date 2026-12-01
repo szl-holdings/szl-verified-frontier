@@ -2,7 +2,7 @@
 
 One initiative, one repo family, one receipt format: a verified-computing stack for the SZL Holdings estate in which every frontier claim is machine-checkable.
 
-**Status: Phase 1 operational slice LIVE (owner GO 2026-12-01).** COFFEE v0.1, the material-science language, is implemented and tested; the reference solver certifies real designs and emits append-only receipts. Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred, and the Rust/Lean toolchains are pending.
+**Status: Phase 1 COMPLETE and verified (2026-12-01).** COFFEE v0.1 is implemented and tested; the Rust kernel plane compiles and passes all tests (cargo 1.100.1: dot_f64 contract kernel + coffee_tmm_1d complex-math kernel with differential dump witnesses); the Lean stdlib and mathlib4 v4.35.0 theorem planes are merged with CI green; every certificate is validated by an independent second-method checker. Phase 2 queue (Kimi Pro co-review, 2026-12-01): the 10-pass per-repo audit (D), then block-KV (C). Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred.
 
 ## Mission
 
@@ -12,21 +12,26 @@ Python orchestrates experiments and emits portable receipts; Rust executes deter
 
 - **Python** - orchestration, receipt chain, reference implementations, test generation, CI. Never the authority for numerical correctness.
 - **Rust** - production kernels: deterministic evaluation, block-KV cache operations, attention portability, and the material-response solver. Every kernel exposes a versioned contract identifier, an explicit floating-point/backend mode, canonical input/output encodings, and reproducibility tests. FA4-style attention is a portability target, not a promise of bit-identical results across GPUs.
-- **Lean 4 + mathlib** - the primary mathematical contracts: normed-error bounds, tolerance predicates, convergence/stability lemmas, the executable receipt schema, and refinement proofs from abstract results to kernel-facing bounds. Toolchain lands in Phase 1.
+- **Lean 4 + mathlib** - the primary mathematical contracts: normed-error bounds, tolerance predicates, convergence/stability lemmas, the executable receipt schema, and refinement proofs from abstract results to kernel-facing bounds. Stdlib plane (lean/) and mathlib4 v4.35.0 plane (lean-mathlib/) both compile and are CI-checked.
 - **COFFEE** - the material-science language: materials, layered stacks, frequency bands, and certification targets, lowering to a canonical hashable IR that anchors the receipt chain. Spec: docs/COFFEE-SPEC.md.
 
 Kernels do not prove themselves by passing tests. Rust exports execution witnesses and boundary data; a small verified or independently implemented checker validates contract-specific certificates. CI combines proof checking, differential tests against Python references, deterministic replay on pinned backends, and conservative tolerance checks. Any gap between theorem assumptions and machine arithmetic must be explicit in the receipt.
 
 ## Operational right now
 
-```
-python -m unittest discover -s tests        # 32 tests green
-python -m coffee.cli examples/multilayer_absorber.coffee --out receipt.json
-```
+    python -m unittest discover -s tests        # Python plane: 32 tests green
+    python -m coffee.cli examples/multilayer_absorber.coffee --out receipt.json
+
+    cargo test --manifest-path rust/Cargo.toml  # Rust plane: 12 tests green (cargo 1.100.1)
+
+    # Lean plane: stdlib theorems in lean/, mathlib4 v4.35.0 band certificate in lean-mathlib/
+    cd lean-mathlib && lake build
 
 Every certificate is validated by an INDEPENDENT checker (coffee/checker.py): the solver plane certifies with the impedance-recursion method, the checker re-derives the same physics through 2x2 transfer matrices and rejects tampered, inflated, or hash-mismatched certificates. Failure tests prove invalid certificates are rejected.
 
 The example certifies a real design: light slow foam (8 kg/m3, 80 m/s, loss 0.6, 0.10 m) over a 0.15 m air gap in front of a rigid wall absorbs >= 0.90 over 690-2000 Hz (5 Hz grid, 361 points). Evidence receipt: receipts/phase1-demo-certificate-20261201.json. This is evidence under the stated assumptions (docs/COFFEE-SPEC.md), not measured physics.
+
+All planes verified on a pristine clone of main (22f6dd3) on 2026-12-01; see docs/PROVENANCE.md.
 
 ## Reading order
 
