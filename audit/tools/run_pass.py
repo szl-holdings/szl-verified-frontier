@@ -1005,7 +1005,7 @@ def run_pass09(args):
                        extra={"pass09": {"targets": recon,
                                          "interpretation": "read-only recon; no writes to target repos; "
                                          "adapters.md RECON_ONLY notes pre-exist from the state-discovery "
-                                         "pass; raw responses preserved in the evidence dir"}}})
+                                         "pass; raw responses preserved in the evidence dir"}})
 
 # ---------------------------------------------------------------- pass 10
 
@@ -1060,7 +1060,7 @@ def run_pass10(args):
                                          "summary.json land together; d_rung completion is declared "
                                          "only by post-merge validation of all TEN committed receipts "
                                          "(validate_receipts.py computes d_rung_complete); a partial "
-                                         "audit is never reported as done"}}})
+                                         "audit is never reported as done"}})
 
 # ---------------------------------------------------------------- passes 01/02 (unchanged logic)
 
