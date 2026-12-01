@@ -23,5 +23,15 @@
  ],
  "kimi_design_receipt": "kimi_vf_lean_design_receipt_20261201.json",
  "branch": "phase1-lean-first-compile",
- "base": "origin/main 105b625"
+ "base": "origin/main 105b625",
+ "hosted_compile": {
+  "source_revision": "02745e08a803b74c82fbadf633b891fa6d59f51c",
+  "branch_job": "https://github.com/szl-holdings/szl-verified-frontier/actions/runs/46563860690/job/142357806018",
+  "pull_request_job": "https://github.com/szl-holdings/szl-verified-frontier/actions/runs/46563868081/job/142357829731",
+  "modules_sha256": {
+   "SzlVerifiedFrontier/Basic.olean": "ba1ffe4a6ddce2716206c76fe6c011e1c7ab56362ded6bdadfee41666b860823",
+   "SzlVerifiedFrontier.olean": "2c885f0cb3df2c8b5362afd05f114719e83a296c24e8021dcee0fb12d4aca040"
+  },
+  "scope": "The hosted Lean compiler checked the integer statements. Runtime implementations and measured input accuracy require separate verification."
+ }
 }
