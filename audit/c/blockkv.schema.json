@@ -1,0 +1,77 @@
+{
+  "schema": "szl.blockkv.state/v1",
+  "name": "block-KV deterministic state store (Phase 2 rung C)",
+  "status": "DESIGN_FROZEN_FROM_D_OBSERVATIONS (no implementation yet; cache-off default)",
+  "cache_key": {
+    "field": "artifact_sha256",
+    "derivation": "sha256 over the canonical serialization of the entry payload with volatile fields excluded",
+    "volatile_fields_excluded_from_key": [
+      "created_at"
+    ],
+    "forbidden_key_sources": [
+      "raw_receipt_sha256: includes created_at, differs across repeat runs by design (INV-006 finding, pass07) and MUST NOT be used as a cache key",
+      "worktree byte digests under core.autocrlf translation (blob-not-worktree pinning doctrine)"
+    ],
+    "grounding": {
+      "invariant": "KV-004",
+      "receipt": "audit/receipts/szl-verified-frontier/pass07_determinism.json",
+      "check": "deterministic_artifact_identical_3_runs",
+      "rulings": [
+        "DTX14-BLOCKKV-1200Z-7c2e91",
+        "DTX15-CRUNG1-1620Z-b3f7a2"
+      ]
+    }
+  },
+  "entry_required_fields": [
+    "artifact_sha256",
+    "contract",
+    "kernel_version",
+    "fp_mode",
+    "platform",
+    "payload_sha256",
+    "grounding_receipts",
+    "created_at"
+  ],
+  "entry_field_notes": {
+    "artifact_sha256": "the cache key (see cache_key); identical across repeat runs of the same artifact",
+    "payload_sha256": "sha256 of the raw payload bytes; platform-scoped",
+    "created_at": "volatile; recorded for provenance only, excluded from key derivation",
+    "grounding_receipts": "audit receipts whose measured outcomes witness this entry"
+  },
+  "constraints": [
+    {
+      "invariant_id": "KV-001",
+      "rule": "tmm differential outcomes must match the frozen D outcome envelope; never relabeled bit-identical across platforms"
+    },
+    {
+      "invariant_id": "KV-002",
+      "rule": "dot_f64 differential must remain bit-exact on both platforms"
+    },
+    {
+      "invariant_id": "KV-003",
+      "rule": "repeat runs of the same program produce identical artifact_sha256"
+    },
+    {
+      "invariant_id": "KV-004",
+      "rule": "cache keys derive from the volatile-excluded semantic hash; raw receipt hashes forbidden"
+    },
+    {
+      "invariant_id": "KV-005",
+      "rule": "malformed inputs fail closed nonzero with no partial state written"
+    },
+    {
+      "invariant_id": "KV-006",
+      "rule": "receipt chain linkage must resolve green predecessors"
+    },
+    {
+      "invariant_id": "KV-007",
+      "rule": "measurements pin to an explicit frozen base commit"
+    },
+    {
+      "invariant_id": "KV-008",
+      "rule": "cache-on vs cache-off must be bit-identical (design target, not yet witnessed)"
+    }
+  ],
+  "cache_off_default": true,
+  "implementation": "none in this PR (rung C PR#3 per the stacked strategy)"
+}
