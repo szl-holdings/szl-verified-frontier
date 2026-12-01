@@ -300,3 +300,44 @@ merits. Consequences, disclosed:
   re-measured at the v3.4 tip with a fresh evidence dir.
 - The stale in-code comment about v2 base semantics was corrected (v2.1
   ties passes 03-10 to one frozen base).
+
+## 11. v3.5 hardening (pass09 recon gate key mismatch, 2026-12-01)
+
+At frozen base ded8a115 (post-v3.4 tip), the third chain run measured passes
+03-08 green (receipts staged in evidence dir v3), then pass09 failed its
+`recon_<target>_readme_docs_present` gates for BOTH recon targets. Diagnosis
+from the raw preserved evidence (pass09/raw_<target>_contents.txt):
+
+- Both `/repos/szl-holdings/<target>/contents` GETs returned HTTP 200, and
+  both parsed root listings CONTAIN `README.md` (names extracted from the
+  preserved raw responses: szl-acoustic-research root includes README.md and
+  docs; szl-muhu-frontier root includes README.md and docs).
+- The harness stored each endpoint record under `key = suffix` (so
+  `"/contents"`, `"/languages"`), but the `readme_docs_present` gate looked
+  up `target_rec.get("contents")` (no leading slash). The lookup always
+  missed, the gate read `readme_present=None`, and it failed closed on a
+  correct 200 response. This was the first device run to ever reach the
+  pass09 gates (the laps at 64cfabf4 and 42e6dd80 aborted at pass06 and
+  pass08 first), so the defect had never been exercised.
+- No receipt was written (fail-closed held); the failing gates printed the
+  actual observed state, which is what localized the bug.
+
+Fix (v3.5; no gate weakened): the endpoint key is normalized once at
+storage time (`key = (suffix or "root").strip("/") or "root"`), so the
+stored keys ("root", "languages", "contents") and every gate lookup agree
+by construction. Gate names for the languages/contents endpoints change
+from `recon_<t>_/languages` / `recon_<t>_/contents` to
+`recon_<t>_languages` / `recon_<t>_contents`; no pass09 receipt was ever
+issued under the old names, so there is no compatibility surface. The
+`readme_docs_present` gate semantics are unchanged: it still requires a
+parsed 200 `/contents` listing that contains README.md.
+
+Consequences, disclosed:
+
+- The receipts staged in evidence dir v3 (pass03..pass08 at base
+  ded8a115, harness v3.4) are DISCARDED, never committed, for the same
+  one-base/one-revision reason as sections 9-10. The full 03-10 chain is
+  re-measured at the v3.5 tip with a fresh evidence dir (fourth
+  measurement lap).
+- pass01/pass02 receipts (base 8188ecb9, PR #12) remain untouched
+  immutable facts.

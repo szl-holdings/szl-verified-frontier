@@ -62,6 +62,24 @@ v3.4 hardening (pass08 lane-5 tamper suite, 2026-12-01; fail-closed held):
 - Fix: --receipts-dir now receives clone_dir(...).parent for the control and
   for every mutant. The mutants are now genuinely exercised: each mutation
   must be rejected on its own merits.
+
+v3.5 hardening (pass09 recon gate key mismatch, 2026-12-01; fail-closed held):
+- run_pass09 stored each endpoint record under key = suffix ("" -> "root",
+  "/languages", "/contents"), but the recon_<target>_readme_docs_present
+  gate looked up target_rec.get("contents") (no leading slash). The lookup
+  always missed, so the gate read readme_present=None and failed closed even
+  though both /contents responses were HTTP 200 with README.md present in
+  the parsed root listings. This was the first device run to ever reach the
+  pass09 gates (laps at 64cfabf4 and 42e6dd80 aborted at pass06/pass08
+  first), so the defect had never been exercised.
+- Fix: the endpoint key is normalized once at storage time
+  (key = (suffix or "root").strip("/") or "root"), so the stored keys
+  ("root", "languages", "contents") and every gate lookup agree by
+  construction. Gate names change accordingly for the languages/contents
+  endpoints (recon_<t>_/languages -> recon_<t>_languages); no pass09
+  receipt was ever issued under the old names, so there is no compatibility
+  surface. No gate semantics were weakened: the readme_docs_present gate
+  still requires a parsed 200 /contents listing containing README.md.
 """
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -425,7 +443,7 @@ def finish_pass(ctx, args, checks, tools, extra=None):
         "base_commit": ctx["base_commit"],
         "ts_utc": now_iso(),
         "tree_clean": post_clean,
-        "harness_revision": "run_pass.py v3.4 (passes 03-10; frozen interfaces per "
+        "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per "
                             "audit/d/pass03-10-manifest.md)",
         "evidence": {"location": "external evidence dir (outside the repository; the receipt "
                                  "lands by byte-exact copy in a dedicated PR per pass)",
@@ -1050,7 +1068,7 @@ def run_pass09(args):
             # preserve raw response in the evidence dir
             raw = work / ("raw_%s%s.txt" % (target, suffix.replace("/", "_") or "_root"))
             raw.write_text(text, encoding="utf-8")
-            key = suffix or "root"
+            key = (suffix or "root").strip("/") or "root"
             rec = {"url": "GET " + url, "status_line": status_line,
                    "exit_code": r["exit_code"], "body_sha256": body_sha}
             if key == "root" and isinstance(body_doc, dict):
