@@ -1,0 +1,245 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass05_rust_differentials",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:14:42.693548+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass05_rust_differentials.json",
+    "progress_file": "pass05_rust_differentials.progress.jsonl"
+  },
+  "tools": {
+    "sha256_dot_dump.exe": "70409b344451aef5de566faeb70a71b70f7a2a4527b8cdcb10c7de208fffe6e2",
+    "sha256_tmm_dump.exe": "4c8ebcaa755a982130a05a42ba8fe046fe1134ca8608815a66cb372ab8856b92",
+    "python": "Python 3.12.10",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "tolerances": "frozen in the committed differential scripts (dot: bit-exact; tmm: TOL=1e-12 absolute); harness never edits them"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by pass03_language_fail_closed)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "staged_external evidence/pass04_solver_contract.json sha256=b4a08cc48312a96131eed895bc04d98df221edd27418776d57793bdf3b1982e6",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cargo_lock_state_recorded",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rust/Cargo.lock committed=True (--locked not applicable; deviation from the advisory design recorded in the manifest)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "cargo_build_bins_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "differential_dot_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: DIFF_GREEN 40 / 40\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "dot_frozen_outcome",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "observed=(40, 40, [], 'DIFF_GREEN', '40a95d81a98ef607', '40a95d81a98ef607') expected=(40, 40, [], 'DIFF_GREEN', '40a95d81a98ef607', '40a95d81a98ef607') (frozen from ci.yml)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "differential_tmm_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: {\"contract\": \"szl-verified-frontier/coffee_tmm_1d:v1\", \"diff_kind\": \"python-certificate-path vs rust kernel, WithinAbs tolerance, bit-exact as forensic only\", \"",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tmm_frozen_outcome",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "observed=('DIFF_GREEN', 361, 263, 0, True, True) expected=('DIFF_GREEN', 361, 263, 0, True, True) (frozen from ci.yml)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "binary_hash_recorded_dot_dump.exe",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rust/target/debug/dot_dump.exe sha256=70409b344451aef5de566faeb70a71b70f7a2a4527b8cdcb10c7de208fffe6e2",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "binary_hash_recorded_tmm_dump.exe",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rust/target/debug/tmm_dump.exe sha256=4c8ebcaa755a982130a05a42ba8fe046fe1134ca8608815a66cb372ab8856b92",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "rust_execution_proven",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "differential receipts prove the Rust witnesses executed (40/40 bit matches; 361-point band agreement on both sides)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 17,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "evidence/pass04_solver_contract.json",
+    "sha256": "b4a08cc48312a96131eed895bc04d98df221edd27418776d57793bdf3b1982e6",
+    "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+    "all_ok": true,
+    "source": "staged_external"
+  },
+  "pass05": {
+    "dot": {
+      "trials": 40,
+      "matches": 40,
+      "mismatches": [],
+      "status": "DIFF_GREEN",
+      "first_trial_ref_bits": "40a95d81a98ef607",
+      "first_trial_got_bits": "40a95d81a98ef607",
+      "fp_mode": "f64/strict-left-to-right/no-simd/no-fma"
+    },
+    "tmm": {
+      "status": "DIFF_GREEN",
+      "points": 361,
+      "certified_band_points": 263,
+      "max_abs_deviation": 5.551115123125783e-16,
+      "bit_exact_points": 243,
+      "tol_fails": 0,
+      "py_certified_band_ok": true,
+      "ru_certified_band_ok": true,
+      "tol": 1e-12
+    },
+    "frozen_expected": {
+      "dot": [
+        40,
+        40,
+        [],
+        "DIFF_GREEN",
+        "40a95d81a98ef607",
+        "40a95d81a98ef607"
+      ],
+      "tmm": [
+        "DIFF_GREEN",
+        361,
+        263,
+        0,
+        true,
+        true
+      ]
+    }
+  }
+}
