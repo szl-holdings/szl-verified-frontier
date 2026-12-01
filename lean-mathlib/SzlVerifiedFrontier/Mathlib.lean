@@ -15,9 +15,11 @@ Separate lake project (lean-mathlib/) so the stdlib-only fast lane
 (lean/ + lean-ci.yml) never pays the mathlib fetch cost.
 -/
 
-import Mathlib.Basic.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+
+public section
 
 namespace SzlVerifiedFrontier
 

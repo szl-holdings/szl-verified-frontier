@@ -45,3 +45,6 @@ jobs:
           artifact=".lake/build/lib/lean/SzlVerifiedFrontier/Mathlib.olean"
           test -s "$artifact"
           sha256sum "$artifact"
+      - name: Verify the public proof API and band boundaries
+        working-directory: lean-mathlib
+        run: lake env lean test/BandApi.lean
