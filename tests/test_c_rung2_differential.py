@@ -438,6 +438,22 @@ class TestBasePinning(unittest.TestCase):
         _git("fetch", "--depth=300", "origin", sha)
         return _git("cat-file", "-e", sha + "^{commit}").returncode == 0
 
+    @classmethod
+    def _history_deep_enough_for_merge_base(cls):
+        # merge-base --is-ancestor cannot decide across disconnected shallow
+        # history even when both objects are present (GitHub Actions
+        # checkouts are shallow). Deepen once; True iff history is now deep
+        # enough that a merge-base result is PROOF, absence-of-proof stays
+        # a loud skip, never a silent pass.
+        r = _git("rev-parse", "--is-shallow-repository")
+        if r.returncode != 0:
+            return False
+        if r.stdout.strip() != "true":
+            return True
+        _git("fetch", "--unshallow", "origin")
+        r2 = _git("rev-parse", "--is-shallow-repository")
+        return r2.returncode == 0 and r2.stdout.strip() != "true"
+
     def _blob_sha_at(self, revision, path):
         r = _git("rev-parse", revision + ":" + path)
         self.assertEqual(r.returncode, 0,
@@ -465,9 +481,11 @@ class TestBasePinning(unittest.TestCase):
             self.skipTest("git unavailable: ancestor check skipped")
         if not self._ensure_commit(self.PR1_COMMIT):
             self.skipTest("PR#1 commit unresolvable even after fetch: ancestor check skipped")
+        if not self._history_deep_enough_for_merge_base():
+            self.skipTest("history too shallow to prove ancestry even after deepen: ancestor check skipped")
         r = _git("merge-base", "--is-ancestor", self.PR1_COMMIT, "HEAD")
         self.assertEqual(r.returncode, 0,
-                         "PR#1 commit is present but NOT an ancestor: genuine failure")
+                         "PR#1 commit present with deep history but NOT an ancestor: genuine failure")
 
 
 if __name__ == "__main__":

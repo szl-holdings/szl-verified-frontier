@@ -65,7 +65,7 @@ Realized in this PR (test module):
 | actual persisted-byte comparison | golden vectors pin raw fixture bytes (sha256), canonical digests, AND the full committed canonical byte image (canonical_hex) compared byte-for-byte |
 | independent expected public results | literal expected canonical digests pinned in TEST CODE (independent oracle, not self-derived from fixtures or the golden file) |
 | base-commit pin verification (KV-007) | substrate blob pins resolve at BOTH HEAD and the frozen base commit d2c20df6 (never HEAD-only) |
-| hardened PR#1 ancestor check | PR#1 commit must be an ancestor; skip reserved for genuinely unavailable git or unresolvable history; a present-but-not-ancestor commit FAILS |
+| hardened PR#1 ancestor check | PR#1 commit must be an ancestor; shallow checkouts (e.g. CI) are deepened once so a merge-base result is PROOF; skip reserved for genuinely unavailable git or unprovable history; a present-but-not-ancestor commit with deep history FAILS |
 
 Deferred to PR#3 (witness targets, NOT claimed here): read-after-restart and
 interrupted-write recovery, path/file-name independence of the store,
