@@ -10,3 +10,5 @@ __pycache__/
 # Lean/lake build artifacts (first-compile lap 2026-12-01)
 lean/.lake/
 lean-mathlib/.lake/
+# Rust build artifacts (pass02 toolchain lane 2026-12-01)
+rust/target/
