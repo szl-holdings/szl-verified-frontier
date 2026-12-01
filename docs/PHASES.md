@@ -20,8 +20,8 @@ Phase 1 receipts live on HF SZLHOLDINGS/wave-logs (device laps) and in receipts/
 Rung 1 DONE: mathlib band certificate (withinAbsR_self + band_roundtripR) merged, lean-mathlib CI green.
 
 Queue (Kimi Pro co-review 2026-12-01, ranked):
-1. Doc-truth pass - this change; a green estate whose README says pending is an unauditable estate.
-2. D - 10-pass per-repo audit of szl-holdings: builds Phase 4 adapters on audited reality and produces the invariant inventory C needs.
+1. Doc-truth pass - DONE (PR #7): README/PHASES/PROVENANCE match measured state.
+2. D - 10-pass per-repo audit of szl-holdings: IN PROGRESS. Harness landed in audit/ (charter, schemas, run_pass.py, validate_receipts.py, audit.yml CI lane); pass01 provenance receipted on a clean checkout; passes 02-10 executing per the charter checklist. Produces the invariant inventory C needs (seeded in audit/inventory/invariants.json: 5 witnessed Phase-1 invariants + 3 open questions D must close). Kimi Pro ranking receipt 2026-12-01: D before C (content_sha256 c07ab83e).
 3. C - block-KV deterministic cache: highest leverage, highest design risk; start only after D hands over the state-invariant list so Lean-checked invariants are grounded in observed repo behavior, with a runtime differential test (cache on vs off, bit-identical) alongside the proofs.
 
 Banked risks (Kimi): (a) v1 semantics drift - version-pin the semantics document, gate semantic changes on a new version tag plus regenerated witnesses, add a golden-vector CI check on dump outputs; (b) C invariants written from imagination instead of audit facts; (c) cross-method agreement is necessary, not sufficient - add adversarial/known-answer benchmarks before Phase 4 adapters consume certificates.
