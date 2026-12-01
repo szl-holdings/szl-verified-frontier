@@ -1168,3 +1168,138 @@ def run_pass02(args):
             unexpected.append(ln)
     post_clean = (len(unexpected) == 0)
     checks.append({"name": "tree_unchanged_except_runner_outputs", "kind": "command",
+                   "required": True, "ok": post_clean, "exit_code": 0 if post_clean else 1,
+                   "detail": "unexpected entries: " + ("; ".join(unexpected)[:160] if unexpected else "none"),
+                   "stdout_sha256": None, "duration_s": 0.0})
+
+    failed_required = [c["name"] for c in checks if c["required"] and not c["ok"]]
+    receipt = {
+        "schema": SCHEMA,
+        "pass": PASS02_NAME,
+        "repo": args.repo,
+        "base_commit": base_commit,
+        "ts_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "tree_clean": post_clean,
+        "pass01_remeasured_at_base": pass01_remeasure,
+        "disclosure": ("pass01 re-measured at this base immediately before pass02 "
+                       "(same-base co-measurement; the prior committed pass01 base became "
+                       "unreachable after the squash merge of PR #8); both receipts land together"),
+        "tools": tools,
+        "checks": checks,
+        "summary": {"passed": sum(1 for c in checks if c["ok"]),
+                    "failed": sum(1 for c in checks if not c["ok"])},
+        "all_ok": not failed_required,
+        "previous_receipt": prev,
+    }
+    if failed_required:
+        progress.emit("pass02_fail", failed_required=failed_required)
+        print("FAIL pass02 failed required checks: " + ", ".join(failed_required), file=sys.stderr)
+        return 1
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + chr(10),
+                            encoding="utf-8")
+    progress.emit("pass02_ok",
+                  receipt=str(receipt_path.relative_to(ROOT)).replace("\\", "/"),
+                  receipt_sha256=sha_file(receipt_path))
+    print("PASS02_OK receipt written to " + str(receipt_path.relative_to(ROOT)))
+    return 0
+
+def run_pass01(args):
+    checks = []
+    tools = {}
+
+    head_c, head_r = cmd_check("git_rev_parse_head", ["git", "rev-parse", "HEAD"])
+    checks.append(head_c)
+    base_commit = head_r["stdout"].strip()
+    if len(base_commit) != 40:
+        print("FAIL could not read HEAD", file=sys.stderr)
+        return 1
+
+    status_c, status_r = cmd_check("git_status_porcelain", ["git", "status", "--porcelain"])
+    tree_clean = status_r["stdout"].strip() == ""
+    if not tree_clean:
+        print("FAIL worktree is dirty; receipts require a clean tree", file=sys.stderr)
+        return 1
+    checks.append({**status_c, "detail": "clean tree"})
+
+    for name, cmd, req in [
+        ("python_version", ["python", "--version"], True),
+        ("cargo_version", ["cargo", "--version"], False),
+        ("rustc_version", ["rustc", "--version"], False),
+        ("elan_version", ["elan", "--version"], False),
+        ("lean_version", ["lean", "--version"], False),
+        ("lake_version", ["lake", "--version"], False),
+    ]:
+        c, r = cmd_check(name, cmd, required=req)
+        checks.append(c)
+        tools[name] = r["stdout"].strip() or ("ABSENT rc=" + str(r["exit_code"]))
+
+    for rel in ["LICENSE", "README.md", "docs/PHASES.md", "docs/COFFEE-SPEC.md", "audit/charter.md",
+                "audit/inventory/invariants.json", "audit/inventory/kernels.json", "audit/inventory/adapters.md"] + REQUIRED_RECEIPTS:
+        checks.append(file_check("file_exists_" + rel, rel))
+
+    checks.append(content_check("readme_says_phase1_complete", "README.md", "Phase 1 COMPLETE"))
+    checks.append(content_check("phases_says_phase2_in_progress", "docs/PHASES.md", "IN PROGRESS"))
+    checks.append(content_check("license_is_apache", "LICENSE", "Apache License"))
+    inv = json.loads((ROOT / "audit/inventory/invariants.json").read_text(encoding="utf-8"))
+    checks.append({"name": "inventory_parses_with_entries", "kind": "content", "required": True,
+                    "ok": len(inv.get("entries", [])) >= 1, "exit_code": None,
+                    "detail": str(len(inv.get("entries", []))) + " entries",
+                    "stdout_sha256": None, "duration_s": 0.0})
+
+    failed_required = [c["name"] for c in checks if c["required"] and not c["ok"]]
+    receipt = {
+        "schema": SCHEMA,
+        "pass": PASS01_NAME,
+        "repo": args.repo,
+        "base_commit": base_commit,
+        "ts_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "tree_clean": tree_clean,
+        "tools": tools,
+        "checks": checks,
+        "summary": {"passed": sum(1 for c in checks if c["ok"]),
+                    "failed": sum(1 for c in checks if not c["ok"])},
+        "all_ok": not failed_required,
+    }
+    if failed_required:
+        print("FAIL pass01 failed required checks: " + ", ".join(failed_required), file=sys.stderr)
+        return 1
+    out = ROOT / "audit" / "receipts" / args.repo / (PASS01_NAME + ".json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+    print("PASS01_OK receipt written to " + str(out.relative_to(ROOT)))
+    return 0
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pass", dest="pass_no", required=True)
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--timeout", type=int, default=1800,
+                    help="per-build-lane timeout in seconds (default 1800)")
+    ap.add_argument("--evidence-dir", default=None,
+                    help="ABSOLUTE external evidence dir, OUTSIDE the repo (required for passes 03-10)")
+    args = ap.parse_args()
+    runners = {
+        "01": run_pass01,
+        "02": run_pass02,
+        "03": run_pass03,
+        "04": run_pass04,
+        "05": run_pass05,
+        "06": run_pass06,
+        "07": run_pass07,
+        "08": run_pass08,
+        "09": run_pass09,
+        "10": run_pass10,
+    }
+    runner = runners.get(args.pass_no)
+    if runner is None:
+        print("FAIL pass " + args.pass_no + " is not implemented in this harness revision; honest abort",
+              file=sys.stderr)
+        return 2
+    if args.pass_no not in ("01", "02") and not args.evidence_dir:
+        print("FAIL passes 03-10 require --evidence-dir (absolute, outside the repo)", file=sys.stderr)
+        return 2
+    return runner(args)
+
+if __name__ == "__main__":
+    sys.exit(main())
