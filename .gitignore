@@ -10,3 +10,7 @@ __pycache__/
 # Lean/lake build artifacts (first-compile lap 2026-12-01)
 lean/.lake/
 lean-mathlib/.lake/
+# Rust build artifacts (pass02 toolchain lane 2026-12-01)
+rust/target/
+# cargo test regenerates Cargo.lock for the library crate; policy: never committed (pass02 attempt 2, 2026-12-01)
+rust/Cargo.lock
