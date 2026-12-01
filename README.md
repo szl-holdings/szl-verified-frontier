@@ -20,9 +20,11 @@ Kernels do not prove themselves by passing tests. Rust exports execution witness
 ## Operational right now
 
 ```
-python -m unittest discover -s tests        # 23 tests green
+python -m unittest discover -s tests        # 32 tests green
 python -m coffee.cli examples/multilayer_absorber.coffee --out receipt.json
 ```
+
+Every certificate is validated by an INDEPENDENT checker (coffee/checker.py): the solver plane certifies with the impedance-recursion method, the checker re-derives the same physics through 2x2 transfer matrices and rejects tampered, inflated, or hash-mismatched certificates. Failure tests prove invalid certificates are rejected.
 
 The example certifies a real design: light slow foam (8 kg/m3, 80 m/s, loss 0.6, 0.10 m) over a 0.15 m air gap in front of a rigid wall absorbs >= 0.90 over 690-2000 Hz (5 Hz grid, 361 points). Evidence receipt: receipts/phase1-demo-certificate-20261201.json. This is evidence under the stated assumptions (docs/COFFEE-SPEC.md), not measured physics.
 

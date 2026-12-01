@@ -35,5 +35,13 @@ Owner GO verbatim: "green go make it all oepatinoal now coffee as material scien
    - Units are validated annotations in v0.1 (values are SI); a wrong unit is an error, not a conversion.
 4. **Walls held:** fail-closed throughout; receipts append-only and hash-chained; no gate touched; no sibling repos modified; concealment refused (the Coq supersession is recorded, not buried).
 
+## No-gaps lap (2026-12-01, web seat, owner GO)
+Owner GO verbatim: "desktop commmadne rin with kimi pro and get all of this done and opeaiton no gaps or bandaids"
+
+1. **Independent certificate checker added (coffee/checker.py):** certificates are no longer taken on the word of the solver plane. A second formulation (2x2 pressure/velocity transfer matrices, no shared code) re-derives the physics and validates receipts: schema fields, contract identity, canonical program hash, band-edge agreement within df/2, no inflated alpha_min, no false negatives. Cross-method agreement on the committed example: max diff 4.4e-16 (machine epsilon). check_certificate() raises CertificateRejected fail-closed.
+2. **Tamper-rejection failure tests added (CheckerTests, 9 tests):** tampered band edges, inflated alpha_min, program-hash mismatch, missing fields, wrong contract, false negatives all rejected; the committed demo receipt validates independently. Suite now 32 tests, all green in this seat before push. This pulls the Phase 3 failure-test gate forward into Phase 1.
+3. **Honest scope statement (no bandaids):** the remaining gaps physically require the owner's device rail, which was unreachable this lap (web seat): Rust and Lean toolchains (rust/ and lean/ stay UNVERIFIED until compiled; no compile or proof claim is made), the Kimi Pro session (device ollama), and CI-read of PR #1. Nothing here is claimed verified that is not verified.
+4. **Walls held:** fail-closed, append-only receipts, no gates touched, no sibling stomps, PROPOSE framing preserved; direct main pushes remain blocked by the verified-signature ruleset and were NOT bypassed or weakened.
+
 ## Receipt discipline
 All receipts are append-only JSON documents following receipts/receipt-schema.v1.json. Receipts record commit, toolchain, inputs, backend, fp mode, result, tolerances, assumptions, and prior receipt hash. Concealment is refused: the trail stays accurate.

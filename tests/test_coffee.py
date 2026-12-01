@@ -1,7 +1,8 @@
 """COFFEE v0.1 test suite.
 
 Covers: lexing/parsing, canonical determinism, validation (fail-closed),
-solver physics sanity, certificate chain, and end-to-end determinism.
+solver physics sanity, certificate chain, end-to-end determinism, and the
+independent certificate checker (cross-method agreement + tamper rejection).
 Pure standard library. Green here = the reference slice is internally
 consistent and deterministic; nothing is certified physics.
 """
@@ -16,7 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from coffee import canonical, certificate, parser, solver, validate  # noqa: E402
+from coffee import canonical, certificate, checker, parser, solver, validate  # noqa: E402
+from coffee.checker import CertificateRejected  # noqa: E402
 from coffee.lexer import CoffeeSyntaxError  # noqa: E402
 from coffee.validate import CoffeeValidationError  # noqa: E402
 
@@ -189,6 +191,77 @@ class CertificateTests(unittest.TestCase):
         source = EXAMPLE_SOURCE.replace("density: 1.2 kg/m3", "density: -1.2 kg/m3")
         with self.assertRaises(Exception):
             certificate.certify(source)
+
+
+class CheckerTests(unittest.TestCase):
+    """The anti-bandaid plane: certificates validated by an independent
+    transfer-matrix re-derivation, and tampered certificates rejected."""
+
+    def setUp(self):
+        with open(EXAMPLE, "r", encoding="utf-8") as f:
+            self.source = f.read()
+        self.receipt, _ = certificate.certify(self.source)
+
+    def test_valid_certificate_passes_independent_check(self):
+        report = checker.check_certificate(self.receipt, self.source)
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["method"], "transfer-matrix (independent)")
+        self.assertEqual(
+            report["independent_band"]["start_hz"],
+            self.receipt["result"]["band"]["start_hz"],
+        )
+
+    def test_cross_method_agreement_machine_epsilon(self):
+        can = canonical.canonical_form(parser.parse(self.source))
+        sol = solver.solve_band(can, "broadband_absorber")
+        stack = can["stacks"]["absorber"]["layers"]
+        z0 = sol["Z0"]
+        for f, a in zip(sol["frequencies_hz"][:64], sol["alphas"][:64]):
+            self.assertLess(abs(checker.absorption_matrix(can["materials"], stack, z0, f) - a), 1e-12)
+
+    def test_tampered_band_edge_rejected(self):
+        bad = copy.deepcopy(self.receipt)
+        bad["result"]["band"]["end_hz"] += 10.0  # 2x the df/2 edge tolerance
+        with self.assertRaises(CertificateRejected):
+            checker.check_certificate(bad, self.source)
+
+    def test_inflated_alpha_min_rejected(self):
+        bad = copy.deepcopy(self.receipt)
+        bad["result"]["band"]["alpha_min"] = 0.999999
+        with self.assertRaises(CertificateRejected):
+            checker.check_certificate(bad, self.source)
+
+    def test_program_hash_mismatch_rejected(self):
+        edited = self.source.replace("loss_factor: 0.6", "loss_factor: 0.7")
+        with self.assertRaises(CertificateRejected):
+            checker.check_certificate(self.receipt, edited)
+
+    def test_missing_field_rejected(self):
+        bad = copy.deepcopy(self.receipt)
+        del bad["assumptions"]
+        with self.assertRaises(CertificateRejected):
+            checker.check_certificate(bad, self.source)
+
+    def test_wrong_contract_rejected(self):
+        bad = copy.deepcopy(self.receipt)
+        bad["contract_id"] = "szl-verified-frontier/someone_elses:v9"
+        with self.assertRaises(CertificateRejected):
+            checker.check_certificate(bad, self.source)
+
+    def test_false_negative_rejected(self):
+        # receipt claims no band while the independent method finds one
+        bad = copy.deepcopy(self.receipt)
+        bad["result"]["certified"] = False
+        bad["result"]["band"] = None
+        with self.assertRaises(CertificateRejected):
+            checker.check_certificate(bad, self.source)
+
+    def test_committed_demo_receipt_validates(self):
+        path = os.path.join(ROOT, "receipts", "phase1-demo-certificate-20261201.json")
+        with open(path, "r", encoding="utf-8") as f:
+            receipt = json.load(f)
+        report = checker.check_certificate(receipt, self.source)
+        self.assertTrue(report["valid"])
 
 
 if __name__ == "__main__":

@@ -51,6 +51,10 @@ value      := NUMBER [unit] | NAME
 
 The Python plane (coffee/solver.py) is the reference implementation. The Rust kernel mirrors this contract; differential tests land with the Rust toolchain. Lean/mathlib owns the tolerance/error-bound contracts; the Lean toolchain lands with Phase 1 completion.
 
+## Independent checker
+
+coffee/checker.py validates every certificate through a second, independent formulation (2x2 pressure/velocity transfer matrices, no shared code with the solver's impedance recursion) plus structural checks: schema fields, contract identity, canonical program hash, band-edge agreement within the declared df/2 tolerance, no inflated alpha_min, no false negatives. check_certificate() raises CertificateRejected fail-closed; the test suite proves tampered receipts are rejected (tests/test_coffee.py, CheckerTests).
+
 ## CLI
 
 ```
