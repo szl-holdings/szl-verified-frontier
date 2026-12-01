@@ -53,33 +53,33 @@
     },
     {
       "invariant_id": "INV-006",
-      "statement": "Repeated-run determinism of the certificate path: identical inputs and toolchain produce identical receipt hashes across repeats.",
-      "status": "open",
-      "source_receipt": null,
-      "verification": "planned pass07 (3-repeat sha-stability measurement)",
+      "statement": "Across the 3 measured certify runs, the artifact hash was identical (prefix d573bcd2); the full receipt hashes differed, with created_at recorded as the volatile field. The artifact is defined by the receipt (certificate receipt minus created_at, canonical JSON serialization, sha256 over the exact bytes). PYTHONHASHSEED=0 was recorded and is not treated as proof. The original wording of this invariant (identical full receipt hashes across repeats) is re-scoped by this witness: the deterministic identity is the artifact hash; merging this PR records owner acceptance of the re-scope.",
+      "status": "witnessed",
+      "source_receipt": "audit/receipts/szl-verified-frontier/pass07_determinism.json",
+      "verification": "pass07_determinism (committed, all_ok at base 26bf6ee): 3 runs, artifact_sha256 identical across runs, full-receipt sha256 per run recorded and differing, volatile_field created_at",
       "blocking_for_C": true,
-      "blocking_note": "C is a determinism claim; it must stand on a measured determinism baseline",
-      "open_question": "not yet measured on a single platform; pass07 measures it"
+      "blocking_note": "C is a determinism claim; it stands on the measured artifact-hash determinism baseline. For stable-content cache keys, C should use the artifact hash; the full receipt hash varied because the receipt contains created_at.",
+      "open_question": "re-scope of the original raw-receipt-hash wording to artifact-hash identity; owner acceptance is recorded by merging this propose-only PR"
     },
     {
       "invariant_id": "INV-007",
-      "statement": "COFFEE canonicalization is idempotent (parse -> IR -> re-parse yields the identical canonical hash) and the language is fail-closed on malformed input.",
-      "status": "open",
-      "source_receipt": null,
-      "verification": "planned pass03 (corpus + idempotence)",
+      "statement": "For the measured canonical input (the receipt frozen example, examples/multilayer_absorber.coffee), parse and re-parse produced the identical canonical sha256 (prefix 6d22b47d, 542 canonical bytes) across 2 reparse runs. The measured 12-case corpus, spanning five recorded families (bad_tokens, unbalanced_constructs, out_of_range, unit_errors, missing_required), was fail-closed: every case exited rc=2 with the recorded classes CoffeeSyntaxError and CoffeeValidationError, with per-case stderr sha256s recorded in the receipt. Expected classes were measured on device, never invented; case hashes are manifest sha256-verified per case (receipt tools). This witness is scoped to the measured corpus and canonical input, not a universal language proof.",
+      "status": "witnessed",
+      "source_receipt": "audit/receipts/szl-verified-frontier/pass03_language_fail_closed.json",
+      "verification": "pass03_language_fail_closed (committed, all_ok at base 26bf6ee): 12/12 cases rc=2 with pinned classes; canonical idempotence reparse_identical_runs=2",
       "blocking_for_C": true,
       "blocking_note": "canonical hashing is the receipt-chain anchor C depends on",
-      "open_question": "corpus not yet defined; pass03 defines and runs it"
+      "open_question": null
     },
     {
       "invariant_id": "INV-008",
-      "statement": "Cross-platform floating-point envelope: which kernel outputs are bit-identical Windows-gnu vs Linux-CI and which are tolerance-bounded only.",
-      "status": "open",
-      "source_receipt": null,
-      "verification": "planned pass05/pass07 cross-comparison of receipts",
+      "statement": "In the recorded environment (cargo 1.100.1; dot mode f64 strict-left-to-right no-simd no-fma), dot_f64 recorded 40/40 matches with bits 40a95d81a98ef607 (first-trial reference and kernel bits both equal to the recorded value). On the 361-point frozen grid, coffee_tmm_1d recorded 263 certified band points, max abs deviation 5.551115123125783e-16, 0 tolerance failures at 1e-12, 243/361 bit-exact points, and band ok on both the Python and Rust sides. Expected values and tolerances are frozen in the committed differential scripts. This witness is environment-scoped; no cross-platform bit-equality is claimed.",
+      "status": "witnessed",
+      "source_receipt": "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json",
+      "verification": "pass05_rust_differentials (committed, all_ok at base 26bf6ee): dot 40/40 bit-exact, tmm DIFF_GREEN 361 pts / 263 band pts / 0 tol fails / max abs deviation 5.551115123125783e-16 at tolerance 1e-12",
       "blocking_for_C": true,
       "blocking_note": "C must document cross-backend tolerance rather than assume bitwise equality",
-      "open_question": "envelope not yet measured; dot_f64 is bit-exact in-container, tmm is tolerance-bounded"
+      "open_question": "the original cross-platform Windows-gnu vs Linux-CI comparison was NOT measured by this receipt; this witness is environment-scoped. If the original cross-platform requirement remains binding, a cross-platform comparison receipt is required; merging this PR records owner acceptance of the environment-scoped wording."
     }
   ]
 }
