@@ -190,7 +190,8 @@ def runner_refuses_missing_evidence_dir():
                         "--repo", "szl-verified-frontier"],
                        capture_output=True, text=True, timeout=120)
     assert p.returncode != 0, "runner must REFUSE pass03 without --evidence-dir"
-    assert "evidence-dir" in (p.stdout + p.stderr)
+    assert "evidence-dir" in (p.stdout + p.stderr), \
+        "refusal output must name --evidence-dir; got: %r" % (p.stdout + p.stderr)[:200]
 
 
 @test

@@ -748,7 +748,7 @@ def run_pass07(args):
                        extra={"pass07": {"runs": runs, "volatile_field": VOLATILE_FIELD,
                                          "artifact_definition": "certificate receipt minus created_at, "
                                          "canonical JSON serialization (sort_keys, separators), "
-                                         "sha256 over the exact bytes"}}})
+                                         "sha256 over the exact bytes"}})
 
 # ---------------------------------------------------------------- pass 08
 
