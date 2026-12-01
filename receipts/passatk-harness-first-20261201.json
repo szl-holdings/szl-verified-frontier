@@ -1,0 +1,197 @@
+{
+  "schema": "szl-receipt/v1",
+  "kind": "benchmark",
+  "contract_id": "passatk/recipe_profile:v1",
+  "kernel_version": 1,
+  "toolchain": {
+    "python": "3.12.10",
+    "implementation": "CPython"
+  },
+  "inputs_sha256": {
+    "results": "600b1d199a6c0ebc23ade2f52a9c615ab0646774621a34f683322c6dff41c429",
+    "harness": "2dd465f0af380d52193ffcffa00eebbdc3ff5eff6458b9eabf2dd924f8efa381"
+  },
+  "fp_mode": "exact-integer-fraction-estimator",
+  "backend": "python-stdlib",
+  "result": {
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "targets": [
+      {
+        "id": "dot_f64_fixed40",
+        "n": 40,
+        "c": 40,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "fixed40_vectors"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_band_grid",
+        "n": 361,
+        "c": 358,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "band_690_2000_grid_361"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              358,
+              361
+            ],
+            "decimal": 0.9916897506925207
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "lean_band_roundtrip",
+        "n": 12,
+        "c": 12,
+        "recipe": [
+          "lean",
+          "mathlib",
+          "band_roundtripR_690_2000"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "short_n8_c6",
+        "n": 8,
+        "c": 6,
+        "recipe": [
+          "demo",
+          "short_target_unavailable_k_gt_n"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              3,
+              4
+            ],
+            "decimal": 0.75
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "status": "UNAVAILABLE_k_gt_n"
+          }
+        }
+      }
+    ],
+    "aggregate": {
+      "1": {
+        "targets_measured": 4,
+        "mean_exact": [
+          5403,
+          5776
+        ],
+        "mean_decimal": 0.9354224376731302
+      },
+      "5": {
+        "targets_measured": 4,
+        "mean_exact": [
+          1,
+          1
+        ],
+        "mean_decimal": 1.0
+      },
+      "10": {
+        "targets_measured": 3,
+        "mean_exact": [
+          1,
+          1
+        ],
+        "mean_decimal": 1.0
+      }
+    },
+    "differential_witness": {
+      "max_n": 8,
+      "subsets_enumerated": 4052,
+      "comparisons": 240,
+      "all_equal": true
+    }
+  },
+  "tolerances": {
+    "estimator": "exact (Fraction); no floating point in the estimator"
+  },
+  "assumptions": [
+    "samples within a target are i.i.d. draws from one fixed generator + recipe configuration; the unbiased estimator is invalid under correlated or mixed-config samples",
+    "recorded pass/fail booleans are ground truth produced upstream by the Rust differential rungs and their receipts; the harness does not re-verify target semantics",
+    "recipe composition per target is metadata only in this rung; it does not alter the estimator",
+    "a target with n < k is reported UNAVAILABLE_k_gt_n and excluded from that k's aggregate; never clamped, never imputed",
+    "aggregate mean is exact and unweighted over measured targets",
+    "inputs_sha256 hashes the raw results-file bytes as read"
+  ],
+  "prior_receipt": "f0bfedc560b47899f5b9d06166f685220aa6c76be8198c9856a781fddec0b5ec",
+  "created_at": "2026-12-01T05:56:03.116029+00:00"
+}

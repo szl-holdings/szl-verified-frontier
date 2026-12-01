@@ -2,7 +2,7 @@
 
 One initiative, one repo family, one receipt format: a verified-computing stack for the SZL Holdings estate in which every frontier claim is machine-checkable.
 
-**Status: Phase 1 COMPLETE and verified (2026-12-01). Phase 2 IN PROGRESS.** COFFEE v0.1 is implemented and tested; the Rust kernel plane compiles and passes all tests (cargo 1.100.1: dot_f64 contract kernel + coffee_tmm_1d complex-math kernel with differential dump witnesses); the Lean stdlib and mathlib4 v4.35.0 theorem planes are merged with CI green; every certificate is validated by an independent second-method checker. Phase 2 rung 1 (mathlib band certificate) is merged; the Phase 2 queue (Kimi Pro co-review, 2026-12-01) is the 10-pass per-repo audit (D: harness landed in audit/, pass01 provenance receipted, passes 02-10 executing), then block-KV (C). The audit charter, schemas, tools, and the invariant inventory C will consume live in audit/. Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred.
+**Status: Phase 1 COMPLETE and verified (2026-12-01). Phase 2 IN PROGRESS.** COFFEE v0.1 is implemented and tested; the Rust kernel plane compiles and passes all tests (cargo 1.100.1: dot_f64 contract kernel + coffee_tmm_1d complex-math kernel with differential dump witnesses); the Lean stdlib and mathlib4 v4.35.0 theorem planes are merged with CI green; every certificate is validated by an independent second-method checker. Phase 2 rung 1 (mathlib band certificate) is merged; the Phase 2 queue (Kimi Pro co-review, 2026-12-01) is the 10-pass per-repo audit (D: harness landed in audit/, pass01 provenance receipted, passes 02-10 executing), then block-KV (C). The audit charter, schemas, tools, and the invariant inventory C will consume live in audit/. The pass@k harness rung is added (exact estimator, propose-only) and does not alter the D-before-C order. Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred.
 
 ## Mission
 
@@ -36,6 +36,12 @@ All planes verified on a pristine clone of main (22f6dd3) on 2026-12-01; see doc
 ## Phase 2 D audit
 
 The 10-pass per-repo audit (charter: audit/charter.md) measures the estate before C (block-KV) is designed. Harness: audit/tools/run_pass.py (fail-closed receipt writer) and audit/tools/validate_receipts.py (CI validation, audit.yml). The invariant inventory C consumes is audit/inventory/invariants.json: five witnessed Phase-1 invariants cited to receipts, three open questions (determinism, canonicalization idempotence, cross-platform envelope) that D must close.
+
+## pass@k harness (Phase 2 rung, PROPOSE-ONLY)
+
+passatk/ is the pass@k harness rung of the docs/PHASES.md ladder. It consumes per-sample pass/fail verdicts produced by the merged Rust differential targets and computes the unbiased Chen et al. 2021 pass@k estimator in exact integer/Fraction arithmetic (no floats, no GPU, stdlib only). The harness itself is differentially tested by brute-force subset enumeration against the closed form, satisfying the repo rule that no new verification tool lands without a differential test of the tool (run with --self-differential; the witness is embedded in receipts). This rung evaluates recipes against targets and grows the evaluation set toward 20/50/100 targets; it does not re-verify target semantics, it does not alter the propose-only status of PR #8, and it does not unblock block-KV (C). Targets with n < k are reported UNAVAILABLE and never imputed.
+
+    python -m passatk.harness --results examples/passatk-demo.json --k 1,5,10 --self-differential
 
 ## Reading order
 
