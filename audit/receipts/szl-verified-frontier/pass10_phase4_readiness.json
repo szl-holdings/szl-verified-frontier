@@ -1,0 +1,296 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass10_phase4_readiness",
+  "repo": "szl-verified-frontier",
+  "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "ts_utc": "2026-12-01T13:15:11.317414+00:00",
+  "tree_clean": true,
+  "harness_revision": "run_pass.py v3.5 (passes 03-10; frozen interfaces per audit/d/pass03-10-manifest.md)",
+  "evidence": {
+    "location": "external evidence dir (outside the repository; the receipt lands by byte-exact copy in a dedicated PR per pass)",
+    "receipt_file": "pass10_phase4_readiness.json",
+    "progress_file": "pass10_phase4_readiness.progress.jsonl"
+  },
+  "tools": {
+    "python": "Python 3.12.10"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "expect_base_enforced",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "HEAD == --expect-base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d on branch main",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "frozen_base_consistent",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "base 26bf6eebc29e756b1d3e37268965f3a4a3635d2d (frozen by pass03_language_fail_closed)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "autocrlf_disabled_for_worktree",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "core.autocrlf=false (frozen corpus hashes require no checkout translation)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "worktree_clean_before_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "no_in_progress_merge",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "MERGE_HEAD absent",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "predecessor_receipt_green",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "staged_external evidence/pass09_phase4_recon.json sha256=5f2194569efcbefaa7363ca1c3436aa956040b2456054ee63735289ddc0425e1",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "build_summary_exit_zero",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: SUMMARY_OK passes=9 blocking_for_C=5 out=C:\\SZL\\edge-debug\\pass03_10_evidence_v4\\pass10\\summary.json",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "summary_entries_match_receipts",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "9 entries verified against receipt bytes; mismatched=[]",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "summary_no_pass10_self_hash",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "pass10 entry carries no receipt hash (self-reference prohibited)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "validator_inventory_and_chain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "rc=0 :: AUDIT_VALIDATION_OK(v2) receipts=2 inventory_entries=8 d_rung_complete=false",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "blocking_for_c_enumerated",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "5 blocking_for_C entries recorded with open questions",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    },
+    {
+      "name": "tree_unchanged_after_run",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": null,
+      "detail": "clean tree (all run outputs went to the external evidence dir)",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 13,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "evidence/pass09_phase4_recon.json",
+    "sha256": "5f2194569efcbefaa7363ca1c3436aa956040b2456054ee63735289ddc0425e1",
+    "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+    "all_ok": true,
+    "source": "staged_external"
+  },
+  "pass10": {
+    "summary": {
+      "schema": "szl.audit.summary/v1",
+      "repo": "szl-verified-frontier",
+      "generated_at": "2026-12-01T13:15:11.105334+00:00",
+      "note": "Two-stage finalization per audit/d/pass03-10-manifest.md: generated before the pass10 receipt exists; contains NO self-referential pass10 receipt hash. d_rung_complete is computed independently by validate_receipts.py from the committed receipts after pass10 lands.",
+      "d_rung_complete": false,
+      "passes_01_09": [
+        {
+          "pass": "pass01_provenance_and_doc_truth",
+          "source": "committed",
+          "sha256": "7f0c78670e7702aaa2924b95d3db501fe4670e082e283990d2aec16b89c51420",
+          "base_commit": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+          "all_ok": true
+        },
+        {
+          "pass": "pass02_toolchain_and_builds",
+          "source": "committed",
+          "sha256": "9f14c1695557c0119fb57aa254e9e967ac303bc3229932d83784478a31ab9384",
+          "base_commit": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+          "all_ok": true
+        },
+        {
+          "pass": "pass03_language_fail_closed",
+          "source": "staged_external",
+          "sha256": "69d56dbe1a507f419e09bdfa0c6bfa23a75a3c9c4e419dfab733ff747e3ecd0e",
+          "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+          "all_ok": true
+        },
+        {
+          "pass": "pass04_solver_contract",
+          "source": "staged_external",
+          "sha256": "b4a08cc48312a96131eed895bc04d98df221edd27418776d57793bdf3b1982e6",
+          "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+          "all_ok": true
+        },
+        {
+          "pass": "pass05_rust_differentials",
+          "source": "staged_external",
+          "sha256": "fd954d4d21f2c4629b6874e7db65d0274eeed257fb8cf99ea4e4a2aeb339f996",
+          "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+          "all_ok": true
+        },
+        {
+          "pass": "pass06_lean_planes",
+          "source": "staged_external",
+          "sha256": "9a6efdc12e83b6a9e4ecd9a79314618a2879183e7241de1833634cf09a283618",
+          "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+          "all_ok": true
+        },
+        {
+          "pass": "pass07_determinism",
+          "source": "staged_external",
+          "sha256": "4058b892682b30c7bb45f140a6b59d5e7d0f966aeec3922f12b74a26b1e348aa",
+          "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+          "all_ok": true
+        },
+        {
+          "pass": "pass08_receipt_chain",
+          "source": "staged_external",
+          "sha256": "d8ab661f4eea0a823b3a3d19174a9c1b6b7437f632b049ae72f7b8a45bf765db",
+          "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+          "all_ok": true
+        },
+        {
+          "pass": "pass09_phase4_recon",
+          "source": "staged_external",
+          "sha256": "5f2194569efcbefaa7363ca1c3436aa956040b2456054ee63735289ddc0425e1",
+          "base_commit": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+          "all_ok": true
+        }
+      ],
+      "pass10": {
+        "pass": "pass10_phase4_readiness",
+        "receipt_sha256": null,
+        "note": "pending at summary generation; self-reference prohibited"
+      },
+      "blocking_for_C": [
+        {
+          "invariant_id": "INV-001",
+          "status": "witnessed",
+          "open_question": null
+        },
+        {
+          "invariant_id": "INV-002",
+          "status": "witnessed",
+          "open_question": null
+        },
+        {
+          "invariant_id": "INV-006",
+          "status": "open",
+          "open_question": "not yet measured on a single platform; pass07 measures it"
+        },
+        {
+          "invariant_id": "INV-007",
+          "status": "open",
+          "open_question": "corpus not yet defined; pass03 defines and runs it"
+        },
+        {
+          "invariant_id": "INV-008",
+          "status": "open",
+          "open_question": "envelope not yet measured; dot_f64 is bit-exact in-container, tmm is tolerance-bounded"
+        }
+      ]
+    },
+    "blocking_for_C": [
+      {
+        "invariant_id": "INV-001",
+        "status": "witnessed",
+        "open_question": null
+      },
+      {
+        "invariant_id": "INV-002",
+        "status": "witnessed",
+        "open_question": null
+      },
+      {
+        "invariant_id": "INV-006",
+        "status": "open",
+        "open_question": "not yet measured on a single platform; pass07 measures it"
+      },
+      {
+        "invariant_id": "INV-007",
+        "status": "open",
+        "open_question": "corpus not yet defined; pass03 defines and runs it"
+      },
+      {
+        "invariant_id": "INV-008",
+        "status": "open",
+        "open_question": "envelope not yet measured; dot_f64 is bit-exact in-container, tmm is tolerance-bounded"
+      }
+    ],
+    "d_rung_complete_at_run": false,
+    "finalization": "two-stage per the manifest: this receipt and summary.json land together; d_rung completion is declared only by post-merge validation of all TEN committed receipts (validate_receipts.py computes d_rung_complete); a partial audit is never reported as done"
+  }
+}
