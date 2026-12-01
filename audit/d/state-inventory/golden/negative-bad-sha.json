@@ -1,0 +1,83 @@
+{
+  "expect_reject": true,
+  "expected_error_substr": "40-hex",
+  "inventory": {
+    "audit": {
+      "complete": false,
+      "generated_by": "test",
+      "generated_utc": "2026-12-01T00:00:00Z",
+      "pass": 1,
+      "rung": "D",
+      "scope_note": "golden vector"
+    },
+    "facts": [
+      {
+        "id": "F-1",
+        "repo": "demo",
+        "source": {
+          "blob_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "kind": "code",
+          "line_end": 2,
+          "line_start": 1,
+          "path": "src/demo.py",
+          "repo": "demo"
+        },
+        "statement": "demo fact"
+      }
+    ],
+    "inferences": [],
+    "repos": [
+      {
+        "commit_sha": "not-a-sha",
+        "coverage": {
+          "complete": false,
+          "include_paths": [
+            "src/demo.py"
+          ],
+          "note": "golden"
+        },
+        "default_branch": "main",
+        "lane_policy": "read-only-audit",
+        "pinned_at_utc": "2026-12-01T00:00:00Z",
+        "repo": "demo",
+        "state_classes": [
+          {
+            "concurrency": "demo",
+            "failure_semantics": "demo",
+            "id": "demo:state",
+            "invariants": [
+              {
+                "basis_ids": [
+                  "F-1"
+                ],
+                "c_eligible": true,
+                "id": "INV-1",
+                "kind": "atomic_single_key_write",
+                "params": {},
+                "statement": "demo invariant",
+                "status": "fact"
+              }
+            ],
+            "key_model": "demo",
+            "kind": "file",
+            "lifecycle": "demo",
+            "operations": [
+              "demo"
+            ],
+            "provenance": {
+              "basis_ids": [
+                "F-1"
+              ]
+            },
+            "role": "demo",
+            "storage": "demo",
+            "value_model": "demo"
+          }
+        ]
+      }
+    ],
+    "schema_version": "szl-state-inventory/v1",
+    "unknowns": []
+  }
+}
