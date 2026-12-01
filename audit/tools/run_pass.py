@@ -41,6 +41,16 @@ v3.2 hardening (first adversarial device run of the v3.1 suite, 2026-12-01;
 - begin_pass now PRINTS the refusal reason for a dirty pre-run tree, a
   translating core.autocrlf, and an in-progress merge (previously these
   returned None silently; silence is not a fail-closed interface).
+
+v3.3 hardening (pass06 device crash, 2026-12-01; fail-closed held, no receipt):
+- run_cmd now decodes child output with encoding="utf-8", errors="replace".
+  The mathlib `lake env lean` probe emitted a byte (0x9d) that crashed
+  Python's cp1252 subprocess reader thread (UnicodeDecodeError), which left
+  stdout=None and raised TypeError in the harness. A harness crash is a
+  failed pass, not a data problem; the decoder must never be the failure
+  point. All pass outputs are re-measured at the v3.3 tip; the receipts
+  staged in the first (aborted) evidence run at 64cfabf4 are discarded and
+  disclosed, never re-used.
 """
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -104,7 +114,8 @@ def prepend_path(env, directory):
 def run_cmd(cmd, cwd=None, env=None, timeout=300):
     t0 = time.perf_counter()
     try:
-        p = subprocess.run(cmd, cwd=str(cwd or ROOT), capture_output=True, text=True,
+        p = subprocess.run(cmd, cwd=str(cwd or ROOT), capture_output=True,
+                           encoding="utf-8", errors="replace",
                            env=env, timeout=timeout)
         rc, stdout, stderr = p.returncode, p.stdout, p.stderr
     except FileNotFoundError:
@@ -403,7 +414,7 @@ def finish_pass(ctx, args, checks, tools, extra=None):
         "base_commit": ctx["base_commit"],
         "ts_utc": now_iso(),
         "tree_clean": post_clean,
-        "harness_revision": "run_pass.py v3.2 (passes 03-10; frozen interfaces per "
+        "harness_revision": "run_pass.py v3.3 (passes 03-10; frozen interfaces per "
                             "audit/d/pass03-10-manifest.md)",
         "evidence": {"location": "external evidence dir (outside the repository; the receipt "
                                  "lands by byte-exact copy in a dedicated PR per pass)",

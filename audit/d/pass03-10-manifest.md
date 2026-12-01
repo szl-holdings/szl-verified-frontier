@@ -241,3 +241,29 @@ were fixed by weakening a gate.
 
 Post-fix expectation: NEGATIVE_TESTS_OK count=24 failed=0, validator green
 on the committed tree (receipts=2, d_rung_complete=false).
+
+## 9. v3.3 hardening (pass06 device crash at the first 03-10 chain run, 2026-12-01)
+
+At frozen base 64cfabf4 (post-PR-A main tip), passes 03, 04, and 05 measured
+green and staged receipts in the external evidence dir; pass06 crashed the
+harness: the mathlib `lake env lean` declaration probe emitted byte 0x9d,
+Python's subprocess reader thread (default cp1252 locale decoding on this
+Windows host) raised UnicodeDecodeError and died, which left the captured
+stdout as None and raised TypeError in the harness (`argument of type
+'NoneType' is not iterable`). No receipt was written (fail-closed held).
+
+Fix (no gate weakened): `run_cmd` decodes child output with
+`encoding="utf-8", errors="replace"` so a decoder can never be the failure
+point. Consequences, disclosed:
+
+- The harness fix must be on main BEFORE measuring, so it lands as its own
+  PR; the post-fix main tip becomes the new frozen measurement base for all
+  of passes 03-10.
+- The receipts staged during the aborted run (pass03/04/05 at base
+  64cfabf4, harness v3.2) are DISCARDED, never committed: re-issuing them
+  would split the frozen base across harness revisions. The whole 03-10
+  chain is re-measured at the v3.3 tip with a FRESH evidence dir, one
+  harness revision, one frozen base.
+- pass01/pass02 receipts (base 8188ecb9, harness v2, PR #12) are untouched
+  immutable facts; the v2.1 chain rules permit the 03-10 frozen base to
+  differ from the historical 01/02 bases.
