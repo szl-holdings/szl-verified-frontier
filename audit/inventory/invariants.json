@@ -1,0 +1,85 @@
+{
+  "schema": "szl.audit.inventory/v1",
+  "repo": "szl-holdings/szl-verified-frontier",
+  "base_commit": "6ae73c7db24d5eb2c74d954dceae14d96b927437",
+  "ts_utc": "2026-12-01T06:00:00+00:00",
+  "entries": [
+    {
+      "invariant_id": "INV-001",
+      "statement": "dot_f64 is bit-exact against the strict left-to-right no-FMA Python reference on the 40 fixed vectors (first-trial bits 40a95d81a98ef607).",
+      "status": "witnessed",
+      "source_receipt": "receipts/rust-differential-dot-f64-20261201.json",
+      "verification": "tests/differential/differential_dot_f64.py differential harness; re-run in CI on Linux with pinned Rust 1.100.1",
+      "blocking_for_C": true,
+      "blocking_note": "defines the bit-exactness class C must preserve or explicitly relax",
+      "open_question": null
+    },
+    {
+      "invariant_id": "INV-002",
+      "statement": "The Rust coffee_tmm_1d kernel matches the Python canonical certificate path on the 361-point frozen grid (max abs deviation 5.55e-16, tolerance 1e-12, 0 tolerance fails; certified band 690-2000 Hz alpha>=0.90 holds on both sides).",
+      "status": "witnessed",
+      "source_receipt": "receipts/rust-tmm-differential-20261201.json",
+      "verification": "tests/differential differential run + CI acceptance cases (fixed grid, band counts, NaN rejection)",
+      "blocking_for_C": true,
+      "blocking_note": "the tolerance class C kernels must not widen",
+      "open_question": null
+    },
+    {
+      "invariant_id": "INV-003",
+      "statement": "Stdlib Lean 4.35.0 theorems withinAbsI_self and band_roundtrip compile and are CI-checked (olean sha16 2c885f0c, ba1ffe4a).",
+      "status": "witnessed",
+      "source_receipt": "receipts/lean-first-compile-20261201.json",
+      "verification": "lean-ci.yml lake build + olean assertion",
+      "blocking_for_C": false,
+      "open_question": null
+    },
+    {
+      "invariant_id": "INV-004",
+      "statement": "Mathlib4 v4.35.0 theorems withinAbsR_self and band_roundtripR compile (886 jobs, zero warnings, olean sha16 0996dbbb).",
+      "status": "witnessed",
+      "source_receipt": "receipts/lean-mathlib-first-compile-20261201.json",
+      "verification": "lean-mathlib-ci.yml lake build + olean assertion",
+      "blocking_for_C": false,
+      "open_question": null
+    },
+    {
+      "invariant_id": "INV-005",
+      "statement": "The frozen demo certificate (receipt sha256 prefix 050e870f) validates under the independent transfer-matrix checker; tamper-rejection failure tests are green.",
+      "status": "witnessed",
+      "source_receipt": "receipts/phase1-demo-certificate-20261201.json",
+      "verification": "coffee/checker.py re-derivation + tamper tests in the CI suite",
+      "blocking_for_C": false,
+      "open_question": null
+    },
+    {
+      "invariant_id": "INV-006",
+      "statement": "Repeated-run determinism of the certificate path: identical inputs and toolchain produce identical receipt hashes across repeats.",
+      "status": "open",
+      "source_receipt": null,
+      "verification": "planned pass07 (3-repeat sha-stability measurement)",
+      "blocking_for_C": true,
+      "blocking_note": "C is a determinism claim; it must stand on a measured determinism baseline",
+      "open_question": "not yet measured on a single platform; pass07 measures it"
+    },
+    {
+      "invariant_id": "INV-007",
+      "statement": "COFFEE canonicalization is idempotent (parse -> IR -> re-parse yields the identical canonical hash) and the language is fail-closed on malformed input.",
+      "status": "open",
+      "source_receipt": null,
+      "verification": "planned pass03 (corpus + idempotence)",
+      "blocking_for_C": true,
+      "blocking_note": "canonical hashing is the receipt-chain anchor C depends on",
+      "open_question": "corpus not yet defined; pass03 defines and runs it"
+    },
+    {
+      "invariant_id": "INV-008",
+      "statement": "Cross-platform floating-point envelope: which kernel outputs are bit-identical Windows-gnu vs Linux-CI and which are tolerance-bounded only.",
+      "status": "open",
+      "source_receipt": null,
+      "verification": "planned pass05/pass07 cross-comparison of receipts",
+      "blocking_for_C": true,
+      "blocking_note": "C must document cross-backend tolerance rather than assume bitwise equality",
+      "open_question": "envelope not yet measured; dot_f64 is bit-exact in-container, tmm is tolerance-bounded"
+    }
+  ]
+}
