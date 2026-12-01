@@ -31,7 +31,13 @@
     "invalid digest/length rejection",
     "empty/repeated/adversarial content",
     "cache-off reference equivalence (data-level from landed receipts)",
-    "actual persisted-byte comparison (raw+canonical golden vectors)"
+    "actual persisted-byte comparison (raw+canonical golden vectors)",
+    "committed canonical byte images compared byte-for-byte (canonical_hex)",
+    "independent expected public results (literal pinned digest oracle in test code)",
+    "duplicate-ID collision detected by recomputed-key inequality (not stated hashes)",
+    "base-commit blob pin verification (base d2c20df6, not HEAD-only)",
+    "hardened PR#1 ancestor check (skip only for unavailable git; present-but-not-ancestor fails)",
+    "negative receipt-emission matrix (all golden negatives + inline unsupported schema, no file written)"
   ],
   "kats_deferred_to_pr3": [
     "read-after-restart and interrupted-write recovery",
@@ -44,7 +50,15 @@
     "DTX14-BLOCKKV-1200Z-7c2e91": "cloud Kimi ruling: C rung as 4 stacked propose-only PRs; cache differential requirements; every C invariant from observed behavior",
     "DTX15-CRUNG1-1620Z-b3f7a2": "local-degraded advisory confirming the rung-1 start (never gates)",
     "LAP-C2-DESIGN-20261201T224xZ": "cloud Kimi amended PR#2 scope ruling (reasoning-stream advisory; published receipt kimi_c_rung2_design.json sha256 737afc0a91f7b5937e765d6e37cec63b57b25f39ffeeb9151bfcf332dcb5a342)",
-    "LAP-C2-FINAL-20261201T225xZ": "cloud Kimi final 6-line amended ruling: conditional GO, no new serialization/storage TCB, versioned binary canonical form, expanded KAT list, owner-gated list (published receipt kimi_c_rung2_final.json sha256 aa8cf8b835b2640a4331877075f415866d9b8834d1a51b2d44751471ce2dcbcd)"
+    "LAP-C2-FINAL-20261201T225xZ": "cloud Kimi final 6-line amended ruling: conditional GO, no new serialization/storage TCB, versioned binary canonical form, expanded KAT list, owner-gated list (published receipt kimi_c_rung2_final.json sha256 aa8cf8b835b2640a4331877075f415866d9b8834d1a51b2d44751471ce2dcbcd)",
+    "LAP-C2-DIFFADJ-20261201T233xZ": "cloud Kimi adjudication on the ACTUAL PR #28 diff: NO-GO as complete PR#2 pending 8 amendments (amended scope CONFIRMED honored; PR#3 gate CONFIRMED on owner merge); all 8 adopted in the amendment commit on this branch (published receipt kimi_c_rung2_diff_adjud.json sha256 a6d8ee73f25eea87343c27f04cd0683938aafce3567394dd91c8764e25d8b48d)"
+  },
+  "verification": {
+    "authored_head_initial": "b474548ddf70c028f56c077c4897aa4885da6340",
+    "local_tests_initial": "python run_tests.py: 66 tests OK (45 pre-existing + 21 rung-2) on b474548",
+    "ci_initial_on_b474548": "ci=success; audit=success (GitHub Actions runs 46764858397 / 46764858094)",
+    "kimi_diff_adjudication_initial": "NO-GO as complete PR#2; 8 amendments requested; all adopted in the amendment commit on this branch",
+    "amendment_note": "rung-2 test count rises 21 to 24; full run_tests.py re-verified green before push of the amendment commit"
   },
   "owner_gated": [
     "merge authorization and base advancement",

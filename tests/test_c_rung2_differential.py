@@ -133,6 +133,24 @@ class TestCanonicalForm(unittest.TestCase):
         shuffled["grounding_receipts"] = list(reversed(e["grounding_receipts"]))
         self.assertEqual(canonical_entry_bytes(e), canonical_entry_bytes(shuffled))
 
+    def test_volatile_pair_differs_only_in_created_at(self):
+        # Kimi amend 4: prove field-wise that the volatile pair is identical
+        # except for created_at, so the equal-canonical result is attributable
+        # to created_at exclusion alone, and the raw bytes really differ.
+        a = load_fixture(VOL_PAIR[0])
+        b = load_fixture(VOL_PAIR[1])
+        self.assertEqual(set(a.keys()), set(b.keys()))
+        for f in sorted(a.keys()):
+            if f == "created_at":
+                self.assertNotEqual(a[f], b[f],
+                                    "volatile pair must differ in created_at")
+            else:
+                self.assertEqual(a[f], b[f],
+                                 f"volatile pair must differ only in created_at; differs in {f}")
+        self.assertNotEqual((FIXTURES / VOL_PAIR[0]).read_bytes(),
+                            (FIXTURES / VOL_PAIR[1]).read_bytes(),
+                            "raw fixture bytes must differ")
+
     def test_unknown_fields_excluded_from_key_coverage(self):
         e = load_fixture(VOL_PAIR[0])
         noisy = dict(e)
@@ -168,6 +186,43 @@ class TestGoldenVectors(unittest.TestCase):
         a, b = (canonical_digest(load_fixture(n)) for n in PAYLOAD_PAIR)
         self.assertNotEqual(a, b, "payload change must change the canonical digest")
 
+    def test_pinned_independent_expected_digests(self):
+        # Independent expected public results (Kimi amend 1): literal expected
+        # digests pinned in TEST CODE, not read from the golden file or the
+        # fixtures, so the differential compares against an independent
+        # oracle rather than self-derived expectations.
+        pinned = {
+            "volatile_pair_a.json":
+                "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149",
+            "volatile_pair_b.json":
+                "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149",
+            "payload_pair_a.json":
+                "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149",
+            "payload_pair_b.json":
+                "777c99ccb0167138c70a2dbcbee8e58d8cdeadd0bd76f6319ca7e2adb0f3aad3",
+            "duplicate_collision_a.json":
+                "c7f34b67c2f1c4c0152c1aa518e7177353ae70a95871c1a0445ea15f70b60149",
+            "duplicate_collision_b.json":
+                "777c99ccb0167138c70a2dbcbee8e58d8cdeadd0bd76f6319ca7e2adb0f3aad3",
+        }
+        for name, expected in sorted(pinned.items()):
+            with self.subTest(fixture=name):
+                self.assertEqual(canonical_digest(load_fixture(name)), expected)
+
+    def test_golden_persisted_bytes_exact(self):
+        # Actual persisted representation compared byte-for-byte against
+        # COMMITTED expected bytes (canonical_hex), not merely digests
+        # (Kimi amend 2).
+        g = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        for name, vec in g["vectors"].items():
+            with self.subTest(vector=name):
+                self.assertIn("canonical_hex", vec)
+                expected = bytes.fromhex(vec["canonical_hex"])
+                actual = canonical_entry_bytes(load_fixture(name))
+                self.assertEqual(actual, expected)
+                self.assertEqual(hashlib.sha256(actual).hexdigest(),
+                                 vec["canonical_sha256"])
+
 
 class TestRawReceiptHashForbidden(unittest.TestCase):
     """KV-004 / INV-006, measured: raw file digests include volatile created_at
@@ -200,13 +255,22 @@ class TestFailClosed(unittest.TestCase):
                 self.assertIn(expected, str(cm.exception))
 
     def test_duplicate_id_collision_rejected(self):
+        # Kimi amend 5: detect equal claimed ID with UNEQUAL recomputed key
+        # by recomputation, not by trusting the stated fixture hashes.
         a = load_fixture(DUP_PAIR[0])
         b = load_fixture(DUP_PAIR[1])
-        self.assertEqual(a["artifact_sha256"], b["artifact_sha256"],
+        claimed = b["artifact_sha256"]
+        self.assertEqual(a["artifact_sha256"], claimed,
                          "fixture preconditions: both claim the same key")
         self.assertNotEqual(a["payload_sha256"], b["payload_sha256"])
-        with self.assertRaises(EntryError):
+        recomputed = canonical_digest(b)
+        self.assertNotEqual(recomputed, claimed,
+                            "recomputed key must differ from the claimed key")
+        self.assertNotEqual(recomputed, canonical_digest(a),
+                            "recomputed key must differ from entry a key")
+        with self.assertRaises(EntryError) as cm:
             validate_entry(b)
+        self.assertIn("does not equal", str(cm.exception))
 
 
 INVENTORY_DIR = AUDIT / "d" / "state-inventory"
@@ -249,18 +313,48 @@ class TestExistingSubstrateUnchanged(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(len(digest), 64)
 
-    def test_validator_cli_negative_writes_no_receipt(self):
+    def test_validator_cli_negatives_write_no_receipt(self):
+        # Kimi amend 7: negative receipt emission executed for EVERY golden
+        # negative (including the truncated/invalid-digest case) plus an
+        # inline unsupported-schema inventory; each must exit nonzero, print
+        # its expected error, and write NO receipt file.
         import tempfile
+        negatives = sorted((INVENTORY_DIR / "golden").glob("negative-*.json"))
+        self.assertGreaterEqual(len(negatives), 5)
         with tempfile.TemporaryDirectory() as td:
-            receipt = Path(td) / "receipt.json"
-            r = subprocess.run(
-                [sys.executable, str(INVENTORY_DIR / "validator" / "validate.py"),
-                 "--emit-receipt", str(receipt),
-                 str(INVENTORY_DIR / "golden" / "negative-duplicate-id.json")],
-                capture_output=True, text=True, timeout=60)
-            self.assertNotEqual(r.returncode, 0, "negative golden must exit nonzero")
-            self.assertFalse(receipt.exists(),
-                             "rejected input must not write a partial receipt")
+            unsupported = Path(td) / "unsupported-schema.inventory.json"
+            unsupported.write_text(json.dumps({
+                "schema": "szl.unknown-state/v9",
+                "entries": []
+            }), encoding="utf-8")
+            cases = [(p.name, json.loads(p.read_text(encoding="utf-8")))
+                     for p in negatives]
+            for name, g in cases:
+                with self.subTest(case=name):
+                    inv = Path(td) / f"inv-{name}"
+                    inv.write_text(json.dumps(g["inventory"]), encoding="utf-8")
+                    receipt = Path(td) / f"receipt-{name}.json"
+                    r = subprocess.run(
+                        [sys.executable, str(INVENTORY_DIR / "validator" / "validate.py"),
+                         "--emit-receipt", str(receipt), str(inv)],
+                        capture_output=True, text=True, timeout=60)
+                    self.assertNotEqual(r.returncode, 0,
+                                        f"{name} must exit nonzero")
+                    self.assertIn(g["expected_error_substr"],
+                                   r.stderr + r.stdout,
+                                   f"{name} must report its expected error")
+                    self.assertFalse(receipt.exists(),
+                                     f"{name} must not write a partial receipt")
+            with self.subTest(case="unsupported-schema-inline"):
+                receipt = Path(td) / "receipt-unsupported.json"
+                r = subprocess.run(
+                    [sys.executable, str(INVENTORY_DIR / "validator" / "validate.py"),
+                     "--emit-receipt", str(receipt), str(unsupported)],
+                    capture_output=True, text=True, timeout=60)
+                self.assertNotEqual(r.returncode, 0,
+                                    "unsupported schema must exit nonzero")
+                self.assertFalse(receipt.exists(),
+                                 "unsupported schema must not write a partial receipt")
 
     def test_receipt_chain_green(self):
         r = subprocess.run([sys.executable, "audit/tools/validate_receipts.py"],
@@ -326,23 +420,54 @@ class TestBasePinning(unittest.TestCase):
     PR#1 is an ancestor of this branch; skipped with a loud message only when
     git is genuinely unavailable."""
 
-    def _blob_sha(self, path):
-        r = _git("rev-parse", f"HEAD:{path}")
-        self.assertEqual(r.returncode, 0, f"cannot resolve blob for {path}")
+    BASE_COMMIT = "d2c20df669f3e89a838cb2249aa85c159afc5aa7"
+    PR1_COMMIT = "2af7690773c553c99a8cc6e3c950aafcc1660088"
+
+    @classmethod
+    def _git_available(cls):
+        return _git("--version").returncode == 0
+
+    @classmethod
+    def _ensure_commit(cls, sha):
+        # True iff the commit object is present locally, fetching it from
+        # origin (depth 300) if a shallow clone lacks it. Never invents
+        # history: unresolvable absence is reported to the caller as False.
+        r = _git("cat-file", "-e", sha + "^{commit}")
+        if r.returncode == 0:
+            return True
+        _git("fetch", "--depth=300", "origin", sha)
+        return _git("cat-file", "-e", sha + "^{commit}").returncode == 0
+
+    def _blob_sha_at(self, revision, path):
+        r = _git("rev-parse", revision + ":" + path)
+        self.assertEqual(r.returncode, 0,
+                         f"cannot resolve blob for {path} at {revision}")
         return r.stdout.strip()
 
-    def test_substrate_blob_pins(self):
+    def test_substrate_blob_pins_at_head_and_base(self):
+        # Kimi amend 6: pins must resolve at the FROZEN BASE commit too, not
+        # only at HEAD (blob-not-worktree doctrine; base d2c20df6).
+        if not self._git_available():
+            self.skipTest("git unavailable: base-pin check skipped")
+        if not self._ensure_commit(self.BASE_COMMIT):
+            self.skipTest("base commit unresolvable even after fetch: base-pin check skipped")
         m = json.loads(RUNG2_MANIFEST.read_text(encoding="utf-8"))
         for path, pin in m["substrate_blob_pins"].items():
             with self.subTest(path=path):
-                self.assertEqual(self._blob_sha(path), pin)
+                self.assertEqual(self._blob_sha_at("HEAD", path), pin)
+                self.assertEqual(self._blob_sha_at(self.BASE_COMMIT, path), pin,
+                                 "pin must belong to the frozen base commit")
 
     def test_pr1_is_ancestor(self):
-        r = _git("merge-base", "--is-ancestor",
-                 "2af7690773c553c99a8cc6e3c950aafcc1660088", "HEAD")
-        if r.returncode != 0:
-            self.skipTest("git unavailable or shallow: ancestor check skipped")
-        self.assertEqual(r.returncode, 0, "PR#1 commit must be an ancestor")
+        # Kimi amend 3: skip is reserved for genuinely unavailable git or
+        # unresolvable history; a present-but-not-ancestor commit FAILS.
+        if not self._git_available():
+            self.skipTest("git unavailable: ancestor check skipped")
+        if not self._ensure_commit(self.PR1_COMMIT):
+            self.skipTest("PR#1 commit unresolvable even after fetch: ancestor check skipped")
+        r = _git("merge-base", "--is-ancestor", self.PR1_COMMIT, "HEAD")
+        self.assertEqual(r.returncode, 0,
+                         "PR#1 commit is present but NOT an ancestor: genuine failure")
 
 
 if __name__ == "__main__":

@@ -54,15 +54,18 @@ Realized in this PR (test module):
 | volatile-only-diff key identity | volatile pair fixtures: identical canonical digest, different raw digests |
 | payload-diff key divergence | payload pair fixtures: different canonical digests |
 | raw-receipt-hash key rejection (INV-006) | measured: raw digests of the volatile pair differ while the canonical digest is identical |
-| malformed / truncated / unsupported fail-closed, no partial write | malformed fixtures rejected with expected error classes; validation is pure; CLI negative writes no receipt file |
-| duplicate-ID collision rejection | duplicate_collision pair: same claimed key, different payload, integrity recomputation rejects |
+| malformed / truncated / unsupported fail-closed, no partial write | malformed fixtures rejected with expected error classes; validation is pure; EVERY golden negative plus an inline unsupported-schema inventory executed through the validator CLI with --emit-receipt: nonzero exit, expected error printed, NO receipt file written |
+| duplicate-ID collision rejection | duplicate_collision pair: equal claimed key with UNEQUAL recomputed canonical key, detected by recomputation (not stated fixture hashes); integrity recomputation rejects |
 | green-predecessor chain-link resolution | landed receipt chain validated green by the unchanged `audit/tools/validate_receipts.py` |
 | unknown-base refusal | existing state-inventory golden negatives (dangling basis, missing basis, bad sha) rejected by the unchanged validator |
 | explicit key-coverage definition | this spec (closed field list; untrusted fields excluded) |
 | invalid digest / length rejection | `malformed_bad_digest.json` (non-hex, wrong length) |
 | empty / repeated / adversarial content | `adversarial_empty.json`, `adversarial_empty_receipts.json`; repeated content = payload pair identity case |
 | cache-off / reference equivalence | data-level: pass07 determinism receipt (3 runs, one identical artifact sha) and pass05 frozen envelopes asserted from the landed receipts |
-| actual persisted-byte comparison | golden vectors pin raw fixture bytes (sha256) and canonical digests both |
+| actual persisted-byte comparison | golden vectors pin raw fixture bytes (sha256), canonical digests, AND the full committed canonical byte image (canonical_hex) compared byte-for-byte |
+| independent expected public results | literal expected canonical digests pinned in TEST CODE (independent oracle, not self-derived from fixtures or the golden file) |
+| base-commit pin verification (KV-007) | substrate blob pins resolve at BOTH HEAD and the frozen base commit d2c20df6 (never HEAD-only) |
+| hardened PR#1 ancestor check | PR#1 commit must be an ancestor; skip reserved for genuinely unavailable git or unresolvable history; a present-but-not-ancestor commit FAILS |
 
 Deferred to PR#3 (witness targets, NOT claimed here): read-after-restart and
 interrupted-write recovery, path/file-name independence of the store,
@@ -77,7 +80,11 @@ performance or caching claim.
 - Frozen D base for all receipt facts: `26bf6eebc29e756b1d3e37268965f3a4a3635d2d`.
 - Substrate pins are git BLOB identities (never smudged worktree bytes;
   blob-not-worktree doctrine), recorded in `rung2-manifest.json` and asserted
-  by the test module.
+  by the test module at BOTH HEAD and the frozen base commit `d2c20df6`
+  (pins must belong to the base, not merely to the branch tip).
+- PR#1 ancestry is checked fail-closed: the skip path is reserved for
+  genuinely unavailable git or unresolvable history; a present commit that
+  is not an ancestor is a hard failure.
 
 ## Owner-gated (unchanged)
 
