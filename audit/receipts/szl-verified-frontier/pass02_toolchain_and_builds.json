@@ -1,0 +1,150 @@
+{
+  "schema": "szl.audit.receipt/v1",
+  "pass": "pass02_toolchain_and_builds",
+  "repo": "szl-verified-frontier",
+  "base_commit": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+  "ts_utc": "2026-12-01T11:18:11.749150+00:00",
+  "tree_clean": true,
+  "pass01_remeasured_at_base": true,
+  "disclosure": "pass01 re-measured at this base immediately before pass02 (same-base co-measurement; the prior committed pass01 base became unreachable after the squash merge of PR #8); both receipts land together",
+  "tools": {
+    "python_version": "Python 3.12.10",
+    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "elan_show": "installed toolchains\n--------------------\n\nleanprover/lean4:v4.35.0 (default)\nleanprover/lean4:v4.36.0\n\nactive toolchain\n----------------\n\nleanprover/lean4:v4.35.0 (default)\nLean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "lake_version": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)"
+  },
+  "checks": [
+    {
+      "name": "git_rev_parse_head",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+      "stdout_sha256": "47b912e39b2dd8d1c54d72734781c2d4ed82dc542c50f48d16b4ba1b9d71ceb9",
+      "duration_s": 0.045
+    },
+    {
+      "name": "git_status_porcelain",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "clean tree except the pass01 re-measure at this base",
+      "stdout_sha256": "339bb9307566e80e6dd44809f157488b28d49df58b537424aff86fb432968994",
+      "duration_s": 0.052
+    },
+    {
+      "name": "python_version",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Python 3.12.10",
+      "stdout_sha256": "9dcfe8b0cd3c0e7dc319ce79c66bba0bef6c1928973103b72d03f57bf32bb412",
+      "duration_s": 0.016
+    },
+    {
+      "name": "cargo_version",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "stdout_sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+      "duration_s": 0.072
+    },
+    {
+      "name": "rustc_version",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "stdout_sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "duration_s": 0.093
+    },
+    {
+      "name": "elan_show",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "installed toolchains\n--------------------\n\nleanprover/lean4:v4.35.0 (default)\nleanprover/lean4:v4.36.0\n\nactive toolchain\n----------------\n\nleanprover/lean4:v4.35.0 (default)\nLean (version 4.35.0, x86_",
+      "stdout_sha256": "db38a537afe7792c510290d2ccf22ceca81660abddfb13e83fd3f15f73951510",
+      "duration_s": 0.135
+    },
+    {
+      "name": "lake_version",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "stdout_sha256": "165f92ed239a8c7db772bf5ee9d58c59357b489951582a12c86dc9d8e06b23a2",
+      "duration_s": 0.183
+    },
+    {
+      "name": "python_run_tests",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "PASS dot known value\nPASS dot empty\nPASS length mismatch fails closed\nPASS deterministic replay\nPASS within tolerance true\nPASS within tolerance false\nPASS receipt has all required fields\nPASS receipt",
+      "stdout_sha256": "9c975bb960e5b0a3ba16b8bb27e83f83be9fba1e9c8426c2e128f1e3fbefe2ed",
+      "duration_s": 0.523
+    },
+    {
+      "name": "cargo_test",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "running 12 tests\ntest tests::dot_f64_deterministic_replay ... ok\ntest tests::contract_id_shape ... ok\ntest tests::dot_f64_length_mismatch_fails_closed ... ok\ntest tests::dot_f64_known_value ... ok\ntes",
+      "stdout_sha256": "194f9bd94fd6ea6109e17f219089584fdb986596c56c00781c6d507e68782dfb",
+      "duration_s": 0.243
+    },
+    {
+      "name": "lake_build_stdlib",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Build completed successfully (4 jobs).",
+      "stdout_sha256": "aee3d70d3b2c9bacc17719f0f81462902128b1735583320360093bc2f7ae9f37",
+      "duration_s": 0.266
+    },
+    {
+      "name": "lake_build_mathlib",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "Build completed successfully (886 jobs).",
+      "stdout_sha256": "8222f5338cc3d3f7269e282aabfd4e29bd8ee7fc8e211f50be0d0803385bce67",
+      "duration_s": 12.318
+    },
+    {
+      "name": "tree_unchanged_except_runner_outputs",
+      "kind": "command",
+      "required": true,
+      "ok": true,
+      "exit_code": 0,
+      "detail": "unexpected entries: none",
+      "stdout_sha256": null,
+      "duration_s": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 12,
+    "failed": 0
+  },
+  "all_ok": true,
+  "previous_receipt": {
+    "path": "audit/receipts/szl-verified-frontier/pass01_provenance_and_doc_truth.json",
+    "sha256": "7f0c78670e7702aaa2924b95d3db501fe4670e082e283990d2aec16b89c51420",
+    "base_commit": "8188ecb9da86ea0ab4ccd7f4e637627748ec532f",
+    "all_ok": true
+  }
+}
