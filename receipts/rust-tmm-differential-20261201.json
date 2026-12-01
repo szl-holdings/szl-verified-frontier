@@ -1,0 +1,18 @@
+{
+ "contract": "szl-verified-frontier/coffee_tmm_1d:v1",
+ "kimi_adjudication_nonce": "DTX12-TMM-0410Z-c58e93",
+ "diff_kind": "python-certificate-path vs rust kernel, WithinAbs tolerance, bit-exact as forensic only",
+ "tol": 1e-12,
+ "program": "broadband_absorber",
+ "points": 361,
+ "f_min_hz": 200.0,
+ "f_max_hz": 2000.0,
+ "max_abs_deviation": 5.551115123125783e-16,
+ "bit_exact_points": 243,
+ "tol_fails": 0,
+ "first_fail": null,
+ "py_certified_band_ok": true,
+ "ru_certified_band_ok": true,
+ "status": "DIFF_GREEN",
+ "when": "2026-12-01T03:40:35Z"
+}
