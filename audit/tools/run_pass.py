@@ -176,10 +176,17 @@ def run_pass02(args):
     cargo_env = prepend_path(os.environ.copy(), CARGO_BIN)
     elan_env = prepend_path(os.environ.copy(), ELAN_BIN)
 
+    # Seat hardening (measured rc=127 in the first pass02 attempt): on
+    # Windows, CreateProcess resolves a bare executable name against the
+    # PARENT shell PATH (which lacks .cargo\bin), not the child env PATH,
+    # so cargo/rustc must be invoked by full path. The env PATH prepend is
+    # still passed so cargo can resolve its own child tools (rustc).
+    CARGO_EXE = os.path.join(CARGO_BIN, "cargo.exe")
+    RUSTC_EXE = os.path.join(CARGO_BIN, "rustc.exe")
     probes = [
         ("python_version", ["python", "--version"], None, 60),
-        ("cargo_version", ["cargo", "--version"], cargo_env, 60),
-        ("rustc_version", ["rustc", "--version"], cargo_env, 60),
+        ("cargo_version", [CARGO_EXE, "--version"], cargo_env, 60),
+        ("rustc_version", [RUSTC_EXE, "--version"], cargo_env, 60),
         ("elan_show", ["elan", "show"], elan_env, 120),
         ("lake_version", ["lake", "--version"], elan_env, 60),
     ]
@@ -196,7 +203,7 @@ def run_pass02(args):
     # Phase 1 suite command, same as the ci.yml python-tests job).
     lanes = [
         ("python_run_tests", ["python", "run_tests.py"], ROOT, None, args.timeout),
-        ("cargo_test", ["cargo", "test", "--manifest-path", "rust/Cargo.toml"],
+        ("cargo_test", [os.path.join(CARGO_BIN, "cargo.exe"), "test", "--manifest-path", "rust/Cargo.toml"],
          ROOT, cargo_env, args.timeout),
         ("lake_build_stdlib", ["lake", "build"], ROOT / "lean", elan_env, args.timeout),
         ("lake_build_mathlib", ["lake", "build"], ROOT / "lean-mathlib", elan_env, args.timeout),
