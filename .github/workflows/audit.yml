@@ -22,3 +22,5 @@ jobs:
           python-version: "3.12"
       - name: Validate audit receipts and invariant inventory
         run: python audit/tools/validate_receipts.py
+      - name: Negative tests (fail-closed proof; refusal paths must refuse)
+        run: python audit/tests/run_negative_tests.py
