@@ -2,7 +2,7 @@
 
 One initiative, one repo family, one receipt format: a verified-computing stack for the SZL Holdings estate in which every frontier claim is machine-checkable.
 
-**Status: Phase 1 COMPLETE and verified (2026-12-01).** COFFEE v0.1 is implemented and tested; the Rust kernel plane compiles and passes all tests (cargo 1.100.1: dot_f64 contract kernel + coffee_tmm_1d complex-math kernel with differential dump witnesses); the Lean stdlib and mathlib4 v4.35.0 theorem planes are merged with CI green; every certificate is validated by an independent second-method checker. Phase 2 queue (Kimi Pro co-review, 2026-12-01): the 10-pass per-repo audit (D), then block-KV (C). Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred.
+**Status: Phase 1 COMPLETE and verified (2026-12-01). Phase 2 IN PROGRESS.** COFFEE v0.1 is implemented and tested; the Rust kernel plane compiles and passes all tests (cargo 1.100.1: dot_f64 contract kernel + coffee_tmm_1d complex-math kernel with differential dump witnesses); the Lean stdlib and mathlib4 v4.35.0 theorem planes are merged with CI green; every certificate is validated by an independent second-method checker. Phase 2 rung 1 (mathlib band certificate) is merged; the Phase 2 queue (Kimi Pro co-review, 2026-12-01) is the 10-pass per-repo audit (D: harness landed in audit/, pass01 provenance receipted, passes 02-10 executing), then block-KV (C). The audit charter, schemas, tools, and the invariant inventory C will consume live in audit/. Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred.
 
 ## Mission
 
@@ -33,6 +33,10 @@ The example certifies a real design: light slow foam (8 kg/m3, 80 m/s, loss 0.6,
 
 All planes verified on a pristine clone of main (22f6dd3) on 2026-12-01; see docs/PROVENANCE.md.
 
+## Phase 2 D audit
+
+The 10-pass per-repo audit (charter: audit/charter.md) measures the estate before C (block-KV) is designed. Harness: audit/tools/run_pass.py (fail-closed receipt writer) and audit/tools/validate_receipts.py (CI validation, audit.yml). The invariant inventory C consumes is audit/inventory/invariants.json: five witnessed Phase-1 invariants cited to receipts, three open questions (determinism, canonicalization idempotence, cross-platform envelope) that D must close.
+
 ## Reading order
 
 1. docs/COFFEE-SPEC.md
@@ -40,6 +44,7 @@ All planes verified on a pristine clone of main (22f6dd3) on 2026-12-01; see doc
 3. docs/PHASES.md
 4. docs/PROVENANCE.md
 5. receipts/receipt-schema.v1.json
+6. audit/charter.md
 
 ## Estate walls (inherited, non-negotiable)
 

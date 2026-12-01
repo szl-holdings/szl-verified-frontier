@@ -1,0 +1,44 @@
+{
+  "schema": "szl.audit.kernels/v1",
+  "repo": "szl-holdings/szl-verified-frontier",
+  "ts_utc": "2026-12-01T06:00:00+00:00",
+  "kernels": [
+    {
+      "name": "coffee/solver.py solve_band",
+      "plane": "python-reference",
+      "contract": "szl-verified-frontier/coffee_tmm_1d:v1",
+      "cost_note": "361-point 5 Hz grid on the frozen example; runtime cost profile not yet measured (pass02/07 will measure)",
+      "witness_receipts": [
+        "receipts/phase1-demo-certificate-20261201.json",
+        "receipts/rust-tmm-differential-20261201.json"
+      ]
+    },
+    {
+      "name": "rust coffee_tmm_1d kernel (rust/src/tmm.rs)",
+      "plane": "rust",
+      "contract": "szl-verified-frontier/coffee_tmm_1d:v1",
+      "cost_note": "differential dump witness tmm_dump; cost profile not yet measured",
+      "witness_receipts": [
+        "receipts/rust-tmm-differential-20261201.json"
+      ]
+    },
+    {
+      "name": "dot_f64 (rust contract kernel + dot_dump witness)",
+      "plane": "rust",
+      "contract": "dot_f64 bit-exact strict left-to-right no-FMA",
+      "cost_note": "40 fixed vectors; bit-exact witness",
+      "witness_receipts": [
+        "receipts/rust-differential-dot-f64-20261201.json"
+      ]
+    },
+    {
+      "name": "coffee/checker.py (independent transfer-matrix checker)",
+      "plane": "python-checker",
+      "contract": "certificate validation, zero shared code with solver",
+      "cost_note": "checker cost not yet measured",
+      "witness_receipts": [
+        "receipts/phase1-demo-certificate-20261201.json"
+      ]
+    }
+  ]
+}

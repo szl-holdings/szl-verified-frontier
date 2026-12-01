@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "szl.audit.receipt/v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "pass",
+    "repo",
+    "base_commit",
+    "ts_utc",
+    "tree_clean",
+    "tools",
+    "checks",
+    "summary",
+    "all_ok"
+  ],
+  "properties": {
+    "schema": {
+      "const": "szl.audit.receipt/v1"
+    },
+    "pass": {
+      "type": "string",
+      "pattern": "^pass[0-9]{2}_[a-z0-9_]+$"
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 3
+    },
+    "base_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "ts_utc": {
+      "type": "string",
+      "minLength": 10
+    },
+    "tree_clean": {
+      "type": "boolean"
+    },
+    "tools": {
+      "type": "object"
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "required",
+          "ok"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "command",
+              "file",
+              "content"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "stdout_sha256": {
+            "type": "string"
+          },
+          "duration_s": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "passed",
+        "failed"
+      ],
+      "properties": {
+        "passed": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        }
+      }
+    },
+    "all_ok": {
+      "type": "boolean"
+    }
+  }
+}
