@@ -419,6 +419,10 @@ def pass_prologue(pass_name, args):
         code, path = _split_status(ln)
         if code in (" M", "M ") and path in (pass01_rel, pass02_rel):
             continue  # disclosed same-base re-measure pair (PR #12 precedent)
+        if pass_name == PASS10_NAME and code in (" M", "M ") and (
+                path == "audit/inventory/invariants.json"
+                or (path.startswith("audit/passes/") and path.endswith(".md"))):
+            continue  # D-rung closure set (INV closure + pass notes) prepared before pass10; committed together with all receipts
         if code == "??" and path.startswith("audit/receipts/" + args.repo + "/"):
             continue  # same-session append-only audit receipts
         dirty.append(ln)
@@ -449,6 +453,10 @@ def pass_epilogue(ctx, checks, tools=None, extra_self=frozenset(), extras=None):
         code, path = _split_status(ln)
         if code in (" M", "M ") and path in (pass01_rel, pass02_rel):
             continue
+        if ctx["pass"] == PASS10_NAME and code in (" M", "M ") and (
+                path == "audit/inventory/invariants.json"
+                or (path.startswith("audit/passes/") and path.endswith(".md"))):
+            continue  # closure set prepared before pass10; committed together with all receipts
         if path in self_outputs or path in extra_self:
             continue
         if code == "??" and path in extra_self:
