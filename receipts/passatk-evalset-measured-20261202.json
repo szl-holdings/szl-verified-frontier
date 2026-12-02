@@ -2,16 +2,16 @@
   "schema": "szl-receipt/v1",
   "kind": "measurement",
   "contract_id": "passatk/evalset_growth:v1",
-  "when": "2026-12-02T00:05:55+00:00",
-  "created_at": "2026-12-02T00:05:55+00:00",
+  "when": "2026-12-02T00:16:55+00:00",
+  "created_at": "2026-12-02T00:16:55+00:00",
   "dot_family": {
-    "targets": 12,
+    "targets": 30,
     "samples_per_target": 50,
     "diff_kind": "python-vs-rust bit-exact f64, strict left-to-right, no FMA both sides",
     "verdict_rule": "per-sample bit equality of the dot_f64 result"
   },
   "tmm_family": {
-    "targets": 10,
+    "targets": 20,
     "samples_per_target": 200,
     "diff_kind": "python-vs-rust absolute deviation per frequency",
     "verdict_rule": "per-frequency |py - rust| <= 1e-12, finite values only"
@@ -90,6 +90,114 @@
       "mismatches": []
     },
     {
+      "id": "dot_f64_evalset_j12",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j13",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j14",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j15",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j16",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j17",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j18",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j19",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j20",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j21",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j22",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j23",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j24",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j25",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j26",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j27",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j28",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
+      "id": "dot_f64_evalset_j29",
+      "n": 50,
+      "c": 50,
+      "mismatches": []
+    },
+    {
       "id": "tmm_evalset_j00",
       "n": 200,
       "c": 200,
@@ -163,6 +271,86 @@
     },
     {
       "id": "tmm_evalset_j09",
+      "n": 200,
+      "c": 200,
+      "max_dev": 4.440892098500626e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j10",
+      "n": 200,
+      "c": 200,
+      "max_dev": 4.440892098500626e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j11",
+      "n": 200,
+      "c": 200,
+      "max_dev": 5.551115123125783e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j12",
+      "n": 200,
+      "c": 200,
+      "max_dev": 4.440892098500626e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j13",
+      "n": 200,
+      "c": 200,
+      "max_dev": 1.1102230246251565e-15,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j14",
+      "n": 200,
+      "c": 200,
+      "max_dev": 3.3306690738754696e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j15",
+      "n": 200,
+      "c": 200,
+      "max_dev": 4.440892098500626e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j16",
+      "n": 200,
+      "c": 200,
+      "max_dev": 6.661338147750939e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j17",
+      "n": 200,
+      "c": 200,
+      "max_dev": 4.440892098500626e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j18",
+      "n": 200,
+      "c": 200,
+      "max_dev": 6.661338147750939e-16,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    {
+      "id": "tmm_evalset_j19",
       "n": 200,
       "c": 200,
       "max_dev": 4.440892098500626e-16,
