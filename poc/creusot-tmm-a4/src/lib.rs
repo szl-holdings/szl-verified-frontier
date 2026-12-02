@@ -87,9 +87,9 @@ fn surface_impedance_a4_inner(layers: &[Layer], f: f64) -> Cx {
 /// Public shape mirroring the repo kernel's fail-closed discipline: empty
 /// input is rejected structurally; the verified target is the loop above.
 /// No .expect, no panic path.
-pub fn surface_impedance_a4(layers: &[Layer], f: f64) -> Result<Cx, String> {
+pub fn surface_impedance_a4(layers: &[Layer], f: f64) -> Result<Cx, ()> {
     if layers.is_empty() {
-        return Err("coffee_tmm_1d: at least one layer required".to_string());
+        return Err(());
     }
 
     Ok(surface_impedance_a4_inner(layers, f))
