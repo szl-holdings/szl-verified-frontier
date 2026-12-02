@@ -54,6 +54,14 @@ jobs:
           # (source: cvc5 docs; Kimi consult KIMI-A4-INSTALL-20261202 rank-1).
           # So provers are NOT --external: INSTALL's builtin mode downloads
           # Creusot's pinned z3/cvc5/alt-ergo binaries itself.
+          # The historical GitLab URL in Creusot v0.15's pinned opam manifest
+          # no longer serves Git smart HTTP in GitHub Actions. AdaCore's public
+          # mirror preserves the exact Why3 commit, so keep the hash and swap
+          # only the transport endpoint before running the pinned installer.
+          $why3Mirror='git+https://github.com/AdaCore/why3.git'
+          $oldWhy3='git+https://gitlab.inria.fr/why3/why3.git'
+          sed -i "s#\$oldWhy3#\$why3Mirror#g" creusot-deps.opam
+          grep -Fq "$why3Mirror#05bf4ddf55cb3042f34c3bc0ed3aff56a226978a" creusot-deps.opam
           ./INSTALL
           CV=$(cargo creusot version 2>&1 || true)
           echo "cargo-creusot version: $CV"
