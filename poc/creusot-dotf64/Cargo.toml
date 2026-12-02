@@ -1,0 +1,11 @@
+[package]
+name = "creusot-dotf64-poc"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# Exact pin: version drift aborts the workflow (pins are law).
+creusot-contracts = "=0.15.0"
+
+[workspace]
