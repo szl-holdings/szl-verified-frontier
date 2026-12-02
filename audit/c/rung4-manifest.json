@@ -70,8 +70,8 @@
     "PR#5 / item-5 scope: integration/handover close-out plan (flagged to the owner, not started here)"
   ],
   "verification": {
-    "local_suite": "filled at commit time",
-    "branch_head": "filled at commit time",
+    "local_suite": "python run_tests.py at commit A head: 125 tests, 0 failures, 0 errors, rc 0 (92 prior + 33 new linkage KATs)",
+    "branch_head": "e40f9865ef744a29766a57e4d557444161a9e4b1 (commit A; verification commit B to follow)",
     "ci_runs": "filled after push",
     "kimi_diff_adjudication": "filled after the ruling"
   }
