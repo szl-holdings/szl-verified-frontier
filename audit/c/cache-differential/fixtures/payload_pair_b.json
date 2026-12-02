@@ -1,0 +1,14 @@
+{
+  "schema": "szl.blockkv.state/v1",
+  "artifact_sha256": "777c99ccb0167138c70a2dbcbee8e58d8cdeadd0bd76f6319ca7e2adb0f3aad3",
+  "contract": "szl-verified-frontier/coffee_tmm_1d:v1",
+  "kernel_version": "coffee-vm/1",
+  "fp_mode": "f64-strict",
+  "platform": "linux-x86_64",
+  "payload_sha256": "70409b344451aef5de566faeb70a71b70f7a2a4527b8cdcb10c7de208fffe6e2",
+  "grounding_receipts": [
+    "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json",
+    "audit/receipts/szl-verified-frontier/pass07_determinism.json"
+  ],
+  "created_at": "2026-12-01T10:00:00Z"
+}

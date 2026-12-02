@@ -1,0 +1,79 @@
+{
+  "schema": "szl.c.rung2-manifest/v1",
+  "rung": "C",
+  "step": 2,
+  "pr_strategy": "4 stacked propose-only PRs; this is PR#2 (cache differential harness + adversarial KATs + golden vectors)",
+  "behavior_change": "none (tests, fixtures, docs only; no production store/cache/serializer)",
+  "propose_only": true,
+  "main_commit_at_authoring": "d2c20df669f3e89a838cb2249aa85c159afc5aa7",
+  "pr1_commit": "2af7690773c553c99a8cc6e3c950aafcc1660088",
+  "frozen_d_base": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "canonical_spec": "szl.blockkv.canonical/v1 (defined in rung2-spec.md; versioned binary form; JSON/JCS explicitly not normative)",
+  "substrate_blob_pins": {
+    "audit/c/blockkv.schema.json": "2bdc0e1174bb5c8b5dbc1f981a571179376317fa",
+    "audit/c/state-invariants.json": "43bec72013976ef62d32bdc66897a2b6b67e4f34",
+    "audit/c/c-rung1.manifest.json": "1cefa27650cd5d2b9ccef431330126b68aa97e78",
+    "audit/d/state-inventory/validator/validate.py": "e9ab4bab82ead4c896ee4c5a5553d97282d602ec",
+    "audit/d/state-inventory/schema-v1.json": "dae7904858929989d4d820dcc61a857c6a27e1e6",
+    "audit/tools/validate_receipts.py": "64dad7ae4a7c0641fd990e4664a8e78771a5105a",
+    "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json": "c0d047f288f6cb7592aca59393e6eebf8f34dffe",
+    "audit/receipts/szl-verified-frontier/pass07_determinism.json": "5717a4e4eac86c34110000a2369ab3315f325b06"
+  },
+  "kats_realized": [
+    "volatile-only-diff key identity",
+    "payload-diff key divergence",
+    "raw-receipt-hash key rejection (INV-006 measured)",
+    "malformed/truncated/unsupported fail-closed no-partial-write",
+    "duplicate-ID collision rejection",
+    "green-predecessor chain-link resolution (validate_receipts green)",
+    "unknown-base refusal (existing golden negatives)",
+    "explicit key-coverage definition",
+    "invalid digest/length rejection",
+    "empty/repeated/adversarial content",
+    "cache-off reference equivalence (data-level from landed receipts)",
+    "actual persisted-byte comparison (raw+canonical golden vectors)",
+    "committed canonical byte images compared byte-for-byte (canonical_hex)",
+    "independent expected public results (literal pinned digest oracle in test code)",
+    "duplicate-ID collision detected by recomputed-key inequality (not stated hashes)",
+    "base-commit blob pin verification (base d2c20df6, not HEAD-only)",
+    "hardened PR#1 ancestor check (skip for unavailable git or unprovable shallow history after deepen; proven non-ancestry with deep history fails)",
+    "negative receipt-emission matrix (all golden negatives + inline unsupported schema, no file written)"
+  ],
+  "kats_deferred_to_pr3": [
+    "read-after-restart and interrupted-write recovery",
+    "path/file-name independence of the store",
+    "cache-on vs cache-off bit-identity (KV-008)",
+    "durability guarantees",
+    "any performance or caching claim"
+  ],
+  "rulings": {
+    "DTX14-BLOCKKV-1200Z-7c2e91": "cloud Kimi ruling: C rung as 4 stacked propose-only PRs; cache differential requirements; every C invariant from observed behavior",
+    "DTX15-CRUNG1-1620Z-b3f7a2": "local-degraded advisory confirming the rung-1 start (never gates)",
+    "LAP-C2-DESIGN-20261201T224xZ": "cloud Kimi amended PR#2 scope ruling (reasoning-stream advisory; published receipt kimi_c_rung2_design.json sha256 737afc0a91f7b5937e765d6e37cec63b57b25f39ffeeb9151bfcf332dcb5a342)",
+    "LAP-C2-FINAL-20261201T225xZ": "cloud Kimi final 6-line amended ruling: conditional GO, no new serialization/storage TCB, versioned binary canonical form, expanded KAT list, owner-gated list (published receipt kimi_c_rung2_final.json sha256 aa8cf8b835b2640a4331877075f415866d9b8834d1a51b2d44751471ce2dcbcd)",
+    "LAP-C2-DIFFADJ-20261201T233xZ": "cloud Kimi adjudication on the ACTUAL PR #28 diff: NO-GO as complete PR#2 pending 8 amendments (amended scope CONFIRMED honored; PR#3 gate CONFIRMED on owner merge); all 8 adopted in the amendment commit on this branch (published receipt kimi_c_rung2_diff_adjud.json sha256 a6d8ee73f25eea87343c27f04cd0683938aafce3567394dd91c8764e25d8b48d)"
+  },
+  "verification": {
+    "authored_head_initial": "b474548ddf70c028f56c077c4897aa4885da6340",
+    "local_tests_initial": "python run_tests.py: 66 tests OK (45 pre-existing + 21 rung-2) on b474548",
+    "ci_initial_on_b474548": "ci=success; audit=success (GitHub Actions runs 46764858397 / 46764858094)",
+    "kimi_diff_adjudication_initial": "NO-GO as complete PR#2; 8 amendments requested (receipt kimi_c_rung2_diff_adjud.json)",
+    "amendment_commit": "936f95e52eb272efca6c54a46e41c9dd3a400970 (all 8 amendments adopted)",
+    "ci_on_936f95e": "audit=success (46765556825); ci=FAILURE (46765556741 / 46765545702) on the hardened ancestor test: shallow CI history made merge-base undecidable; disclosed, not a content defect",
+    "fix_commit": "9aabd28b1d8773fabdbdf4ad739621226a05b88e (shallow checkouts deepened once so merge-base is proof; absence-of-proof = loud skip; proven non-ancestry fails)",
+    "final_head": "9aabd28b1d8773fabdbdf4ad739621226a05b88e",
+    "local_tests_final": "python run_tests.py: 69 tests OK (45 pre-existing + 24 rung-2) on 9aabd28",
+    "ci_final_on_9aabd28": "ci=success (46765800573 / 46765788235); audit=success (46765800131)",
+    "kimi_re_adjudication_final": "GO (merge-readiness only, NOT merge authorization; PR#3 stays owner-gated) conditional on this manifest-only record correction; amendments 1-8 CONFIRMED addressed (receipt kimi_c_rung2_diff_adjud2.json sha256 e1b43eff4ab7955f517817ed1a47e82b899083603cc5a8e5c8126a798c8e6598)"
+  },
+  "owner_gated": [
+    "merge authorization and base advancement",
+    "canonical serialization or identifier design selection/change",
+    "PR#3 start",
+    "caching/migration/durability/performance claims",
+    "measurement thresholds or benchmark claims",
+    "protected files/CI/release scope changes",
+    "waiver of mandatory KATs",
+    "KAT fixture sign-off"
+  ]
+}
