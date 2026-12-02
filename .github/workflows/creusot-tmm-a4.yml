@@ -31,26 +31,17 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Install base tools (apt z3 + opam, pip cvc5; versions logged, fail-closed)
+      - name: Install base tools (apt opam; provers come from Creusot's own pinned downloads)
         run: |
           set -e
           sudo apt-get update -y
-          sudo apt-get install -y z3 libgmp-dev pkg-config opam
-          python3 -m pip install --quiet cvc5
-          # cvc5's console script lands in the active python's scripts dir
-          # (toolcache on GH runners), NOT ~/.local/bin. Bind it explicitly.
-          SCRIPTS_DIR="$(python3 -c "import sysconfig; print(sysconfig.get_path('scripts'))")"
-          export PATH="$SCRIPTS_DIR:$HOME/.local/bin:$PATH"
-          echo "SCRIPTS_DIR=$SCRIPTS_DIR"
-          z3 --version
-          cvc5 --version | head -2
+          sudo apt-get install -y libgmp-dev pkg-config opam
           opam init --disable-sandboxing -y >/dev/null 2>&1
           echo "BASE_TOOLS_OK"
-      - name: Install Creusot v0.15.0 (pinned tag; INSTALL-managed why3/why3find, external z3/cvc5)
+      - name: Install Creusot v0.15.0 (pinned tag; INSTALL downloads its pinned z3/cvc5/alt-ergo)
         run: |
           set -e
-          SCRIPTS_DIR="$(python3 -c "import sysconfig; print(sysconfig.get_path('scripts'))")"
-          export PATH="$SCRIPTS_DIR:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           git clone --depth 1 --branch v0.15.0 https://github.com/creusot-rs/creusot.git /tmp/creusot
           cd /tmp/creusot
           # rust-toolchain is a TOML file: read the channel key, not the raw file.
@@ -59,25 +50,32 @@ jobs:
           echo "TOOLCHAIN=$TOOLCHAIN"
           rustup toolchain install "$TOOLCHAIN"
           rustup component add rust-src || true
-          ./INSTALL --external z3 --external cvc5
+          # NOTE: pip's cvc5 wheel ships Python bindings only, NO CLI binary
+          # (source: cvc5 docs; Kimi consult KIMI-A4-INSTALL-20261202 rank-1).
+          # So provers are NOT --external: INSTALL's builtin mode downloads
+          # Creusot's pinned z3/cvc5/alt-ergo binaries itself.
+          ./INSTALL
           CV=$(cargo creusot --version 2>/dev/null || true)
           echo "cargo-creusot version: $CV"
           if ! echo "$CV" | grep -q "0.15.0"; then echo "ABORT: cargo creusot version not 0.15.0"; exit 1; fi
           echo "PIN_OK creusot=0.15.0 toolchain=$TOOLCHAIN"
-      - name: Verify creusot-managed why3 pin (fail closed on drift)
+      - name: Verify creusot-managed why3 + prover pins (fail closed on drift)
         run: |
           set -e
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           cargo creusot setup status || true
-          WHY3="$HOME/.local/share/creusot/bin/why3"
-          "$WHY3" --version
-          if ! "$WHY3" --version | grep -q "1.8.2"; then echo "ABORT: creusot-managed why3 is not 1.8.2"; exit 1; fi
-          echo "PIN_OK why3=1.8.2 (creusot-INSTALL-managed)"
+          BIN="$HOME/.local/share/creusot/bin"
+          ls -la "$BIN"
+          "$BIN/why3" --version
+          if ! "$BIN/why3" --version | grep -q "1.8.2"; then echo "ABORT: creusot-managed why3 is not 1.8.2"; exit 1; fi
+          "$BIN/z3" --version
+          "$BIN/cvc5" --version | head -1
+          echo "PIN_OK why3=1.8.2 + creusot-pinned z3/cvc5 (versions logged above)"
       - name: Generate lockfile from exact pins, then build+test --locked (fail closed)
         working-directory: poc/creusot-tmm-a4
         run: |
           set -e
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           cargo generate-lockfile
           grep -q 'creusot-contracts' Cargo.lock
           cargo build --locked
@@ -86,13 +84,13 @@ jobs:
         working-directory: poc/creusot-tmm-a4
         run: |
           set -e
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           cargo creusot -- --locked
       - name: Prover replay --only prove (fail closed)
         working-directory: poc/creusot-tmm-a4
         run: |
           set -e
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           cargo creusot --only prove -- --locked || { echo "NOTE: why3find reported unproved goals or failed; failing closed"; exit 1; }
       - name: Generate A4 proof-carrying receipt (independent checker, --generate)
         working-directory: poc/creusot-tmm-a4
