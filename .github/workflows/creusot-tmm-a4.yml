@@ -1,0 +1,109 @@
+name: creusot-tmm-a4
+# Propose-only A4: one proof-carrying evaluation receipt for the tmm kernel
+# (coffee_tmm_1d:v1 layer recursion). CLAIM BOUNDARY: structural safety only
+# (in-bounds layer-tuple access + fail-closed empty input). No numerical
+# accuracy, no FP faithfulness. Distinct lane from dot_f64 PoC (#33).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'poc/creusot-tmm-a4/**'
+      - '.github/workflows/creusot-tmm-a4.yml'
+permissions:
+  contents: read
+concurrency:
+  group: creusot-tmm-a4-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prove:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'propose/creusot-tmm-a4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Fail closed outside the propose branch
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "${{ github.head_ref }}" != "propose/creusot-tmm-a4" ]; then
+            echo "ABORT: unexpected head_ref ${{ github.head_ref }}"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - name: Install provers (versions logged, fail-closed checks after)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y z3 libgmp-dev pkg-config
+          python3 -m pip install --quiet cvc5
+      - name: Pin + verify tool versions (fail closed on any drift)
+        run: |
+          set -e
+          z3 --version
+          cvc5 --version | head -2
+          opam init --disable-sandboxing -y --bare >/dev/null 2>&1 || true
+          eval $(opam env)
+          opam repo add coq-released https://coq.inria.fr/opam/released >/dev/null 2>&1 || true
+          opam install -y why3.1.8.2 why3find
+          why3 config detect
+          WHY3V=$(why3 --version | grep -o '1.8.2' || true)
+          if [ "$WHY3V" != "1.8.2" ]; then echo "ABORT: why3 version not 1.8.2"; why3 --version; exit 1; fi
+          echo "PIN_OK why3=1.8.2"
+      - name: Install Creusot v0.15.0 (pinned tag; external why3/why3find/z3/cvc5)
+        run: |
+          set -e
+          eval $(opam env)
+          git clone --depth 1 --branch v0.15.0 https://github.com/creusot-rs/creusot.git /tmp/creusot
+          cd /tmp/creusot
+          TOOLCHAIN=$(cat rust-toolchain 2>/dev/null || echo stable)
+          rustup toolchain install "$TOOLCHAIN"
+          rustup component add rust-src || true
+          ./INSTALL --external why3-and-why3find --external z3 --external cvc5
+          eval $(opam env)
+          export PATH="$HOME/.cargo/bin:$PATH"
+          CV=$(cargo creusot --version 2>/dev/null || true)
+          echo "cargo-creusot version: $CV"
+          if ! echo "$CV" | grep -q "0.15.0"; then echo "ABORT: cargo creusot version not 0.15.0"; exit 1; fi
+          echo "PIN_OK creusot=0.15.0 toolchain=$TOOLCHAIN"
+      - name: Generate lockfile from exact pins, then build+test --locked (fail closed)
+        working-directory: poc/creusot-tmm-a4
+        run: |
+          set -e
+          eval $(opam env)
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo generate-lockfile
+          grep -q 'creusot-contracts' Cargo.lock
+          cargo build --locked
+          cargo test --locked
+      - name: cargo creusot --locked (proof obligations; fail closed)
+        working-directory: poc/creusot-tmm-a4
+        run: |
+          set -e
+          eval $(opam env)
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo creusot --locked
+      - name: Prover replay z3+cvc5 via why3find (fail closed)
+        working-directory: poc/creusot-tmm-a4
+        run: |
+          set -e
+          eval $(opam env)
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo creusot prove --prover z3 --prover cvc5 --locked || { echo "NOTE: prove subcommand shape may differ in 0.15.0; failing closed"; exit 1; }
+      - name: Generate A4 proof-carrying receipt (independent checker, --generate)
+        working-directory: poc/creusot-tmm-a4
+        run: |
+          set -e
+          export A4_RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          python3 checker.py --generate --run-url "$A4_RUN_URL"
+      - name: Validate A4 receipt (independent checker, fail closed)
+        working-directory: poc/creusot-tmm-a4
+        run: |
+          set -e
+          python3 checker.py
+      - name: Upload receipts (proof session, lockfile, config, A4 receipt)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creusot-tmm-a4-receipts
+          path: |
+            poc/creusot-tmm-a4/Cargo.lock
+            poc/creusot-tmm-a4/why3.conf
+            poc/creusot-tmm-a4/receipts/a4_receipt.json
+            poc/creusot-tmm-a4/target/creusot/
+          if-no-files-found: error
