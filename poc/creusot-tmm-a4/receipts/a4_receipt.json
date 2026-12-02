@@ -2,8 +2,8 @@
  "cargo_lock_generated_in_ci": true,
  "cargo_lock_sha256": null,
  "cargo_toml_sha256": "30c803d76ffe8c321b707af5080fda985525c47be9f0e5b2736f817f5198b540",
- "ci_run_url": "https://github.com/szl-holdings/szl-verified-frontier/commit/a7018c154e8eafe2d017db6c7b47215ad7c5f28a",
- "code_sha256": "ef3e350487fe8543928385b31f65649aabcc0517560a3e876f63f829455b8bdf",
+ "ci_run_url": "https://github.com/szl-holdings/szl-verified-frontier/commit/ca58e1611e08a7e6c842797c544f33732bcbe0c9",
+ "code_sha256": "a96b84d16a8a1cecbdee1f909a6bc18888f52c26762ac423b86e49a3adc8e6c2",
  "prior_chain": {
   "passatk_measurement_receipt_sha256": "b1fdc81fadc0f0715ad6174fca60ef16686e625383ee5c66cf92a0201215e136",
   "pr29_head": "eb0e658f04a1e96e800872e83c47889d50735183"
