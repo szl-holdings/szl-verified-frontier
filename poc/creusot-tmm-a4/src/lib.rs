@@ -15,7 +15,7 @@
 //! over the seat's pre-seed variant (simpler invariant, no out-of-loop
 //! indexing). Kimi advisory-never-gates; the seat verified the design.
 
-use creusot_contracts::*;
+use creusot_std::*;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cx {
