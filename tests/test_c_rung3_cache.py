@@ -178,6 +178,35 @@ class TestKV008BitIdentity(unittest.TestCase):
         # the untouched entry still hits
         self.assertTrue(on.validate(base)[1])
 
+    def test_mixed_type_twin_cannot_derive_or_inherit_a_key(self):
+        # Amendment 2 KAT: canonical_entry_bytes coerces scalars
+        # (str(123) == "123"), so an int-typed canonical field shares the
+        # digest with its str-typed twin. The twin must neither populate
+        # the memo (full validation raises) nor derive/inherit the twin's
+        # memoized key (type-gated lookup), and the rejection must be
+        # bit-identical cache-on vs cache-off.
+        off, on = self._both_caches()
+        base = load_fixture(VOL_PAIR[0])
+        twin_str = dict(base)
+        twin_str["contract"] = "123"
+        twin_str["grounding_receipts"] = sorted(set(list(base["grounding_receipts"]) + ["5"]))
+        digest = B.canonical_digest(twin_str)
+        twin_str["artifact_sha256"] = digest
+        self.assertEqual(on.validate(twin_str), (digest, False))
+        self.assertTrue(on.validate(twin_str)[1], "str-typed twin memoizes normally")
+        twin_int = dict(twin_str)
+        twin_int["contract"] = 123
+        self.assertEqual(B.canonical_digest(twin_int), digest,
+                         "the coercion asymmetry is real: digests collide")
+        twin_rec = dict(twin_str)
+        twin_rec["grounding_receipts"] = [5 if r == "5" else r for r in twin_str["grounding_receipts"]]
+        self.assertEqual(B.canonical_digest(twin_rec), digest,
+                         "receipt coercion collides the same way")
+        self.assertEqual(_outcome(off, twin_int), _outcome(on, twin_int),
+                         "mixed-type rejection bit-identical")
+        self.assertEqual(_outcome(off, twin_rec), _outcome(on, twin_rec),
+                         "mixed-receipt rejection bit-identical")
+
     def test_volatile_pair_shares_one_key(self):
         """INV-006: raw bytes differ (the trap), canonical key is identical,
         so the second volatile twin is a cache HIT (raw-hash keying would
@@ -230,6 +259,22 @@ class TestStoreSemantics(unittest.TestCase):
         after = sorted(p.name for p in store.iterdir())
         self.assertEqual(before, after, "rejected entries must leave no partial state")
 
+    def test_persist_failure_leaves_no_memory_state(self):
+        # Amendment 1 KAT (fault injection): put() persists FIRST, so a
+        # failed write leaves no memory index, no id binding, no store
+        # file, and nothing is served afterwards.
+        store = self._tmp()
+        cache = B.BlockKVCache(store_dir=store)
+        entry = load_fixture(VOL_PAIR[0])
+        def _boom(digest, entry_id, entry):
+            raise OSError("fault injection: disk full")
+        cache._persist = _boom
+        with self.assertRaises(OSError):
+            cache.put(entry, "id-1")
+        self.assertEqual(cache._entries, {})
+        self.assertEqual(cache._ids, {})
+        self.assertIsNone(cache.get(B.canonical_digest(entry), "id-1"))
+        self.assertEqual(sorted(p.name for p in store.iterdir()), [])
 
 class TestDurability(unittest.TestCase):
     def _tmp(self):
@@ -287,6 +332,31 @@ class TestDurability(unittest.TestCase):
                          "intact record still served")
         with self.assertRaises(B.BlockKVError):
             reloaded.get(d_other, "id-other")
+
+    def test_corrupt_record_fails_entire_reload_no_partial_state(self):
+        # Amendment 3 KAT (explicit policy): one corrupt record fails the
+        # ENTIRE restart reload closed and is never served; the two-phase
+        # rebuild leaves no partial index even though the intact record
+        # was seen first. Direct per-record lookups stay per-record
+        # fail-closed: intact served, corrupt refused.
+        store = self._tmp()
+        cache = B.BlockKVCache(store_dir=store)
+        good = load_fixture(VOL_PAIR[0])
+        d_good = cache.put(good, "id-good")
+        other = load_fixture(PAYLOAD_PAIR[1])
+        d_other = cache.put(other, "id-other")
+        victim = store / f"{d_good}.id-good{B.RECORD_SUFFIX}"
+        victim.write_text("not json at all", encoding="utf-8")
+        reloaded = B.BlockKVCache(store_dir=store)
+        with self.assertRaises(B.BlockKVError):
+            reloaded.load()
+        self.assertEqual(reloaded._entries, {},
+                         "failed reload must leave no partial index")
+        self.assertEqual(reloaded._ids, {})
+        self.assertEqual(reloaded.get(d_other, "id-other"), other,
+                         "per-record lookup stays per-record fail-closed")
+        with self.assertRaises(B.BlockKVError):
+            reloaded.get(d_good, "id-good")
 
     def test_path_and_filename_independence(self):
         store1, store2 = self._tmp(), self._tmp()

@@ -21,8 +21,8 @@
     "audit/tools/validate_receipts.py": "64dad7ae4a7c0641fd990e4664a8e78771a5105a",
     "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json": "c0d047f288f6cb7592aca59393e6eebf8f34dffe",
     "audit/receipts/szl-verified-frontier/pass07_determinism.json": "5717a4e4eac86c34110000a2369ab3315f325b06",
-    "python/szl_verified_frontier/blockkv_cache.py": "bfd1d351acfd643e8c5ba2b5862a4460086e20d2",
-    "tests/test_c_rung3_cache.py": "283e1f9b91876180dbff99a2da6ed3447097fdd3"
+    "python/szl_verified_frontier/blockkv_cache.py": "5201ac071d5a21fb9b8091d729ea7f2cd9608f3f",
+    "tests/test_c_rung3_cache.py": "04254d104c815db9933eacb97d5cba6527383261"
   },
   "evolved_substrate_at_head": {
     "audit/c/state-invariants.json": "55963254018ba7186fe66114c93d062ed4d4b962"
@@ -40,7 +40,10 @@
     "path/filename independence (store dir and record filename never affect identity; renamed records reload by content identity)",
     "fail-closed no partial state (rejected entries leave the store unchanged)",
     "INV-006 held: raw bytes differ across the volatile pair while the cache key is identical (the raw-hash trap measured)",
-    "unsupported schema / malformed mirror of the full rung-2 malformed fixture set"
+    "unsupported schema / malformed mirror of the full rung-2 malformed fixture set",
+    "persist-first put: fault-injected write failure leaves zero memory state and an empty store (KAT, adjudication amendment 1)",
+    "mixed-type twin (int vs str canonical field, int receipt) can neither derive nor inherit a memo key; rejections bit-identical cache-on vs off (KAT, adjudication amendment 2)",
+    "corrupt-record reload policy explicit: one corrupt record fails the entire restart reload closed with no partial index; per-record get stays per-record fail-closed (KAT, adjudication amendment 3)"
   ],
   "kats_not_claimed": [
     "any performance or speed claim (none made, none tested)",
@@ -50,7 +53,8 @@
   "rulings": {
     "LAP-C3-STACKAUTH-20261202T01xxZ": "cloud Kimi ruling on the owner stack-completion verbatim: Q1/Q2 self-merge NOT authorized (generic verbatim; never-self-merged doctrine stands; hard pause before each squash merge); authoring/CI/GO-requests/receipts proceed without waiting; guards list; 1-5 mapping resolved (item 5 = integration/handover close-out, flagged not halted) (published receipt kimi_c_rung3_stackauth_ruling.json sha256 a0cc15a97d3dfe328668ffaa125770ebbdc412d2d99363c9af61f803514acb96)",
     "LAP-C2-FINAL-20261201T225xZ": "cloud Kimi final amended ruling governing the PR#2 substrate this PR builds on (receipt kimi_c_rung2_final.json sha256 aa8cf8b835b2640a4331877075f415866d9b8834d1a51b2d44751471ce2dcbcd)",
-    "LAP-C2-DIFFADJ2-20261201T23xxZ": "cloud Kimi re-adjudication GO on the amended PR #28 diff at head 9aabd28/d058e13 (receipt kimi_c_rung2_diff_adjud2.json sha256 e1b43eff4ab7955f517817ed1a47e82b899083603cc5a8e5c8126a798c8e6598)"
+    "LAP-C2-DIFFADJ2-20261201T23xxZ": "cloud Kimi re-adjudication GO on the amended PR #28 diff at head 9aabd28/d058e13 (receipt kimi_c_rung2_diff_adjud2.json sha256 e1b43eff4ab7955f517817ed1a47e82b899083603cc5a8e5c8126a798c8e6598)",
+    "LAP-C3-DIFFADJ-20261202T02xxZ": "cloud Kimi adjudication on the actual PR#3 branch diff (head 451c8366): GO-PR3-CONTENT-MERGE-READY-AFTER-PR28-OWNER-MERGE; amended scope honored (minimal cache, cache-off default, no cache-on activation, no performance claims, only added production surface is blockkv_cache.py); KV-008 flip legitimate narrowly; 4 amendments ALL ADOPTED: (1) persist-first put + fault-injection KAT, (2) type-gated memo keys + mixed-type KAT, (3) explicit corrupt-reload policy (entire reload fails closed, no partial index) + KAT, (4) final-head local result and CI recorded in the build receipt; plus an incidental fail-closed guard disclosed: get() now refuses to rebind an entry_id already bound to a different digest in memory (same invariant as put/load) (receipt kimi_c_rung3_diff_adjud.json sha256 eb06b40fca34243166fb16d1832907240a9acecfdec09ab54da49430b6e3bef4)"
   },
   "verification": {
     "authoring_head_lineage": "branch c-rung3-min-cache off d058e13c8801087606b4fc00ee5d93d43a44841f",

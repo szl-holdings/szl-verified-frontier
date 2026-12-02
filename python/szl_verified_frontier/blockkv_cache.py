@@ -22,6 +22,13 @@ Discipline (audit/c/state-invariants.json, audit/c/blockkv.schema.json):
   a crash leaves either the complete old record or the complete new one;
   stranded .tmp files are never served, and a truncated/corrupt record is
   refused fail-closed, never partially served.
+- Corrupt-record reload policy (explicit): one corrupt record fails the
+  ENTIRE restart reload closed, never served, leaving no partial index;
+  direct per-record lookups stay per-record fail-closed.
+- put() is persistence-first: a failed write leaves no memory state.
+- Memo keys are type-gated and verdicts memoize only after complete
+  validation passes: a mixed-type twin can neither derive nor inherit
+  a memoized verdict.
 - No performance claim is made anywhere: this is the MINIMAL correctness-
   first cache the stack strategy requires, not an optimization.
 """
@@ -90,6 +97,18 @@ def canonical_entry_bytes(entry: dict) -> bytes:
 def canonical_digest(entry: dict) -> str:
     return hashlib.sha256(canonical_entry_bytes(entry)).hexdigest()
 
+def _type_gate(entry: dict) -> bool:
+    """True only when every canonical field and every grounding receipt is
+    a non-empty str, so a mixed-type twin cannot derive a memo lookup key
+    (adjudication amendment 2: memos keyed by the typed representation)."""
+    for f in CANONICAL_FIELDS:
+        if not isinstance(entry.get(f), str) or not entry[f]:
+            return False
+    gr = entry.get("grounding_receipts")
+    if not isinstance(gr, list) or not gr:
+        return False
+    return all(isinstance(r, str) and r for r in gr)
+
 
 def validate_entry(entry: object) -> str:
     """Fail-closed entry validation. Returns the canonical digest on success,
@@ -133,7 +152,9 @@ class BlockKVCache:
     cache off and on (KV-008); a hit is only served when the non-canonical
     required fields (schema, created_at, artifact_sha256 claim) and every
     canonical field type also check out, so an adversarial near-miss entry
-    can never inherit a memoized verdict it did not earn.
+    can never inherit a memoized verdict it did not earn. Memo keys are
+    type-gated and verdicts memoize only after complete validation passes
+    (adjudication amendment 2).
     """
 
     def __init__(self, enabled: bool = False, store_dir=None):
@@ -197,7 +218,8 @@ class BlockKVCache:
 
     def put(self, entry: object, entry_id: str) -> str:
         """Fail-closed store. Returns the canonical digest. Rejects duplicate
-        entry_id bound to a different digest (duplicate-ID collision)."""
+        entry_id bound to a different digest (duplicate-ID collision).
+        Persistence-first: a failed write leaves no memory state."""
         if not isinstance(entry_id, str) or not entry_id:
             raise BlockKVError("entry_id must be a non-empty string")
         digest = validate_entry(entry)  # KV-005: rejected entries never stored
@@ -206,9 +228,13 @@ class BlockKVCache:
             raise BlockKVError(
                 f"duplicate-id collision: entry_id {entry_id!r} is already "
                 f"bound to digest {prev}, refusing digest {digest}")
+        # Persistence-first (adjudication amendment 1): the record is fully
+        # persisted BEFORE any memory index is touched, so a failed write
+        # leaves NO memory state (fault-injection tested); no rollback is
+        # needed because nothing was mutated.
+        self._persist(digest, entry_id, entry)
         self._entries[(digest, entry_id)] = entry
         self._ids[entry_id] = digest
-        self._persist(digest, entry_id, entry)
         return digest
 
     def get(self, digest: str, entry_id: str):
@@ -224,6 +250,11 @@ class BlockKVCache:
         d, eid, entry = self._load_record(path)
         if d != digest or eid != entry_id:
             raise BlockKVError("record identity mismatch on load (fail-closed)")
+        prev = self._ids.get(entry_id)
+        if prev is not None and prev != d:
+            raise BlockKVError(
+                f"get(): entry_id {entry_id!r} is already bound to digest "
+                f"{prev}, refusing {d} (fail-closed)")
         self._entries[key] = entry
         self._ids[entry_id] = d
         return entry
@@ -236,18 +267,35 @@ class BlockKVCache:
     def load(self) -> "BlockKVCache":
         """Read-after-restart: rebuild the memory index from persisted
         records. Stranded .tmp files are ignored (never served); every
-        record is re-validated fail-closed from content."""
+        record is re-validated fail-closed from content.
+
+        Corrupt-record policy (adjudication amendment 3, explicit): a
+        corrupt/truncated record fails the ENTIRE reload closed and is
+        never served; the index rebuild is all-or-nothing (two-phase, so
+        a failed reload leaves NO partial memory state, KV-005). Direct
+        per-record get() lookups remain per-record fail-closed: an intact
+        record is still served by exact-key lookup, the corrupt one
+        refuses. Nothing beyond that is claimed."""
         if self.store_dir is None:
             return self
+        entries, ids = {}, {}
         for path in sorted(self.store_dir.glob(f"*{RECORD_SUFFIX}")):
             digest, entry_id, entry = self._load_record(path)
+            prev = ids.get(entry_id)
+            if prev is not None and prev != digest:
+                raise BlockKVError(
+                    f"duplicate-id collision on restart: {entry_id!r} "
+                    f"bound to {prev} and {digest}")
+            entries[(digest, entry_id)] = entry
+            ids[entry_id] = digest
+        for entry_id, digest in ids.items():
             prev = self._ids.get(entry_id)
             if prev is not None and prev != digest:
                 raise BlockKVError(
                     f"duplicate-id collision on restart: {entry_id!r} "
                     f"bound to {prev} and {digest}")
-            self._entries[(digest, entry_id)] = entry
-            self._ids[entry_id] = digest
+        self._entries.update(entries)
+        self._ids.update(ids)
         return self
 
     def validate(self, entry: object) -> tuple:
@@ -259,8 +307,15 @@ class BlockKVCache:
         """
         if not self.enabled:
             return validate_entry(entry), False
+        # Amendment 2: the memo lookup key is derived ONLY from a
+        # type-gated entry. canonical_entry_bytes() coerces scalars
+        # (str(123) == "123"), so an int-typed twin shares a digest with
+        # its str-typed twin; the gate means the twin can never even
+        # DERIVE the lookup key, and the verdict is memoized only after
+        # the complete validation guard passes below, so a non-string
+        # entry can never populate _results.
         digest = None
-        if isinstance(entry, dict):
+        if isinstance(entry, dict) and _type_gate(entry):
             try:
                 digest = canonical_digest(entry)
             except BlockKVError:
