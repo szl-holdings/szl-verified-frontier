@@ -54,8 +54,8 @@
   },
   "verification": {
     "authoring_head_lineage": "branch c-rung3-min-cache off d058e13c8801087606b4fc00ee5d93d43a44841f",
-    "local_tests": "filled at commit time",
-    "ci": "filled after push"
+    "local_tests": "python run_tests.py at commit 9fc138c9626181deb670b3397f2f8ff274f26dcc: Ran 89 tests, all OK (69 prior + 20 new rung3 KATs); module-level run 20/20 OK",
+    "ci": "post-push CI on the pushed branch head is verified before any done-claim and recorded in the append-only wave-logs build receipt mesh/2026-12-01/ouroboros/frontier-c-rung3-pr3/lap_c3_build_receipt.json (kept out of this manifest to avoid a moving head)"
   },
   "owner_gated": [
     "merge authorization and base advancement (each rung, including PR #28 first)",
