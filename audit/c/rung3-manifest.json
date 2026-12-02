@@ -1,0 +1,72 @@
+{
+  "schema": "szl.c.rung3-manifest/v1",
+  "rung": "C",
+  "step": 3,
+  "pr_strategy": "PR#3: minimal block-KV cache implementation, cache-OFF by default, implementing the pinned szl.blockkv.canonical/v1 form bit-exactly; stacked on PR#2 (PR #28); propose-only; opens only after PR #28 is owner-merged (per the amended rulings and LAP-C3 stack-auth ruling)",
+  "behavior_change": "none by default (cache-off; the module is additive production code exercised only by tests in this PR)",
+  "propose_only": true,
+  "authoring_base": "d058e13c8801087606b4fc00ee5d93d43a44841f (PR#2 final head; content-identical to post-merge main once PR #28 is squash-merged; rebase onto the merge commit before opening the PR)",
+  "main_commit_at_authoring": "d2c20df669f3e89a838cb2249aa85c159afc5aa7",
+  "pr1_commit": "2af7690773c553c99a8cc6e3c950aafcc1660088",
+  "frozen_d_base": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "canonical_spec": "szl.blockkv.canonical/v1 implemented bit-exactly per audit/c/rung2-spec.md and audit/c/cache-differential/rung2-golden.json (canonical_hex byte images); NO design change; design selection stays owner-gated",
+  "substrate_blob_pins_at_authoring": {
+    "audit/c/blockkv.schema.json": "2bdc0e1174bb5c8b5dbc1f981a571179376317fa",
+    "audit/c/state-invariants.json": "55963254018ba7186fe66114c93d062ed4d4b962",
+    "audit/c/c-rung1.manifest.json": "1cefa27650cd5d2b9ccef431330126b68aa97e78",
+    "audit/c/rung2-spec.md": "bd3425c71148341a5edec04b6955ad8ed9fa4f6f",
+    "audit/c/rung2-manifest.json": "ae58b09eae0a91260cfb47e387615d9cce3217c5",
+    "audit/c/cache-differential/rung2-golden.json": "e2e2bc8be5fa0fa6629b88bb8af3aa6f1e3a8cde",
+    "audit/d/state-inventory/validator/validate.py": "e9ab4bab82ead4c896ee4c5a5553d97282d602ec",
+    "audit/tools/validate_receipts.py": "64dad7ae4a7c0641fd990e4664a8e78771a5105a",
+    "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json": "c0d047f288f6cb7592aca59393e6eebf8f34dffe",
+    "audit/receipts/szl-verified-frontier/pass07_determinism.json": "5717a4e4eac86c34110000a2369ab3315f325b06",
+    "python/szl_verified_frontier/blockkv_cache.py": "bfd1d351acfd643e8c5ba2b5862a4460086e20d2",
+    "tests/test_c_rung3_cache.py": "283e1f9b91876180dbff99a2da6ed3447097fdd3"
+  },
+  "evolved_substrate_at_head": {
+    "audit/c/state-invariants.json": "55963254018ba7186fe66114c93d062ed4d4b962"
+  },
+  "evolution_disclosure": "audit/c/state-invariants.json KV-008 flipped from design_target_not_yet_witnessed to witnessed_from_C_pr3_differential per the rung-1 handover prescription (the PR#3 differential harness measures the bit-identity); the rung-1 original blob 43bec72013976ef62d32bdc66897a2b6b67e4f34 stays asserted at the frozen base commit by tests/test_c_rung2_differential.py",
+  "kats_realized": [
+    "production canonical form reproduces every golden vector bit-exactly (canonical_hex byte images + digests + pinned literal oracle)",
+    "production equals the PR#2 test-scope reference on all fixtures (independent implementations agree)",
+    "cache-off is the default and never serves memo verdicts",
+    "KV-008 witnessed: public results bit-identical cache-on vs cache-off, cold/warm per-key, malformed rejections bit-identical, reordered sequences, mutation near-miss guard, volatile-pair shared-key hit",
+    "duplicate-ID collision rejection (same entry_id bound to a different digest)",
+    "digest PLUS entry-ID mapping; digest alone is not uniqueness (two entry_ids share one digest by design)",
+    "read-after-restart (fresh cache over the store dir reloads byte-identical entries)",
+    "interrupted-write recovery (stranded .tmp never served; truncated/corrupt records refused fail-closed; intact records still served)",
+    "path/filename independence (store dir and record filename never affect identity; renamed records reload by content identity)",
+    "fail-closed no partial state (rejected entries leave the store unchanged)",
+    "INV-006 held: raw bytes differ across the volatile pair while the cache key is identical (the raw-hash trap measured)",
+    "unsupported schema / malformed mirror of the full rung-2 malformed fixture set"
+  ],
+  "kats_not_claimed": [
+    "any performance or speed claim (none made, none tested)",
+    "cache-on activation in any production path (the cache stays OFF by default; enabling it anywhere is owner-gated)",
+    "Lean/runtime linkage (PR#4 scope, not started here)"
+  ],
+  "rulings": {
+    "LAP-C3-STACKAUTH-20261202T01xxZ": "cloud Kimi ruling on the owner stack-completion verbatim: Q1/Q2 self-merge NOT authorized (generic verbatim; never-self-merged doctrine stands; hard pause before each squash merge); authoring/CI/GO-requests/receipts proceed without waiting; guards list; 1-5 mapping resolved (item 5 = integration/handover close-out, flagged not halted) (published receipt kimi_c_rung3_stackauth_ruling.json sha256 a0cc15a97d3dfe328668ffaa125770ebbdc412d2d99363c9af61f803514acb96)",
+    "LAP-C2-FINAL-20261201T225xZ": "cloud Kimi final amended ruling governing the PR#2 substrate this PR builds on (receipt kimi_c_rung2_final.json sha256 aa8cf8b835b2640a4331877075f415866d9b8834d1a51b2d44751471ce2dcbcd)",
+    "LAP-C2-DIFFADJ2-20261201T23xxZ": "cloud Kimi re-adjudication GO on the amended PR #28 diff at head 9aabd28/d058e13 (receipt kimi_c_rung2_diff_adjud2.json sha256 e1b43eff4ab7955f517817ed1a47e82b899083603cc5a8e5c8126a798c8e6598)"
+  },
+  "verification": {
+    "authoring_head_lineage": "branch c-rung3-min-cache off d058e13c8801087606b4fc00ee5d93d43a44841f",
+    "local_tests": "filled at commit time",
+    "ci": "filled after push"
+  },
+  "owner_gated": [
+    "merge authorization and base advancement (each rung, including PR #28 first)",
+    "canonical serialization or identifier design selection/change",
+    "cache-on activation in any production path",
+    "PR#3 PR opening (waits for owner merge of PR #28 per the stack-auth ruling guard 5)",
+    "PR#4 start and Lean/runtime linkage scope",
+    "caching/migration/durability/performance claims",
+    "measurement thresholds or benchmark claims",
+    "protected files/CI/release scope changes",
+    "waiver of mandatory KATs",
+    "KAT fixture sign-off"
+  ]
+}
