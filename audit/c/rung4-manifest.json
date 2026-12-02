@@ -71,8 +71,8 @@
   ],
   "verification": {
     "local_suite": "python run_tests.py at commit A head: 125 tests, 0 failures, 0 errors, rc 0 (92 prior + 33 new linkage KATs)",
-    "branch_head": "e40f9865ef744a29766a57e4d557444161a9e4b1 (commit A; verification commit B to follow)",
-    "ci_runs": "filled after push",
-    "kimi_diff_adjudication": "filled after the ruling"
+    "branch_head": "code head 7acd697c5f5fde271589293ae65cc1995fb0ccd9 (commit B, carries all code and the local suite result); this verification bookkeeping commit changes only this manifest file",
+    "ci_runs": "branch push head 7acd697c5f5fde271589293ae65cc1995fb0ccd9: ci 46874608560 success; PR #43 on the same head: ci 46874696315 success, audit 46874696616 success; this bookkeeping commit touches only this manifest file and carries its own fresh CI on the new head (per Kimi diff adjudication q2: checks are never attributed from an older head)",
+    "kimi_diff_adjudication": "GO on content, no code or test amendments (receipt kimi_c_rung4_diff_adjud.json sha256 c5f7b636b22e112d70435c62e534820c80e97f0cce5e6e9a31e98b3b2d3022ba; advisory only, merge governance unchanged; non-blocking tautological-assert nit noted, no churn required per the ruling)"
   }
 }
