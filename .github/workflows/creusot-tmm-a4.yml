@@ -55,9 +55,9 @@ jobs:
           # So provers are NOT --external: INSTALL's builtin mode downloads
           # Creusot's pinned z3/cvc5/alt-ergo binaries itself.
           ./INSTALL
-          CV=$(cargo creusot --version 2>/dev/null || true)
+          CV=$(cargo creusot version 2>&1 || true)
           echo "cargo-creusot version: $CV"
-          if ! echo "$CV" | grep -q "0.15.0"; then echo "ABORT: cargo creusot version not 0.15.0"; exit 1; fi
+          if ! echo "$CV" | grep -q "cargo-creusot 0.15.0"; then echo "ABORT: cargo creusot version not 0.15.0"; exit 1; fi
           echo "PIN_OK creusot=0.15.0 toolchain=$TOOLCHAIN"
       - name: Verify creusot-managed why3 + prover pins (fail closed on drift)
         run: |
