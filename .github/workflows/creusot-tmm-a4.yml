@@ -31,17 +31,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Install provers (versions logged, fail-closed checks after)
+      - name: Install provers + opam (versions logged, fail-closed checks after)
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y z3 libgmp-dev pkg-config
+          sudo apt-get install -y z3 libgmp-dev pkg-config opam
           python3 -m pip install --quiet cvc5
       - name: Pin + verify tool versions (fail closed on any drift)
         run: |
           set -e
+          export PATH="$HOME/.local/bin:$PATH"
           z3 --version
           cvc5 --version | head -2
-          opam init --disable-sandboxing -y --bare >/dev/null 2>&1 || true
+          opam init --disable-sandboxing -y >/dev/null 2>&1
           eval $(opam env)
           opam repo add coq-released https://coq.inria.fr/opam/released >/dev/null 2>&1 || true
           opam install -y why3.1.8.2 why3find
@@ -60,7 +61,7 @@ jobs:
           rustup component add rust-src || true
           ./INSTALL --external why3-and-why3find --external z3 --external cvc5
           eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
           CV=$(cargo creusot --version 2>/dev/null || true)
           echo "cargo-creusot version: $CV"
           if ! echo "$CV" | grep -q "0.15.0"; then echo "ABORT: cargo creusot version not 0.15.0"; exit 1; fi
@@ -70,7 +71,7 @@ jobs:
         run: |
           set -e
           eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
           cargo generate-lockfile
           grep -q 'creusot-contracts' Cargo.lock
           cargo build --locked
@@ -80,14 +81,14 @@ jobs:
         run: |
           set -e
           eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
           cargo creusot --locked
       - name: Prover replay z3+cvc5 via why3find (fail closed)
         working-directory: poc/creusot-tmm-a4
         run: |
           set -e
           eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
           cargo creusot prove --prover z3 --prover cvc5 --locked || { echo "NOTE: prove subcommand shape may differ in 0.15.0; failing closed"; exit 1; }
       - name: Generate A4 proof-carrying receipt (independent checker, --generate)
         working-directory: poc/creusot-tmm-a4
