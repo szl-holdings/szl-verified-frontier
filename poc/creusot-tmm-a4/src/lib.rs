@@ -66,7 +66,7 @@ fn surface_impedance_a4_inner(layers: &[Layer], f: f64) -> Cx {
     let mut first = true;
     let mut i: usize = layers.len();
 
-    #[invariant(i <= layers@.len())]
+    #[invariant(i@ <= layers@.len())]
     while i > 0 {
         let layer = layers[i - 1];
         let z = Cx::new(layer.rho * layer.c, layer.eta * layer.d);
