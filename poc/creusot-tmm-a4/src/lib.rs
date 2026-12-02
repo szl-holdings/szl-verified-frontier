@@ -17,7 +17,7 @@
 
 use creusot_std::prelude::*;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(std::clone::Clone, std::marker::Copy, std::fmt::Debug, std::cmp::PartialEq)]
 pub struct Cx {
     pub re: f64,
     pub im: f64,
@@ -39,7 +39,7 @@ impl Cx {
     // opaque: mirrored from coffee_tmm_1d:v1, unverified in this PoC
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(std::clone::Clone, std::marker::Copy, std::fmt::Debug, std::cmp::PartialEq)]
 pub struct Layer {
     pub rho: f64,
     pub c: f64,
@@ -66,7 +66,7 @@ fn surface_impedance_a4_inner(layers: &[Layer], f: f64) -> Cx {
     let mut first = true;
     let mut i: usize = layers.len();
 
-    #[invariant(bound, i <= layers.len())]
+    #[invariant(i <= layers.len())]
     while i > 0 {
         let layer = layers[i - 1];
         let z = Cx::new(layer.rho * layer.c, layer.eta * layer.d);
