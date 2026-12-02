@@ -35,7 +35,7 @@ jobs:
         run: |
           set -e
           sudo apt-get update -y
-          sudo apt-get install -y libgmp-dev pkg-config opam
+          sudo apt-get install -y libgmp-dev pkg-config opam libcairo2-dev libgtk-3-dev libgtksourceview-3.0-dev
           opam init --disable-sandboxing -y >/dev/null 2>&1
           echo "BASE_TOOLS_OK"
       - name: Install Creusot v0.15.0 (pinned tag; INSTALL downloads its pinned z3/cvc5/alt-ergo)
