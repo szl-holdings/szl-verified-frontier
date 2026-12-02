@@ -2,8 +2,8 @@
 """Measured pass@k evaluation set tests (rung A: eval-set growth).
 
 The eval set (examples/passatk-evalset-20261202.json) is a measured
-artifact: every boolean was produced by a differential run (30 dot_f64
-targets x 50 samples, bit-exact; 20 tmm targets x 200 frequency samples,
+artifact: every boolean was produced by a differential run (8000 dot_f64
+targets x 50 samples, bit-exact; 2000 tmm targets x 200 frequency samples,
 abs deviation <= 1e-12). The measurement receipt records per-target
 (n, c, mismatches); the harness receipt chains to it via sha256.
 
@@ -36,8 +36,8 @@ class EvalSetTests(unittest.TestCase):
         with open(HARNESS, "r", encoding="utf-8") as f:
             cls.harness = json.load(f)
 
-    def test_at_least_50_targets(self):
-        self.assertGreaterEqual(len(self.results["targets"]), 50)
+    def test_at_least_10000_targets(self):
+        self.assertGreaterEqual(len(self.results["targets"]), 10000)
 
     def test_ids_unique(self):
         ids = [t["id"] for t in self.results["targets"]]

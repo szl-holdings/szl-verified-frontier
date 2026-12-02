@@ -43,7 +43,7 @@ passatk/ is the pass@k harness rung of the docs/PHASES.md ladder. It consumes pe
 
     python -m passatk.harness --results examples/passatk-demo.json --k 1,5,10 --self-differential
 
-The evaluation set has 50 measured targets (examples/passatk-evalset-20261202.json): 30 dot_f64 targets x 50 samples each (bit-exact Python-vs-Rust verdicts) and 20 tmm targets x 200 frequency samples each (absolute deviation <= 1e-12), built by tests/differential/build_passatk_evalset.py. Per-target (n, c) counts and the harness receipt chain are pinned by tests/test_passatk_evalset.py: the measurement receipt (receipts/passatk-evalset-measured-20261202.json) is the sha256 prior of the evaluation receipt (receipts/passatk-evalset-20261202.json). Aggregate numbers live in receipts, never in prose, and every claim stays PROPOSE-ONLY.
+The evaluation set has 10,000 measured targets (examples/passatk-evalset-20261202.json): 8,000 dot_f64 targets x 50 samples each (bit-exact Python-vs-Rust verdicts) and 2,000 tmm targets x 200 frequency samples each (absolute deviation <= 1e-12), 800,000 measured samples total, built by tests/differential/build_passatk_evalset.py. This is a scale-strain rung: it exercises the harness, receipts, and artifacts at 10,000-target volume; it adds no statistical signal beyond the 50-target milestone (pass@k was already saturated) and does not unblock block-KV (C). Per-target (n, c) counts and the harness receipt chain are pinned by tests/test_passatk_evalset.py: the measurement receipt (receipts/passatk-evalset-measured-20261202.json) is the sha256 prior of the evaluation receipt (receipts/passatk-evalset-20261202.json). Aggregate numbers live in receipts, never in prose, and every claim stays PROPOSE-ONLY.
 
 ## Reading order
 

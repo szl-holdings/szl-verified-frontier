@@ -33,9 +33,9 @@ from differential_dot_f64 import build_witness  # merged rung helper
 from coffee.solver import absorption_at
 
 TMM_TOL = 1e-12
-DOT_TARGETS = 30
+DOT_TARGETS = 8000
 DOT_SAMPLES = 50
-TMM_TARGETS = 20
+TMM_TARGETS = 2000
 TMM_GRID = 200
 WHEN = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
