@@ -1,0 +1,78 @@
+{
+  "schema": "szl.c.rung4-manifest/v1",
+  "rung": "C",
+  "step": 4,
+  "pr_strategy": "PR#4: Lean/runtime linkage per the LAP-C7 Kimi design ruling scope (a): exactly one new module python/szl_verified_frontier/lean_linkage.py plus tests; mirrors the pinned Lean spec predicates in exact integer mHz, wraps them in the certify_band hypothesis-checking face of theorem band_roundtrip, and links certified receipts into the landed block-KV contract via put() with the cache OFF; propose-only; the merge waits for its own owner act or an explicit named directive (per LAP-C6 q2)",
+  "manifest_addition_disclosure": "this rung4 manifest follows the rung2/rung3 audit-manifest pattern and is disclosed as an addition beyond the ruling's 'exactly one module plus tests' wording; it changes no code and pins the substrate the module builds on",
+  "behavior_change": "none by default (additive module exercised only by tests; the cache stays OFF everywhere; no landed file is touched)",
+  "propose_only": true,
+  "authoring_base": "9ee702cdf3bbac449a9d9513a2a6f25166006d7f (main after the PR #42 owner merge; branch c-rung4-lean-linkage created directly off it)",
+  "main_commit_at_authoring": "9ee702cdf3bbac449a9d9513a2a6f25166006d7f",
+  "pr1_commit": "2af7690773c553c99a8cc6e3c950aafcc1660088",
+  "frozen_d_base": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d",
+  "pr28_merge_commit": "fe44e8cc8e538452730ed0838f3334898e1ea8723",
+  "pr42_merge_commit": "9ee702cdf3bbac449a9d9513a2a6f25166006d7f",
+  "lean_spec_pin": {
+    "file": "lean/SzlVerifiedFrontier/Basic.lean",
+    "read_only": true,
+    "toolchain": "leanprover/lean4:v4.35.0 (Phase-1 pinned artifact, read-only)",
+    "mirrored_definitions": ["WithinAbsI", "bandLo = 690000 mHz", "bandHi = 2000000 mHz", "tol df = df / 2", "inBand", "inBandTol", "theorem band_roundtrip (hypotheses checked at runtime; NOT re-proved)"]
+  },
+  "substrate_blob_pins_at_authoring": {
+    "audit/c/blockkv.schema.json": "2bdc0e1174bb5c8b5dbc1f981a571179376317fa",
+    "audit/c/state-invariants.json": "55963254018ba7186fe66114c93d062ed4d4b962",
+    "audit/c/c-rung1.manifest.json": "1cefa27650cd5d2b9ccef431330126b68aa97e78",
+    "audit/c/rung2-spec.md": "bd3425c71148341a5edec04b6955ad8ed9fa4f6f",
+    "audit/c/rung2-manifest.json": "ae58b09eae0a91260cfb47e387615d9cce3217c5",
+    "audit/c/rung3-manifest.json": "d821163371951f2cd67b431ca815624c53d34f88",
+    "audit/c/cache-differential/rung2-golden.json": "e2e2bc8be5fa0fa6629b88bb8af3aa6f1e3a8cde",
+    "audit/d/state-inventory/validator/validate.py": "e9ab4bab82ead4c896ee4c5a5553d97282d602ec",
+    "audit/tools/validate_receipts.py": "64dad7ae4a7c0641fd990e4664a8e78771a5105a",
+    "audit/receipts/szl-verified-frontier/pass05_rust_differentials.json": "c0d047f288f6cb7592aca59393e6eebf8f34dffe",
+    "audit/receipts/szl-verified-frontier/pass07_determinism.json": "5717a4e4eac86c34110000a2369ab3315f325b06",
+    "lean/SzlVerifiedFrontier/Basic.lean": "db22bab9ef3103eb3df10b947d07dd53072e3c49",
+    "python/szl_verified_frontier/blockkv_cache.py": "5201ac071d5a21fb9b8091d729ea7f2cd9608f3f",
+    "python/szl_verified_frontier/emit_receipt.py": "6e82195a7adf0ec7c60241f0aee15f52c448fe1d",
+    "python/szl_verified_frontier/lean_linkage.py": "f5dcb1134d7398aa47e2065f051fe4e30ca2c005",
+    "tests/test_c_rung3_cache.py": "04254d104c815db9933eacb97d5cba6527383261",
+    "tests/test_c_rung4_linkage.py": "9cfa662d714bbde3b44f6ee28ad5ff587ad04a3c"
+  },
+  "evolved_substrate_at_head": {},
+  "evolution_disclosure": "no substrate file evolves in this PR; every landed rung1/rung2/rung3 file and the Lean spec text stay byte-identical (pinned above and asserted by tests/test_c_rung2_differential.py)",
+  "kats_realized": [
+    "Lean spec pin KAT: the pinned definition lines (bandLo 690000, bandHi 2000000, tol df = df / 2, example vectors inBandTol 690000 5000 / inBandTol 2000000 5000) are asserted against lean/SzlVerifiedFrontier/Basic.lean so mirror drift fails closed",
+    "mirror KATs on the Lean example vectors 690000/2000000 mHz with df=5000, including odd-df integer division (tol 5001 -> 2500, agreeing with Lean Int division on non-negatives)",
+    "certify_band accepts iff all four hypotheses hold and the returned conclusion equals in_band_tol on the measured vector (fail-closed hypothesis order: 0 <= df, WithinAbsI, err <= tol df, inBand nominal)",
+    "edge vectors: bandLo-tol and bandHi+tol accept, 1 mHz outside rejects (the failing hypothesis is named, consistent with the theorem contrapositive), nominal at band edges, df=0 with zero tolerance, negative df rejected",
+    "adversarial: err > tol, nominal out of band, float and bool inputs rejected by exact-integer type gating (TypeError), negative err fails WithinAbsI",
+    "blockKV linkage round-trip cache-OFF: (digest, entry_id) keying, put/get byte-identical round-trip, identical re-put is a no-op, differing entry_id with the same digest is a distinct entry (records_for_digest lists both)",
+    "certification_receipt builds via the landed emitter AS-IS (kind band_certification, contract coffee_tmm_1d:v1, toolchain lean_spec_pin, prior_receipt chain linkage) and is fail-closed (uncertifiable vector raises, no receipt)",
+    "blockkv_entry_from_receipt constructs a szl.blockkv.state/v1 entry that passes the landed validate_entry and whose artifact_sha256 equals the recomputed canonical digest; tampered grounding digest, tampered payload identity, and tampered entries are rejected fail-closed by the landed validator and by put() (no partial state)"
+  ],
+  "kats_not_claimed": [
+    "Python execution proves, re-proves, or machine-checks the Lean theorem band_roundtrip (the Lean plane stays a pinned compiled artifact; the predicates are executed, not proved)",
+    "band_roundtrip machine-checked in this PR",
+    "any cache hit, memoization, speedup, or performance claim (the cache stays OFF everywhere)",
+    "any canonical-form or schema change (the landed forms are used as-is; endorsement of none)",
+    "receipt digests are physical measurement evidence (they are linkage fixtures)",
+    "mathlib/toolchain validation beyond the pinned v4.35.0 text artifact"
+  ],
+  "rulings": {
+    "LAP-C7-DESIGN-20261202TxxxxZ": "cloud Kimi PR#4 design ruling (receipt kimi_c_rung4_design_ruling.json sha256 eec44689db4ffebac6b2e9af63fc288938e6ebad33a4c289b5d032c1eb713477): scope (a) exactly one module plus tests; lean/ read-only; KAT list (1)-(6) realized above; forbidden-claims list adopted in full; authoring proceeds immediately on a branch off the post-merge main",
+    "LAP-C6-NAMEDMERGE-20261202TxxxxZ": "cloud Kimi ruling (receipt kimi_c_rung6_named_merge_ruling.json sha256 45796cd4c3dcda6e71f84f9c6ffc03c9ecdedad1a10a09617691f11743896406): 'you merge pr 28 yourself' authorized the PR #28 merge only; every later merge (including this PR#4) needs its own owner act or explicit named directive",
+    "LAP-C4-YOUAREME-20261202TxxxxZ": "cloud Kimi ruling (receipt kimi_c_rung4_youareme_ruling.json sha256 46c1a11ee474c4376e3cdf4770664d0506a3f16f132e82b3bfffb83d2685a512): identity claims are generic authorization, never self-merge directives",
+    "LAP-C5-REPEAT-20261202TxxxxZ": "cloud Kimi ruling (receipt kimi_c_rung5_repeat_ruling.json sha256 89e75bfa19fe24736f277a514ced23f3d4d42a518f4360abdafacc6d422d5ae8): repeated green lights add nothing new; PR#4 design waited for the PR#3 owner merge, which has now happened (PR #42)",
+    "LAP-C3-STACKAUTH-20261202T01xxZ": "cloud Kimi stack ruling (receipt kimi_c_rung3_stackauth_ruling.json sha256 a0cc15a97d3dfe328668ffaa125770ebbdc412d2d99363c9af61f803514acb96): the 1-5 stack mapping and the single hard pause doctrine"
+  },
+  "owner_gated": [
+    "PR#4 squash merge (owner click on the PR, or an explicit named directive in the form 'you merge PR #N yourself', disclosed in the merge comment)",
+    "cache-on activation anywhere in production (the cache stays OFF by default)",
+    "PR#5 / item-5 scope: integration/handover close-out plan (flagged to the owner, not started here)"
+  ],
+  "verification": {
+    "local_suite": "filled at commit time",
+    "branch_head": "filled at commit time",
+    "ci_runs": "filled after push",
+    "kimi_diff_adjudication": "filled after the ruling"
+  }
+}
