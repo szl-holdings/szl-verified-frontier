@@ -120,11 +120,13 @@
     },
     {
       "invariant_id": "KV-008",
-      "status": "design_target_not_yet_witnessed",
+      "status": "witnessed_from_C_pr3_differential",
       "statement": "Cache-on vs cache-off execution must be bit-identical (with cache-off the default), including cold/warm/repeated/reordered/interrupted scenarios and mutation tests, INV-008 across the platform matrix.",
       "grounded_by": {
-        "source": "Kimi rulings DTX14-BLOCKKV-1200Z-7c2e91 (q3) and DTX15-CRUNG1-1620Z-b3f7a2 (q4, local-degraded advisory)",
-        "note": "NOT observed behavior: no cache implementation exists yet. To be witnessed by the rung C PR#3 differential harness before any cache is enabled. Listed here honestly as a design target, not as a witnessed invariant."
+        "source": "Kimi rulings DTX14-BLOCKKV-1200Z-7c2e91 (q3) and DTX15-CRUNG1-1620Z-b3f7a2 (q4, local-degraded advisory); realized under the LAP-C2 amended-scope rulings",
+        "measurement": "rung C PR#3 differential harness: tests/test_c_rung3_cache.py TestKV008BitIdentity (cold/warm per-key, malformed rejections bit-identical, reordered sequences, mutation near-miss guard, volatile-pair shared-key hit) over python/szl_verified_frontier/blockkv_cache.py with cache-off default",
+        "observed": "public results bit-identical cache-on vs cache-off across all golden and malformed fixtures; mutated near-misses never inherit memoized verdicts; the cache stays OFF by default",
+        "note": "Witnessed by the PR#3 differential harness exactly as the rung-1 handover prescribed. The flip from design_target_not_yet_witnessed is disclosed in audit/c/rung3-manifest.json."
       },
       "blocking_for_cache_impl": true
     }

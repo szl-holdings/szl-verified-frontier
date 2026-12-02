@@ -462,17 +462,30 @@ class TestBasePinning(unittest.TestCase):
 
     def test_substrate_blob_pins_at_head_and_base(self):
         # Kimi amend 6: pins must resolve at the FROZEN BASE commit too, not
-        # only at HEAD (blob-not-worktree doctrine; base d2c20df6).
+        # only at HEAD (blob-not-worktree doctrine; base d2c20df6). Later rungs
+        # may legitimately evolve substrate files: the FROZEN BASE side proves
+        # the original substrate is intact, and any file evolved by a later
+        # rung is recorded in that rung's manifest (evolved_substrate_at_head)
+        # and asserted at its recorded HEAD blob instead.
         if not self._git_available():
             self.skipTest("git unavailable: base-pin check skipped")
         if not self._ensure_commit(self.BASE_COMMIT):
             self.skipTest("base commit unresolvable even after fetch: base-pin check skipped")
         m = json.loads(RUNG2_MANIFEST.read_text(encoding="utf-8"))
+        evolved = {}
+        rung3_manifest = AUDIT / "c" / "rung3-manifest.json"
+        if rung3_manifest.exists():
+            evolved = json.loads(rung3_manifest.read_text(encoding="utf-8")
+                                ).get("evolved_substrate_at_head", {})
         for path, pin in m["substrate_blob_pins"].items():
             with self.subTest(path=path):
-                self.assertEqual(self._blob_sha_at("HEAD", path), pin)
                 self.assertEqual(self._blob_sha_at(self.BASE_COMMIT, path), pin,
                                  "pin must belong to the frozen base commit")
+                if path in evolved:
+                    self.assertEqual(self._blob_sha_at("HEAD", path), evolved[path],
+                                     f"{path} evolved by rung3; HEAD blob must match the rung3 manifest record")
+                else:
+                    self.assertEqual(self._blob_sha_at("HEAD", path), pin)
 
     def test_pr1_is_ancestor(self):
         # Kimi amend 3: skip is reserved for genuinely unavailable git or
