@@ -85,7 +85,7 @@ jobs:
           set -e
           export PATH="$HOME/.cargo/bin:$PATH"
           cargo generate-lockfile
-          grep -q 'creusot-contracts' Cargo.lock
+          grep -q 'creusot-std' Cargo.lock
           cargo build --locked
           cargo test --locked
       - name: cargo creusot (coma + why3find prove, z3+cvc5 via why3find.json; fail closed)
