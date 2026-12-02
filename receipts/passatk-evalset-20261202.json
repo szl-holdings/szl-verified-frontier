@@ -1,0 +1,796 @@
+{
+  "schema": "szl-receipt/v1",
+  "kind": "benchmark",
+  "contract_id": "passatk/recipe_profile:v1",
+  "kernel_version": 1,
+  "toolchain": {
+    "python": "3.12.10",
+    "implementation": "CPython"
+  },
+  "inputs_sha256": {
+    "results": "8b8aed782733a44d0bd2b615495030d0cb4741daab26b8bc2fbf9c4b95ef752e",
+    "harness": "64cd8781d67a3c9fbfe2941b2ff4be3176af2280ad08fc386db72d0a7cdf57b9"
+  },
+  "fp_mode": "exact-integer-fraction-estimator",
+  "backend": "python-stdlib",
+  "result": {
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "targets": [
+      {
+        "id": "dot_f64_evalset_j00",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j00_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j01",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j01_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j02",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j02_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j03",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j03_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j04",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j04_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j05",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j05_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j06",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j06_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j07",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j07_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j08",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j08_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j09",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j09_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j10",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j10_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "dot_f64_evalset_j11",
+        "n": 50,
+        "c": 50,
+        "recipe": [
+          "rust",
+          "dot_f64",
+          "evalset_len_schedule_j11_t50"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j00",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j00_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j01",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j01_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j02",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j02_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j03",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j03_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j04",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j04_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j05",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j05_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j06",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j06_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j07",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j07_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j08",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j08_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      },
+      {
+        "id": "tmm_evalset_j09",
+        "n": 200,
+        "c": 200,
+        "recipe": [
+          "rust",
+          "coffee_tmm_1d",
+          "evalset_stack_j09_grid200"
+        ],
+        "pass_at_k": {
+          "1": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "5": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          },
+          "10": {
+            "exact": [
+              1,
+              1
+            ],
+            "decimal": 1.0
+          }
+        }
+      }
+    ],
+    "aggregate": {
+      "1": {
+        "targets_measured": 22,
+        "mean_exact": [
+          1,
+          1
+        ],
+        "mean_decimal": 1.0
+      },
+      "5": {
+        "targets_measured": 22,
+        "mean_exact": [
+          1,
+          1
+        ],
+        "mean_decimal": 1.0
+      },
+      "10": {
+        "targets_measured": 22,
+        "mean_exact": [
+          1,
+          1
+        ],
+        "mean_decimal": 1.0
+      }
+    },
+    "differential_witness": {
+      "max_n": 8,
+      "subsets_enumerated": 4052,
+      "comparisons": 240,
+      "all_equal": true
+    }
+  },
+  "tolerances": {
+    "estimator": "exact (Fraction); no floating point in the estimator"
+  },
+  "assumptions": [
+    "samples within a target are i.i.d. draws from one fixed generator + recipe configuration; the unbiased estimator is invalid under correlated or mixed-config samples",
+    "recorded pass/fail booleans are ground truth produced upstream by the Rust differential rungs and their receipts; the harness does not re-verify target semantics",
+    "recipe composition per target is metadata only in this rung; it does not alter the estimator",
+    "a target with n < k is reported UNAVAILABLE_k_gt_n and excluded from that k's aggregate; never clamped, never imputed",
+    "aggregate mean is exact and unweighted over measured targets",
+    "inputs_sha256 hashes the raw results-file bytes as read"
+  ],
+  "prior_receipt": "f305ca02f0c0d91993fe29bec42353dd1c01872288e127d9472e065d7e73096a",
+  "created_at": "2026-12-02T00:06:22.610934+00:00"
+}

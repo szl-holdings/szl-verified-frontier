@@ -43,6 +43,8 @@ passatk/ is the pass@k harness rung of the docs/PHASES.md ladder. It consumes pe
 
     python -m passatk.harness --results examples/passatk-demo.json --k 1,5,10 --self-differential
 
+The evaluation set has 22 measured targets (examples/passatk-evalset-20261202.json): 12 dot_f64 targets x 50 samples each (bit-exact Python-vs-Rust verdicts) and 10 tmm targets x 200 frequency samples each (absolute deviation <= 1e-12), built by tests/differential/build_passatk_evalset.py. Per-target (n, c) counts and the harness receipt chain are pinned by tests/test_passatk_evalset.py: the measurement receipt (receipts/passatk-evalset-measured-20261202.json) is the sha256 prior of the evaluation receipt (receipts/passatk-evalset-20261202.json). Aggregate numbers live in receipts, never in prose, and every claim stays PROPOSE-ONLY.
+
 ## Reading order
 
 1. docs/COFFEE-SPEC.md
