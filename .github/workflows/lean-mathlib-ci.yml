@@ -38,7 +38,9 @@ jobs:
         run: |
           lake --version
           lake exe cache get
-          lake build
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+          ! grep -q "declaration uses 'sorry'" build.log
       - name: Verify compiled mathlib-plane module
         working-directory: lean-mathlib
         run: |
@@ -48,3 +50,12 @@ jobs:
       - name: Verify the public proof API and band boundaries
         working-directory: lean-mathlib
         run: lake env lean test/BandApi.lean
+      - name: Verify compiled sensitivity module
+        working-directory: lean-mathlib
+        run: |
+          artifact=".lake/build/lib/lean/SzlVerifiedFrontier/Sensitivity.olean"
+          test -s "$artifact"
+          sha256sum "$artifact"
+      - name: Verify the public sensitivity proof API
+        working-directory: lean-mathlib
+        run: lake env lean test/SensitivityApi.lean

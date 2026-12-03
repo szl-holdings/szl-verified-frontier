@@ -13,4 +13,4 @@ rev = "v4.35.0"
 
 [[lean_lib]]
 name = "SzlVerifiedFrontierMathlib"
-roots = ["SzlVerifiedFrontier.Mathlib"]
+roots = ["SzlVerifiedFrontier.Mathlib", "SzlVerifiedFrontier.Sensitivity"]
