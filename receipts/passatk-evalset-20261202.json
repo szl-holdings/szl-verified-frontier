@@ -4,12 +4,12 @@
   "contract_id": "passatk/recipe_profile:v1",
   "kernel_version": 1,
   "toolchain": {
-    "python": "3.12.10",
+    "python": "3.13.5",
     "implementation": "CPython"
   },
   "inputs_sha256": {
-    "results": "e8ea1164c0487a2d018a596564ec97e88a9a0933e2872752e26d3ab5324df68b",
-    "harness": "64cd8781d67a3c9fbfe2941b2ff4be3176af2280ad08fc386db72d0a7cdf57b9"
+    "results": "cc54548ae299c60d6c0b04fee36e4f69450024b465577c6528850e78f093c5c8",
+    "harness": "2dd465f0af380d52193ffcffa00eebbdc3ff5eff6458b9eabf2dd924f8efa381"
   },
   "fp_mode": "exact-integer-fraction-estimator",
   "backend": "python-stdlib",
@@ -330065,6 +330065,6 @@
     "aggregate mean is exact and unweighted over measured targets",
     "inputs_sha256 hashes the raw results-file bytes as read"
   ],
-  "prior_receipt": "b1fdc81fadc0f0715ad6174fca60ef16686e625383ee5c66cf92a0201215e136",
-  "created_at": "2026-12-02T02:41:21.815722+00:00"
+  "prior_receipt": "dfd93e26b004e231dc9ccb0fe3079d03c8950094a12fdf11e96b5bcd2bf6d69b",
+  "created_at": "2026-12-03T20:08:07.261760+00:00"
 }
