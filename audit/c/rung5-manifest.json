@@ -1,0 +1,60 @@
+{
+  "schema": "szl.c.rung5-manifest/v1",
+  "rung": "C",
+  "step": 5,
+  "subject": "integration/handover close-out of the rung C stack (per the Kimi item-5 design ruling, receipt kimi_c_item5_design_ruling.json sha256 c5fc67f7bce3ad9df14560d531f3c4748d82bc2fc0fceabaef3ca0894fa0ea8c)",
+  "pr_strategy": "single propose-only PR branched from main tip a382d237c9e43503fb75729f5a2ce730f542a521; verification RECORD of the landed chain, integration validation KATs (tests-of-tests, cache-off), and the handover close-out document; no new runtime functionality; the merge waits for its own discrete owner act or an explicit named self-merge directive",
+  "integrated_chain": {
+    "PR#1_receipt_harness": "2af7690773c553c99a8cc6e3c950aafcc1660088",
+    "PR#28_emitter_differential_audit": "squash-merged as main fe44e8cc8e538452730ed0838f3334898e1ea8723 (owner account, 2026-12-02T10:57:30Z)",
+    "PR#42_blockkv_cache": "squash-merged as main 9ee702cdf3bbac449a9d9513a2a6f25166006d7f (owner account, 2026-12-02T11:12:25Z), cache-off default, KV-008 bit-identity witnessed",
+    "PR#43_lean_runtime_linkage": "squash-merged as main 9e4a2056c5a4505d60230b91e7955e3caf6294fd (2026-12-02T11:49:57Z); code head 7acd697 carried 125/125 local and green ci 46874608560 / 46874696315 / audit 46874696616",
+    "PR#44_verification_record": "merged as main 5f04dbbe00ebdf338119aad9b05076b630b02055 (2026-12-03T02:06:35Z); completed the rung4-manifest verification record; no placeholders remain on main"
+  },
+  "main_tip_attestation": "a382d237c9e43503fb75729f5a2ce730f542a521 (this branch's base; measured 2026-12-03)",
+  "frozen_d_base": "26bf6eebc29e756b1d3e37268965f3a4a3635d2d (rung D stays frozen; this close-out mutates nothing on the landed chain)",
+  "landed_pins_at_authoring": {
+    "python/szl_verified_frontier/emit_receipt.py": "6e82195a7adf0ec7c60241f0aee15f52c448fe1d",
+    "python/szl_verified_frontier/blockkv_cache.py": "5201ac071d5a21fb9b8091d729ea7f2cd9608f3f",
+    "python/szl_verified_frontier/lean_linkage.py": "f5dcb1134d7398aa47e2065f051fe4e30ca2c005",
+    "python/szl_verified_frontier/reference.py": "cbbcf9ab52351f2041d3a689960c238d5e644c78",
+    "lean/SzlVerifiedFrontier/Basic.lean": "db22bab9ef3103eb3df10b947d07dd53072e3c49",
+    "audit/c/rung4-manifest.json": "47a89bfa10dbcc4c0d7d184d460d33584dd02adf"
+  },
+  "cache_on": "owner-gated; not executed; not authorized by any standing directive",
+  "sibling_lanes": "PR #29 (passatk) and PR #47 (a4-heal-main) untouched; zero-stomp held",
+  "forbidden_claims": "the (i)-(vi) list from the PR#4 design ruling remains binding in every authored document and receipt of this close-out",
+  "performance_claims": "none made, none tested",
+  "integration_kats_realized": [
+    "the four landed production modules import and agree on the shared pins (contract coffee_tmm_1d:v1, szl-receipt/v1, szl.blockkv.state/v1, band constants matching the pinned Lean text)",
+    "full chain end-to-end cache-off: certify_band -> certification_receipt via the landed emitter -> prior_receipt chaining -> blockkv_entry_from_receipt -> landed validate_entry -> put/get byte-identical round-trip -> re-put no-op",
+    "conclusion grid: certify_band accepts and returns in_band_tol across nominal/df/measured grids; every accepted certificate lands certified=True",
+    "fail-closed at the front: an uncertifiable vector raises and produces no receipt, hence no entry",
+    "chain tamper rejection end-to-end: tampered grounding digest rejected by the landed validator and by put() with no partial state",
+    "cache-off attested everywhere: default constructor off, store_dir constructor off, and no production source contains enabled=True",
+    "authored surface honesty: the linkage module carries its honesty block; no theorem-proof, machine-check, or speedup claim appears in the authored surface",
+    "close-out artifacts present: this manifest plus audit/c/rung5-closeout.md attesting the main tip and the owner-gated cache"
+  ],
+  "kats_not_claimed": [
+    "cache-on activation, cache hits, memoization, speedup, or any performance property",
+    "any change, endorsement, or re-verification of the Lean plane (pinned read-only text artifact)",
+    "new runtime functionality of any kind (this step is a record plus tests-of-tests)",
+    "rung D work (the frozen base stays frozen; the next rung/plan decision is owner-gated)"
+  ],
+  "rulings": {
+    "LAP-C8-ITEM5-DESIGN-20261203": "cloud Kimi item-5 design ruling (receipt kimi_c_item5_design_ruling.json sha256 c5fc67f7bce3ad9df14560d531f3c4748d82bc2fc0fceabaef3ca0894fa0ea8c): close-out scope fixed (manifest + integration KATs cache-off + handover doc, single PR, no scope creep); today's escalated owner verbatim changes no merge governance and does not authorize self-merge or cache activation; guards list adopted in full",
+    "LAP-C3-STACKAUTH-20261202": "cloud Kimi stack ruling (receipt kimi_c_rung3_stackauth_ruling.json sha256 a0cc15a97d3dfe328668ffaa125770ebbdc412d2d99363c9af61f803514acb96): item-5 mapping, one hard pause before each merge, authoring proceeds without waiting",
+    "LAP-C7-CHAIN-20261202": "rung4 design eec44689db4ffebac6b2e9af63fc288938e6ebad33a4c289b5d032c1eb713477, diff adjudication c5f7b636b22e112d70435c62e534820c80e97f0cce5e6e9a31e98b3b2d3022ba, remedy confirm b04cee0072201e59debf319197ea5b03321a0b64485ccdb4f29ca16f27a5fba4 (forbidden claims, per-head check attribution, merge-race completion doctrine)"
+  },
+  "owner_gated": [
+    "this close-out PR merge (discrete owner act or explicit named self-merge directive)",
+    "cache-on activation anywhere in production (forbidden until the owner activates it)",
+    "the next rung / new plan decision (rung D base stays frozen until the owner rules)"
+  ],
+  "verification": {
+    "local_suite": "filled at commit time",
+    "branch_head": "filled at commit time",
+    "ci_and_audit": "recorded on the PR merge-readiness comment and in wave-logs receipts for the exact PR head; never attributed from an older head (D-LAPC7b)",
+    "kimi_diff_adjudication": "recorded on the PR and in wave-logs receipts once fired"
+  }
+}
