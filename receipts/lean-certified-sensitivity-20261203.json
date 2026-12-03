@@ -1,0 +1,87 @@
+{
+  "schema": "szl.receipt/lean-certified-sensitivity/v1",
+  "lap": "certified-sensitivity-absorb-20261203",
+  "date": "2026-12-03",
+  "seat": "vibe-web-frontier-seat",
+  "rung": "Certified sensitivity of the TMM propagation factor (lossless layer, thickness parameter)",
+  "leader_studied": {
+    "paper": "Automatic Certified Differentiation in Lean",
+    "author": "Ramy Shahin",
+    "arxiv": "2610.36396v1",
+    "url": "https://arxiv.org/abs/2610.36396",
+    "method_absorbed": "derivative certificates composed from existing mathlib theorems only; explicit validity domain; machine-checked step-wise"
+  },
+  "kimi_advisory": {
+    "model": "kimi-k3.1-pro:cloud via device ollama, think:false",
+    "consult_s": 36.0,
+    "verdict": "absorb #1 of 5 candidates",
+    "receipt_ref": "C:/SZL/edge-debug/kimi_vf_absorb_ask_receipt_20261203.json",
+    "reply_ref": "C:/SZL/edge-debug/kimi_vf_absorb_ask_20261203.txt",
+    "role": "advisory only, never gating"
+  },
+  "build": {
+    "lake_build_rc": 0,
+    "jobs": 2174,
+    "module_compile_s_final": 13,
+    "iterations": 5,
+    "iteration_notes": [
+      "v4.35 module system: plain imports are private; public import of defining modules required (Lean hint-verified)",
+      "Complex.abs removed in v4.35: complex modulus stated with the norm",
+      "Complex.conj -> starRingEnd in v4.35 API",
+      "exp layer bridged via Complex.exp_eq_exp_ℂ (Mathlib/Analysis/SpecialFunctions/Exponential.lean)",
+      "Real.sqrt_sq_eq_abs stated with k^2 (ring-bridged from k*k)"
+    ],
+    "theorems": [
+      "SzlVerifiedFrontier.hasDerivAt_propagation",
+      "SzlVerifiedFrontier.norm_propagation_eq_one",
+      "SzlVerifiedFrontier.propagation_sensitivity",
+      "SzlVerifiedFrontier.propagation_within_tolerance"
+    ],
+    "axioms_audit": {
+      "propagation_sensitivity": ["propext", "Classical.choice", "Quot.sound"],
+      "norm_propagation_eq_one": ["propext", "Classical.choice", "Quot.sound"],
+      "hasDerivAt_propagation": ["propext", "Classical.choice", "Quot.sound"],
+      "sorry_ax": false
+    },
+    "importer_test_rc": 0,
+    "oleans": {
+      "SzlVerifiedFrontier/Sensitivity.olean": {
+        "sha256": "610c2ce24cf709d3c47ea02ebcb94d7a3163f76a11a3bfd741fa319b32eb6b44",
+        "size_bytes": 18616
+      },
+      "SzlVerifiedFrontier/Mathlib.olean": {
+        "sha256": "d784f8cdc72102292f710962a24c0b4576d50066cd9f9994c88f48b713ed29dc",
+        "size_bytes": 10136
+      }
+    }
+  },
+  "lemma_provenance": {
+    "hasDerivAt_exp_smul_const": "Mathlib/Analysis/SpecialFunctions/Exponential.lean",
+    "Complex.exp_eq_exp_ℂ": "Mathlib/Analysis/SpecialFunctions/Exponential.lean",
+    "norm_image_sub_le_of_norm_deriv_right_le_segment": "Mathlib/Analysis/Calculus/MeanValue.lean",
+    "Complex.norm_exp_ofReal_mul_I": "Mathlib/Analysis/Complex/Trigonometric.lean",
+    "Complex.norm_I/Complex.norm_def": "Mathlib/Analysis/Complex/Norm.lean",
+    "Complex.normSq_apply/mul_re/mul_im/I_re/I_im/ofReal_re/ofReal_im/ofReal_mul": "Mathlib/Basic/Complex/Basic.lean",
+    "Real.sqrt_sq_eq_abs": "Mathlib (Real)",
+    "Set.mem_Icc": "Mathlib/Order/Interval/Set/Defs.lean"
+  },
+  "ci_additions": [
+    "sorry-gate on lake build output in lean-mathlib-ci.yml",
+    "Sensitivity.olean verify step (test -s + sha256sum)",
+    "lake env lean test/SensitivityApi.lean importer test step"
+  ],
+  "probes": [
+    "C:/SZL/edge-debug/vf4_probe_api.lean",
+    "C:/SZL/edge-debug/vf4_probe_api.log",
+    "C:/SZL/edge-debug/vf4_build3.log",
+    "C:/SZL/edge-debug/vf4_apitest.log",
+    "C:/SZL/edge-debug/vf4_evidence.log"
+  ],
+  "git": {
+    "branch": "absorb/certified-sensitivity-20261203",
+    "base": "4d9e3d2001f924935344968da11a04e5e8464346",
+    "worktree": "C:/SZL/work/vf-absorb (fresh clone, sibling workspace untouched)",
+    "propose_only": true,
+    "owner_merges": true
+  }
+}
