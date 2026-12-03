@@ -13,8 +13,10 @@ arithmetic bodies are opaque in this PoC.
 
 ## Pins (law)
 - creusot-contracts =0.15.0 (exact), Creusot toolchain tag v0.15.0
-- why3 1.8.2 (workflow aborts on any other version)
+- why3 1.8.2 (creusot-INSTALL-managed; workflow aborts on any other version)
 - provers: z3 (apt) + cvc5 (pip), versions logged; replay gate in workflow
+- why3find.json: project prover config pinned to z3 + cvc5 only
+  (upstream v0.15.0 template; alt-ergo/cvc4 not installed in CI)
 - cargo --locked everywhere after in-run lockfile generation
 
 ## Receipt + independent checker
@@ -32,3 +34,10 @@ arithmetic bodies are opaque in this PoC.
 Seat-drafted after the Kimi rail went unresponsive mid-lap; advisory
 review owed on rail recovery (Kimi never gates). Distinct lane from the
 dot_f64 PoC (#33). Salad NOT involved; zero device CPU.
+
+Lap-2/3 CI-truth note: creusot 0.15.0 has no `prove` subcommand; the
+default `cargo creusot` runs coma+prove stages and `--only prove`
+replays. cargo flags go after `--`. INSTALL accepts `--external` only
+for provers (z3/cvc5) and manages why3/why3find itself. Verified against
+the v0.15.0 sources; Kimi consult (KIMI-A4-PROVE-20261202) honestly
+returned UNKNOWN and is credited for the introspection method.
