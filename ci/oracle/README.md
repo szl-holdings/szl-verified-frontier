@@ -10,7 +10,7 @@ Ledger row 2006, item A8. Not to be merged without Stephen's yes.
 
 Differences from the device drivers, stated plainly:
 
-- The device gates (LPBench heartbeat `sha256sums=true`, `spec_extension_landed.json`) are laptop-local files and do not apply on a runner. The workflow is manual (`workflow_dispatch`); the weekly schedule is wired but disabled unless repo variable `A8_ORACLE_SCHEDULE_ENABLED=true`.
+- The device gates (LPBench heartbeat `sha256sums=true`, `spec_extension_landed.json`) are laptop-local files and do not apply on a runner. The workflow is manual (`workflow_dispatch`) plus a pull_request run limited to `ci/oracle/**` and the workflow file; the weekly schedule is wired but disabled unless repo variable `A8_ORACLE_SCHEDULE_ENABLED=true`.
 - The staged stages `coffee_tmm_oblique`, `coffee_multiband`, `coffee_jca_porous` need spec-extension code that is not in this repo. They are recorded `NOT_RUN` in the receipt; no claim is made for them. No new examples are authored (spec-extension-before-examples guard stays).
 - Results are evidence under the stated model assumptions, not physical truth.
 

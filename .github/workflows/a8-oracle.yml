@@ -4,11 +4,16 @@ name: a8-oracle
 # (postbench/02_numpy_oracle.py, postbench/03_coffee_examples.py) onto GitHub-hosted runners so
 # nothing runs on the BETTERWITHAGE laptop. Not to be merged without Stephen's yes.
 #
-# Triggers: manual only by default. The weekly schedule below is wired but OFF: the scheduled
+# Triggers: manual by default, plus a pull_request run limited to changes under ci/oracle/ or this
+# file so the proposal shows its own CI evidence. The weekly schedule below is wired but OFF: the scheduled
 # run is skipped unless the repository variable A8_ORACLE_SCHEDULE_ENABLED is set to "true"
 # (and a schedule only ever fires from the default branch, i.e. after a merge).
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "ci/oracle/**"
+      - ".github/workflows/a8-oracle.yml"
   schedule:
     - cron: "23 6 * * 1"
 
