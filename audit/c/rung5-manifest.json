@@ -52,8 +52,8 @@
     "the next rung / new plan decision (rung D base stays frozen until the owner rules)"
   ],
   "verification": {
-    "local_suite": "filled at commit time",
-    "branch_head": "filled at commit time",
+    "local_suite": "python run_tests.py at commit A head: 134 tests, 0 failures, 0 errors, rc 0 (125 prior + 9 new integration KATs)",
+    "branch_head": "94ddef4ec524c317ffc247ca9440650d80cf3c00 (commit A, carries all content; the verification-fill commit B changes only this manifest file)",
     "ci_and_audit": "recorded on the PR merge-readiness comment and in wave-logs receipts for the exact PR head; never attributed from an older head (D-LAPC7b)",
     "kimi_diff_adjudication": "recorded on the PR and in wave-logs receipts once fired"
   }
