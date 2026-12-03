@@ -1,9 +1,9 @@
 {
  "cargo_lock_generated_in_ci": true,
  "cargo_lock_sha256": null,
- "cargo_toml_sha256": "30c803d76ffe8c321b707af5080fda985525c47be9f0e5b2736f817f5198b540",
- "ci_run_url": "https://github.com/szl-holdings/szl-verified-frontier/pull/35",
- "code_sha256": "a96b84d16a8a1cecbdee1f909a6bc18888f52c26762ac423b86e49a3adc8e6c2",
+ "cargo_toml_sha256": "a11d691d8eecf7b643b0cd2dff82bfcc73cf7f9b7e4837f505634fe9becf2b49",
+ "ci_run_url": "https://github.com/szl-holdings/szl-verified-frontier/actions/runs/47106345442",
+ "code_sha256": "3bc9c72db7abfa3ca2e6684eb074ec5683fe2c91832ef73b821864604461655b",
  "prior_chain": {
   "passatk_measurement_receipt_sha256": "b1fdc81fadc0f0715ad6174fca60ef16686e625383ee5c66cf92a0201215e136",
   "pr29_head": "eb0e658f04a1e96e800872e83c47889d50735183"
@@ -13,5 +13,5 @@
   "creusot": "0.15.0",
   "why3": "1.8.2"
  },
- "workflow_sha256": "1cd329b70f497264972a2a4f997c54e6d3e61a22f5a056fef5c592c329cf12e6"
+ "workflow_sha256": "1c60cda086a4c126819e2d08c250356c4df98d2ac73ed935e57677ec0bae01c2"
 }
