@@ -1,0 +1,2 @@
+# Pinned per postbench/FIRE.md (numpy==2.2.6). A pin mismatch aborts, fail-closed.
+numpy==2.2.6

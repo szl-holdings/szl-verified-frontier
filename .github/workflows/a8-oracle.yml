@@ -1,0 +1,69 @@
+name: a8-oracle
+
+# A8 (ledger row 2006), PROPOSE-ONLY. Re-homes the device-staged post-bench drivers
+# (postbench/02_numpy_oracle.py, postbench/03_coffee_examples.py) onto GitHub-hosted runners so
+# nothing runs on the BETTERWITHAGE laptop. Not to be merged without Stephen's yes.
+#
+# Triggers: manual only by default. The weekly schedule below is wired but OFF: the scheduled
+# run is skipped unless the repository variable A8_ORACLE_SCHEDULE_ENABLED is set to "true"
+# (and a schedule only ever fires from the default branch, i.e. after a merge).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a8-oracle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coffee-examples:
+    name: COFFEE examples (certify + independent checker + fail-closed corpus)
+    if: github.event_name != 'schedule' || vars.A8_ORACLE_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Run COFFEE examples driver
+        run: python ci/oracle/coffee_examples.py --out-dir "$RUNNER_TEMP/coffee-examples"
+      - name: Upload receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coffee-examples-receipts
+          path: ${{ runner.temp }}/coffee-examples
+          if-no-files-found: error
+          retention-days: 30
+
+  numpy-oracle:
+    name: NumPy oracle (numpy==2.2.6, coffee_tmm_1d)
+    if: github.event_name != 'schedule' || vars.A8_ORACLE_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned NumPy
+        run: python -m pip install -r ci/oracle/requirements-oracle.txt
+      - name: Run NumPy oracle
+        run: python ci/oracle/numpy_oracle.py --out "$RUNNER_TEMP/numpy-oracle-receipt.json"
+      - name: Upload receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: numpy-oracle-receipt
+          path: ${{ runner.temp }}/numpy-oracle-receipt.json
+          if-no-files-found: error
+          retention-days: 30
