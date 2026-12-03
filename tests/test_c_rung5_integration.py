@@ -13,6 +13,7 @@ re-proves, or machine-checks any Lean theorem.
 """
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -61,11 +62,15 @@ class TestLandedChainWired(unittest.TestCase):
         self.assertFalse(B.BlockKVCache().enabled)
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(B.BlockKVCache(store_dir=tmp).enabled)
-        # no production source activates the cache (owner-gated, forbidden)
+        # no production source activates the cache (owner-gated, forbidden);
+        # regex-hardened per the Kimi diff adjudication q2(1) so whitespace,
+        # attribute assignment, and formatting variants cannot bypass the scan
+        pat = re.compile(r"enabled\s*=\s*True")
+        attr_pat = re.compile(r"\.enabled\s*=\s*True")
         for src in sorted(PKG.glob("*.py")):
             body = src.read_text(encoding="utf-8")
-            self.assertNotIn("enabled=True", body, src.name)
-            self.assertNotIn("enabled = True", body, src.name)
+            self.assertIsNone(pat.search(body), src.name)
+            self.assertIsNone(attr_pat.search(body), src.name)
 
 
 class TestEndToEndChain(unittest.TestCase):
