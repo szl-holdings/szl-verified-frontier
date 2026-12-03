@@ -15,9 +15,9 @@
 //! over the seat's pre-seed variant (simpler invariant, no out-of-loop
 //! indexing). Kimi advisory-never-gates; the seat verified the design.
 
-use creusot_contracts::*;
+use creusot_std::prelude::*;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(std::clone::Clone, std::marker::Copy, std::fmt::Debug)]
 pub struct Cx {
     pub re: f64,
     pub im: f64,
@@ -39,7 +39,7 @@ impl Cx {
     // opaque: mirrored from coffee_tmm_1d:v1, unverified in this PoC
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(std::clone::Clone, std::marker::Copy, std::fmt::Debug)]
 pub struct Layer {
     pub rho: f64,
     pub c: f64,
@@ -58,7 +58,7 @@ pub fn layer_count(layers: &[Layer]) -> usize {
 /// and i > 0 at access time) and the loop terminates (i strictly
 /// decreases to 0). The accumulated value is NOT claimed numerically
 /// correct; the combine step is an opaque structural stand-in.
-#[requires(!layers.is_empty())]
+#[requires(layers@.len() > 0)]
 fn surface_impedance_a4_inner(layers: &[Layer], f: f64) -> Cx {
     // In-loop first-iteration seeding: no Option state transitions and no
     // pre-loop last-layer indexing (KIMI-A4-LIBRS-20261202 design choice).
@@ -66,7 +66,7 @@ fn surface_impedance_a4_inner(layers: &[Layer], f: f64) -> Cx {
     let mut first = true;
     let mut i: usize = layers.len();
 
-    #[invariant(bound, i <= layers.len())]
+    #[invariant(i@ <= layers@.len())]
     while i > 0 {
         let layer = layers[i - 1];
         let z = Cx::new(layer.rho * layer.c, layer.eta * layer.d);
@@ -87,9 +87,9 @@ fn surface_impedance_a4_inner(layers: &[Layer], f: f64) -> Cx {
 /// Public shape mirroring the repo kernel's fail-closed discipline: empty
 /// input is rejected structurally; the verified target is the loop above.
 /// No .expect, no panic path.
-pub fn surface_impedance_a4(layers: &[Layer], f: f64) -> Result<Cx, String> {
+pub fn surface_impedance_a4(layers: &[Layer], f: f64) -> Result<Cx, ()> {
     if layers.is_empty() {
-        return Err("coffee_tmm_1d: at least one layer required".to_string());
+        return Err(());
     }
 
     Ok(surface_impedance_a4_inner(layers, f))

@@ -18,7 +18,7 @@ jobs:
   prove:
     if: github.event_name == 'workflow_dispatch' || github.head_ref == 'propose/creusot-tmm-a4'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Fail closed outside the propose branch
         run: |
@@ -31,65 +31,75 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Install provers + opam (versions logged, fail-closed checks after)
+      - name: Install base tools (apt opam; provers come from Creusot's own pinned downloads)
         run: |
+          set -e
           sudo apt-get update -y
-          sudo apt-get install -y z3 libgmp-dev pkg-config opam
-          python3 -m pip install --quiet cvc5
-      - name: Pin + verify tool versions (fail closed on any drift)
-        run: |
-          set -e
-          export PATH="$HOME/.local/bin:$PATH"
-          z3 --version
-          cvc5 --version | head -2
+          sudo apt-get install -y libgmp-dev pkg-config opam libcairo2-dev libgtk-3-dev libgtksourceview-3.0-dev
           opam init --disable-sandboxing -y >/dev/null 2>&1
-          eval $(opam env)
-          opam repo add coq-released https://coq.inria.fr/opam/released >/dev/null 2>&1 || true
-          opam install -y why3.1.8.2 why3find
-          why3 config detect
-          WHY3V=$(why3 --version | grep -o '1.8.2' || true)
-          if [ "$WHY3V" != "1.8.2" ]; then echo "ABORT: why3 version not 1.8.2"; why3 --version; exit 1; fi
-          echo "PIN_OK why3=1.8.2"
-      - name: Install Creusot v0.15.0 (pinned tag; external why3/why3find/z3/cvc5)
+          echo "BASE_TOOLS_OK"
+      - name: Install Creusot v0.15.0 (pinned tag; INSTALL downloads its pinned z3/cvc5/alt-ergo)
         run: |
           set -e
-          eval $(opam env)
+          export PATH="$HOME/.cargo/bin:$PATH"
           git clone --depth 1 --branch v0.15.0 https://github.com/creusot-rs/creusot.git /tmp/creusot
           cd /tmp/creusot
-          TOOLCHAIN=$(cat rust-toolchain 2>/dev/null || echo stable)
+          # rust-toolchain is a TOML file: read the channel key, not the raw file.
+          TOOLCHAIN=$(sed -n 's/^channel[ ]*=[ ]*"\(.*\)"/\1/p' rust-toolchain | head -1)
+          if [ -z "$TOOLCHAIN" ]; then TOOLCHAIN=stable; fi
+          echo "TOOLCHAIN=$TOOLCHAIN"
           rustup toolchain install "$TOOLCHAIN"
           rustup component add rust-src || true
-          ./INSTALL --external why3-and-why3find --external z3 --external cvc5
-          eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-          CV=$(cargo creusot --version 2>/dev/null || true)
+          # NOTE: pip's cvc5 wheel ships Python bindings only, NO CLI binary
+          # (source: cvc5 docs; Kimi consult KIMI-A4-INSTALL-20261202 rank-1).
+          # So provers are NOT --external: INSTALL's builtin mode downloads
+          # Creusot's pinned z3/cvc5/alt-ergo binaries itself.
+                    # The historical GitLab URL in Creusot v0.15's pinned opam manifest
+          # no longer serves Git smart HTTP in GitHub Actions. AdaCore's public
+          # mirror preserves the exact Why3 commit, so keep the hash and swap
+          # only the transport endpoint before running the pinned installer.
+          WHY3_MIRROR='git+https://github.com/AdaCore/why3.git'
+          OLD_WHY3='git+https://gitlab.inria.fr/why3/why3.git'
+          sed -i "s#${OLD_WHY3}#${WHY3_MIRROR}#g" creusot-deps.opam
+          grep -Fq "${WHY3_MIRROR}#05bf4ddf55cb3042f34c3bc0ed3aff56a226978a" creusot-deps.opam
+          ./INSTALL
+          CV=$(cargo creusot version 2>&1 || true)
           echo "cargo-creusot version: $CV"
-          if ! echo "$CV" | grep -q "0.15.0"; then echo "ABORT: cargo creusot version not 0.15.0"; exit 1; fi
+          if ! echo "$CV" | grep -q "cargo-creusot 0.15.0"; then echo "ABORT: cargo creusot version not 0.15.0"; exit 1; fi
           echo "PIN_OK creusot=0.15.0 toolchain=$TOOLCHAIN"
+      - name: Verify creusot-managed why3 + prover pins (fail closed on drift)
+        run: |
+          set -e
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo creusot setup status || true
+          BIN="$HOME/.local/share/creusot/bin"
+          ls -la "$BIN"
+          "$BIN/why3" --version
+          if ! "$BIN/why3" --version | grep -q "1.8.2"; then echo "ABORT: creusot-managed why3 is not 1.8.2"; exit 1; fi
+          "$BIN/z3" --version
+          "$BIN/cvc5" --version | head -1
+          echo "PIN_OK why3=1.8.2 + creusot-pinned z3/cvc5 (versions logged above)"
       - name: Generate lockfile from exact pins, then build+test --locked (fail closed)
         working-directory: poc/creusot-tmm-a4
         run: |
           set -e
-          eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           cargo generate-lockfile
-          grep -q 'creusot-contracts' Cargo.lock
+          grep -q 'creusot-std' Cargo.lock
           cargo build --locked
           cargo test --locked
-      - name: cargo creusot --locked (proof obligations; fail closed)
+      - name: cargo creusot (coma + why3find prove, z3+cvc5 via why3find.json; fail closed)
         working-directory: poc/creusot-tmm-a4
         run: |
           set -e
-          eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-          cargo creusot --locked
-      - name: Prover replay z3+cvc5 via why3find (fail closed)
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo creusot -- --locked
+      - name: Prover replay --only prove (fail closed)
         working-directory: poc/creusot-tmm-a4
         run: |
           set -e
-          eval $(opam env)
-          export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-          cargo creusot prove --prover z3 --prover cvc5 --locked || { echo "NOTE: prove subcommand shape may differ in 0.15.0; failing closed"; exit 1; }
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo creusot --only prove -- --locked || { echo "NOTE: why3find reported unproved goals or failed; failing closed"; exit 1; }
       - name: Generate A4 proof-carrying receipt (independent checker, --generate)
         working-directory: poc/creusot-tmm-a4
         run: |
@@ -108,7 +118,9 @@ jobs:
           name: creusot-tmm-a4-receipts
           path: |
             poc/creusot-tmm-a4/Cargo.lock
+            poc/creusot-tmm-a4/why3find.json
             poc/creusot-tmm-a4/why3.conf
             poc/creusot-tmm-a4/receipts/a4_receipt.json
-            poc/creusot-tmm-a4/target/creusot/
+            poc/creusot-tmm-a4/verif/
+            poc/creusot-tmm-a4/.why3find/
           if-no-files-found: error
