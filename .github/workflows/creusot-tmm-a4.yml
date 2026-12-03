@@ -16,15 +16,32 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prove:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'propose/creusot-tmm-a4'
+    # Runs on manual dispatch, or on a same-repository PR whose head branch is
+    # under propose/ (never on forks). The old literal branch name
+    # 'propose/creusot-tmm-a4' silently skipped this job for every other
+    # propose/* head, e.g. propose/a4-heal-main (PR #47).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.head_ref, 'propose/'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Fail closed outside the propose branch
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
         run: |
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "${{ github.head_ref }}" != "propose/creusot-tmm-a4" ]; then
-            echo "ABORT: unexpected head_ref ${{ github.head_ref }}"
-            exit 1
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            case "$HEAD_REF" in
+              propose/*) ;;
+              *) echo "ABORT: unexpected head_ref $HEAD_REF"; exit 1 ;;
+            esac
+            if [ "$HEAD_REPO" != "$THIS_REPO" ]; then
+              echo "ABORT: fork head repo $HEAD_REPO"; exit 1
+            fi
           fi
       # Actions are SHA-pinned per org policy (sha_pinning_required):
       # checkout = v4.2.2, upload-artifact = v4.6.2.
