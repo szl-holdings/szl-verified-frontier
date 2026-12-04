@@ -267,8 +267,10 @@ mod tests {
         assert!(lip_mix_f64(&h, &d, 1.1).is_err());
         assert!(lip_mix_f64(&h, &d, f64::NAN).is_err());
         assert!(lip_mix_f64(&h, &d, f64::INFINITY).is_err());
-        assert!(lip_mix_f32(&h, &d, -0.1).is_err());
-        assert!(lip_mix_f32(&h, &d, 1.1).is_err());
+        let h32 = [1.0f32, 0.0f32];
+        let d32 = [0.0f32, 1.0f32];
+        assert!(lip_mix_f32(&h32, &d32, -0.1f32).is_err());
+        assert!(lip_mix_f32(&h32, &d32, 1.1f32).is_err());
     }
 
     #[test]
