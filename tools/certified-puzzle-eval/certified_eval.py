@@ -147,22 +147,63 @@ def tolerant_zebra(spec, text):
         if not parts:
             return False
         width = len(parts)
-        return any(tokens[i:i + width] == parts for i in range(len(tokens) - width + 1))
+        for i in range(len(tokens) - width + 1):
+            if tokens[i:i + width] != parts:
+                continue
+            # Do not assign prose of the form "green house 2" to the
+            # preceding house window.
+            tail = tokens[i + width:i + width + 2]
+            if len(tail) == 2 and tail[0] == "house" and tail[1].isdigit():
+                continue
+            return True
+        return False
 
     out = {}
     house_re = re.compile(r"(?i)\bhouse\s*(\d+)\b")
-    matches = list(house_re.finditer(text))
+    matches = []
+    for match in house_re.finditer(text):
+        prefix = text[:match.start()].rstrip()
+        if prefix and prefix[-1] not in "\n;|:":
+            continue
+        matches.append(match)
     for i, m in enumerate(matches):
         house = int(m.group(1))
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         window = text[m.end():end]
-        for nv in vals:
-            if contains_value(window, nv) and nv not in out:
+        for nv, original in vals.items():
+            if contains_value(window, original) and nv not in out:
                 out[nv] = house
     return out
 
 
-_GRID_ROW = re.compile(r"^[\s|,;`]*(?P<cells>[0-9.*](?:[\d\s,.;|*`]*[0-9.*])?)[\s|,;`]*$")
+def _grid_row(line, n):
+    """Parse one tolerant row while separating placeholders from punctuation."""
+    s = line.strip()
+    if not s:
+        return None
+    cells = []
+    for i, ch in enumerate(s):
+        if ch.isdigit():
+            cells.append(int(ch))
+            continue
+        if ch in ".*":
+            prev = s[i - 1] if i else ""
+            nxt = s[i + 1] if i + 1 < len(s) else ""
+            # Markdown bullets and sentence-final punctuation are not cells.
+            if (i == 0 and nxt.isspace()) or (i == len(s) - 1 and prev.isdigit()):
+                continue
+            # Dot/star separators written directly between digits are not
+            # placeholders; spaced punctuation remains an unknown cell.
+            if prev.isdigit() and nxt.isdigit():
+                continue
+            cells.append(0)
+            continue
+        if ch in " \t,;|`":
+            continue
+        return None
+    if not cells and len(s) == n and set(s) <= set(".*"):
+        return [0] * n
+    return cells if len(cells) == n else None
 
 
 def tolerant_grid(n, text):
@@ -176,15 +217,12 @@ def tolerant_grid(n, text):
     blocks = []
     current = []
     for line in text.splitlines():
-        m = _GRID_ROW.match(line.strip())
-        if not m:
-            if current:
-                blocks.append(current)
-                current = []
+        if not line.strip():
+            # Blank lines commonly separate sudoku bands; keep the current
+            # candidate block alive across them.
             continue
-        cells = [0 if ch in ".*" else int(ch)
-                 for ch in m.group("cells") if ch.isdigit() or ch in ".*"]
-        if len(cells) == n:
+        cells = _grid_row(line, n)
+        if cells is not None:
             current.append(cells)
         elif current:
             blocks.append(current)
@@ -269,7 +307,7 @@ def score_puzzle(puzzle, raw_output):
 def load_benchmark(path, levels=None, per_family=None, families=None, seed=3407):
     with open(path, encoding="utf-8") as f:
         puzzles = [json.loads(l) for l in f if l.strip()]
-    wanted_levels = set(levels or [1, 2, 3])
+    wanted_levels = set([1, 2, 3] if levels is None else levels)
     fair = [p for p in puzzles if p["level"] in wanted_levels
             and (not families or p["family"] in families)]
     if per_family is None:
