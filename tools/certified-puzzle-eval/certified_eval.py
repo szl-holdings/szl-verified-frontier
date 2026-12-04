@@ -135,18 +135,75 @@ def tolerant_zebra(spec, text):
             best = got
     if best:
         return best
-    vals = {norm(v): v for vals in spec["cats"].values() for v in vals}
+    vals = [(norm(v), v) for values in spec["cats"].values() for v in values]
+
+    def contains_value(window, value):
+        # Match complete tokens (including multi-word values) so one house's
+        # prose cannot absorb the values belonging to the next house.
+        tokens = [norm(t) for t in re.findall(r"[A-Za-z0-9]+", window)]
+        if not tokens:
+            return False
+        parts = [norm(t) for t in re.findall(r"[A-Za-z0-9]+", value)]
+        if not parts:
+            return False
+        width = len(parts)
+        for i in range(len(tokens) - width + 1):
+            if tokens[i:i + width] != parts:
+                continue
+            # Do not assign prose of the form "green house 2" to the
+            # preceding house window.
+            tail = tokens[i + width:i + width + 2]
+            if len(tail) == 2 and tail[0] == "house" and tail[1].isdigit():
+                continue
+            return True
+        return False
+
     out = {}
-    for m in re.finditer(r"(?i)house\s*(\d+)[^\n]{0,400}", text):
+    house_re = re.compile(r"(?i)\bhouse\s*(\d+)\b")
+    matches = []
+    for match in house_re.finditer(text):
+        prefix = text[:match.start()].rstrip(" \t")
+        if prefix and prefix[-1] not in "\n;|:":
+            continue
+        matches.append(match)
+    for i, m in enumerate(matches):
         house = int(m.group(1))
-        window = m.group(0)
-        for nv in vals:
-            if nv in norm(window) and nv not in out:
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        window = text[m.end():end]
+        for nv, original in vals:
+            if contains_value(window, original) and nv not in out:
                 out[nv] = house
     return out
 
 
-_GRID_ROW = re.compile(r"^[\s|.*`]*([0-9][\d\s,.;|.*`]*[0-9])[\s|.*`]*$")
+def _grid_row(line, n):
+    """Parse one tolerant row while separating placeholders from punctuation."""
+    s = line.strip()
+    if not s:
+        return None
+    cells = []
+    for i, ch in enumerate(s):
+        if ch.isdigit():
+            cells.append(int(ch))
+            continue
+        if ch in ".*":
+            prev = s[i - 1] if i else ""
+            nxt = s[i + 1] if i + 1 < len(s) else ""
+            # Markdown bullets and sentence-final punctuation are not cells.
+            if (i == 0 and ch == "*" and nxt.isspace()) or (i == len(s) - 1 and prev.isdigit()):
+                continue
+            # Dot/star separators written directly between digits are not
+            # placeholders; spaced punctuation remains an unknown cell.
+            if prev.isdigit() and nxt.isdigit():
+                continue
+            cells.append(0)
+            continue
+        if ch in " \t,;|`":
+            continue
+        return None
+    if not cells and len(s) == n and set(s) <= set(".*"):
+        return [0] * n
+    return cells if len(cells) == n else None
 
 
 def tolerant_grid(n, text):
@@ -157,18 +214,32 @@ def tolerant_grid(n, text):
     """
     if not text:
         return None
-    rows = []
+    blocks = []
+    current = []
     for line in text.splitlines():
-        m = _GRID_ROW.match(line.strip())
-        if not m:
+        if not line.strip():
+            # Blank lines commonly separate sudoku bands. Keep them inside an
+            # incomplete block, but close a complete grid before a later
+            # checksum/example row can be appended.
+            if len(current) >= n:
+                blocks.append(current)
+                current = []
             continue
-        digits = [int(ch) for ch in m.group(1) if ch.isdigit()]
-        if len(digits) == n:
-            rows.append(digits)
-    if len(rows) < n:
+        cells = _grid_row(line, n)
+        if cells is not None:
+            current.append(cells)
+        elif current:
+            blocks.append(current)
+            current = []
+    if current:
+        blocks.append(current)
+    blocks = [b for b in blocks if len(b) >= n]
+    if not blocks:
         return None
-    # take the LAST n consecutive valid rows (models often draft a grid first)
-    return rows[-n:]
+    # Prefer a complete contiguous block; a later isolated checksum row must
+    # not replace the first row of a valid grid.
+    block = max(enumerate(blocks), key=lambda pair: (len(pair[1]), pair[0]))[1]
+    return block[-n:]
 
 
 # --------------------------------------------------------------------------
@@ -191,9 +262,12 @@ def strict_answer(puzzle, raw_output):
     """Best-effort strict parse of the model output per the paper's answer formats."""
     spec = puzzle["spec"]
     ans = None
-    for obj in _find_json_objects(raw_output or ""):
-        ans = obj
-        break
+    objects = list(_find_json_objects(raw_output or ""))
+    if objects:
+        # Embedded answers are commonly preceded by an example/config object;
+        # score the final complete candidate rather than silently freezing on
+        # the first JSON object encountered.
+        ans = objects[-1]
     if ans is None and raw_output:
         stripped = raw_output.strip()
         try:
@@ -237,8 +311,8 @@ def score_puzzle(puzzle, raw_output):
 def load_benchmark(path, levels=None, per_family=None, families=None, seed=3407):
     with open(path, encoding="utf-8") as f:
         puzzles = [json.loads(l) for l in f if l.strip()]
-    maxl = max(levels or [1, 2, 3])
-    fair = [p for p in puzzles if p["level"] <= maxl
+    wanted_levels = set([1, 2, 3] if levels is None else levels)
+    fair = [p for p in puzzles if p["level"] in wanted_levels
             and (not families or p["family"] in families)]
     if per_family is None:
         return fair
@@ -267,6 +341,7 @@ def write_receipt(out_path, meta, rows):
             by.setdefault(k, []).append(r[key][field])
         return {k: round(sum(v) / len(v), 4) for k, v in sorted(by.items())}
 
+    status = meta.get("status", "DONE")
     receipt = {
         "schema": SCHEMA,
         "truth_label": "MEASURED_PRODUCTION_REASONING",
@@ -279,7 +354,7 @@ def write_receipt(out_path, meta, rows):
             "tolerant_exact_by_family_level": agg(rows, "tolerant", "exact"),
         },
         "results": rows,
-        "status": "DONE",
+        "status": status,
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(receipt, f, indent=1, ensure_ascii=False)
@@ -289,6 +364,12 @@ def write_receipt(out_path, meta, rows):
 def mode_serve(args):
     puzzles = load_benchmark(args.benchmark, args.levels, args.per_family,
                              args.families, args.seed)
+    if not puzzles:
+        write_receipt(args.out, {"mode": "serve", "model": args.model,
+                                 "seed": args.seed, "endpoint": args.url,
+                                 "error": "empty benchmark selection", "status": "ABORT"}, [])
+        print("ABORT empty benchmark selection")
+        return 3
     rows = []
     for p in puzzles:
         t0 = time.time()
@@ -311,17 +392,25 @@ def mode_serve(args):
 
 
 def mode_score(args):
-    # score mode loads the FULL benchmark (outputs may reference any level)
-    with open(args.benchmark, encoding="utf-8") as f:
-        puzzles = {json.loads(l)["id"]: json.loads(l) for l in f if l.strip()}
-    with open(args.outputs, encoding="utf-8") as f:
-        outputs = json.load(f)
+    # score mode loads the FULL benchmark (outputs may reference any level).
     rows = []
-    for rec in outputs:
-        p = puzzles[rec["id"]]
-        sc = score_puzzle(p, rec["output"])
-        rows.append({"id": rec["id"], "family": p["family"], "level": p["level"],
-                     "answered": bool(rec.get("output")), "output_verbatim": rec["output"], **sc})
+    try:
+        with open(args.benchmark, encoding="utf-8") as f:
+            puzzles = {p["id"]: p for p in (json.loads(l) for l in f if l.strip())}
+        with open(args.outputs, encoding="utf-8") as f:
+            outputs = json.load(f)
+        if not isinstance(outputs, list) or not outputs:
+            raise ValueError("empty outputs")
+        for rec in outputs:
+            p = puzzles[rec["id"]]
+            sc = score_puzzle(p, rec["output"])
+            rows.append({"id": rec["id"], "family": p["family"], "level": p["level"],
+                         "answered": bool(rec.get("output")), "output_verbatim": rec["output"], **sc})
+    except Exception as e:  # noqa: BLE001 - fail-closed receipt
+        write_receipt(args.out, {"mode": "score", "outputs_file": args.outputs,
+                                 "error": str(e)[:500], "status": "ABORT"}, rows)
+        print("ABORT", str(e)[:200])
+        return 3
     write_receipt(args.out, {"mode": "score", "outputs_file": args.outputs}, rows)
     return 0
 
@@ -331,15 +420,43 @@ def main(argv=None):
     if not argv or argv[0] == "selftest":
         import unittest
         import test_certified_eval as t
-        unittest.main(module=t, argv=["prog"], exit=False)
-        return 0
+        result = unittest.main(module=t, argv=["prog"], exit=False).result
+        return 0 if result.wasSuccessful() else 1
     mode = argv[0]
-    args = {a.split("=", 1)[0].lstrip("-"): a.split("=", 1)[1] for a in argv[1:] if "=" in a}
+    args = {}
+    i = 0
+    while i < len(argv[1:]):
+        token = argv[1:][i]
+        if token.startswith("--"):
+            keyval = token[2:]
+            if "=" in keyval:
+                key, value = keyval.split("=", 1)
+            elif i + 1 < len(argv[1:]) and not argv[1:][i + 1].startswith("--"):
+                key, value = keyval, argv[1:][i + 1]
+                i += 1
+            else:
+                key, value = keyval, True
+            args[key] = value
+        i += 1
     A = lambda k, d=None: args.get(k, d)  # noqa: E731
+
+    def parse_levels(raw):
+        out = []
+        for token in str(raw).split(","):
+            token = token.strip()
+            if not token:
+                continue
+            if "-" in token:
+                lo, hi = (int(x) for x in token.split("-", 1))
+                out.extend(range(lo, hi + 1))
+            else:
+                out.append(int(token))
+        return out
+
     common = {
         "benchmark": A("benchmark", "benchmark/puzzles.jsonl"),
         "out": A("out", "receipt.json"),
-        "levels": [int(x) for x in A("levels", "1,2,3").split(",")],
+        "levels": parse_levels(A("levels", "1,2,3")),
         "per_family": int(A("per-family", "3")) if A("per-family") else None,
         "families": A("families", "zebra,sudoku,killer,futoshiki").split(","),
         "seed": int(A("seed", "3407")),
@@ -355,3 +472,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
