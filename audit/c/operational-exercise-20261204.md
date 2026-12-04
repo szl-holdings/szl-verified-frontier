@@ -41,7 +41,7 @@ and NOT a claim of a fully operational system.
    szl.blockkv.state/v1 payloads.
 5. Artifact trail: payload hashes, receipts, entry ids and digests,
    UTC timestamps, and the store file list are all in the exercise
-   record (audit/receipts/szl-verified-frontier/rung_c_operational_exercise_20261204.json).
+   record (audit/c/operational-exercise-20261204.json).
 
 ## Claims NOT made
 
