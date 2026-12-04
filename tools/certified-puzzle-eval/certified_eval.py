@@ -135,7 +135,7 @@ def tolerant_zebra(spec, text):
             best = got
     if best:
         return best
-    vals = {norm(v): v for vals in spec["cats"].values() for v in vals}
+    vals = [(norm(v), v) for values in spec["cats"].values() for v in values]
 
     def contains_value(window, value):
         # Match complete tokens (including multi-word values) so one house's
@@ -162,7 +162,7 @@ def tolerant_zebra(spec, text):
     house_re = re.compile(r"(?i)\bhouse\s*(\d+)\b")
     matches = []
     for match in house_re.finditer(text):
-        prefix = text[:match.start()].rstrip()
+        prefix = text[:match.start()].rstrip(" \t")
         if prefix and prefix[-1] not in "\n;|:":
             continue
         matches.append(match)
@@ -170,7 +170,7 @@ def tolerant_zebra(spec, text):
         house = int(m.group(1))
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         window = text[m.end():end]
-        for nv, original in vals.items():
+        for nv, original in vals:
             if contains_value(window, original) and nv not in out:
                 out[nv] = house
     return out
@@ -190,7 +190,7 @@ def _grid_row(line, n):
             prev = s[i - 1] if i else ""
             nxt = s[i + 1] if i + 1 < len(s) else ""
             # Markdown bullets and sentence-final punctuation are not cells.
-            if (i == 0 and nxt.isspace()) or (i == len(s) - 1 and prev.isdigit()):
+            if (i == 0 and ch == "*" and nxt.isspace()) or (i == len(s) - 1 and prev.isdigit()):
                 continue
             # Dot/star separators written directly between digits are not
             # placeholders; spaced punctuation remains an unknown cell.
@@ -218,8 +218,12 @@ def tolerant_grid(n, text):
     current = []
     for line in text.splitlines():
         if not line.strip():
-            # Blank lines commonly separate sudoku bands; keep the current
-            # candidate block alive across them.
+            # Blank lines commonly separate sudoku bands. Keep them inside an
+            # incomplete block, but close a complete grid before a later
+            # checksum/example row can be appended.
+            if len(current) >= n:
+                blocks.append(current)
+                current = []
             continue
         cells = _grid_row(line, n)
         if cells is not None:
