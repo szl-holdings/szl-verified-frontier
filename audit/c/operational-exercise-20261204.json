@@ -1,0 +1,85 @@
+{
+  "schema": "szl.c-rung-operational-exercise/v1",
+  "exercise": "post-close-out operational exercise of the landed rung C chain, cache OFF",
+  "environment": {
+    "commit": "f94b91750c0a6fb1dbb85d71c3740ee3299a045e",
+    "worktree": "clean",
+    "open_prs": 0,
+    "cache_config_default": {
+      "enabled": false
+    }
+  },
+  "started_at": "2026-12-04T11:49:11.061477+00:00",
+  "steps": {
+    "vector_1": {
+      "payload": {
+        "measured_mhz": 689750,
+        "nominal_mhz": 690000,
+        "df_mhz": 5000,
+        "err_mhz": 2500
+      },
+      "payload_sha256": "5f2de0db1d1becde53318d46eb789995467b4141597f19414f422060d56811cd",
+      "certify_band_result": true,
+      "certified": true,
+      "receipt_kind": "band_certification",
+      "contract": "coffee_tmm_1d:v1",
+      "fp_mode": "exact-integer-mHz",
+      "prior_receipt": null,
+      "grounding_digest": "c5c2608b13a30112d3c2942260d69436a547b98b5da802772e4055e219dd3bfd"
+    },
+    "vector_2": {
+      "payload": {
+        "measured_mhz": 2001250,
+        "nominal_mhz": 2000000,
+        "df_mhz": 5000,
+        "err_mhz": 2500
+      },
+      "payload_sha256": "cf91492cdc32b8c1265d66983d73e2fcc035a4fde44a08cb1fe7c4e355f5f2cd",
+      "certify_band_result": true,
+      "certified": true,
+      "prior_receipt": "c5c2608b13a30112d3c2942260d69436a547b98b5da802772e4055e219dd3bfd",
+      "grounding_digest": "662d8ec0720de34083df14b91750058cfd1104d366138f9c09dbc231fc8c7f6e"
+    },
+    "blockkv": {
+      "entry_a": {
+        "entry_id": "ops-exercise-20261204-a",
+        "canonical_digest": "a48610ff5843844bef00d30ab78faaab83eb3acf6b30eb5ff5161feb83d02a70",
+        "validate_entry": "passed"
+      },
+      "entry_b": {
+        "entry_id": "ops-exercise-20261204-b",
+        "canonical_digest": "97cd749f168952ebb7b2d12ac0137c72fd64d341048d3f147b7d247f5334d736",
+        "validate_entry": "passed"
+      }
+    },
+    "cache_off_put_get": {
+      "cache_enabled": false,
+      "put_a_returned": "a48610ff5843844bef00d30ab78faaab83eb3acf6b30eb5ff5161feb83d02a70",
+      "put_b_returned": "97cd749f168952ebb7b2d12ac0137c72fd64d341048d3f147b7d247f5334d736",
+      "get_a_identical_to_put": true,
+      "get_b_identical_to_put": true,
+      "reput_a_returned": "a48610ff5843844bef00d30ab78faaab83eb3acf6b30eb5ff5161feb83d02a70",
+      "records_for_digest_a": [
+        "ops-exercise-20261204-a"
+      ],
+      "store_files": [
+        "97cd749f168952ebb7b2d12ac0137c72fd64d341048d3f147b7d247f5334d736.ops-exercise-20261204-b.blockkv.json",
+        "a48610ff5843844bef00d30ab78faaab83eb3acf6b30eb5ff5161feb83d02a70.ops-exercise-20261204-a.blockkv.json"
+      ]
+    },
+    "observations": [
+      "cache default config measured OFF (BlockKVCache().enabled is False); no config flip performed",
+      "put() returned the canonical digest; get() returned an entry byte-identical (canonical-json) to what was put",
+      "identical re-put returned the same digest; records_for_digest lists the single entry_id",
+      "records persisted to disk in the exercise store dir under szl.blockkv.state/v1 payloads"
+    ]
+  },
+  "completed_at": "2026-12-04T11:49:11.081010+00:00",
+  "claims_not_made": [
+    "single-payload-class exercise at f94b917 with the cache OFF; not a benchmark; no performance numbers claimed",
+    "no cache-on activation in any environment (owner-gated, not discharged)",
+    "receipt digests are linkage fixtures for this exercise, not physical measurement evidence",
+    "no claim that Python execution proves or re-proves any Lean theorem",
+    "integration with sibling lanes #55/#56 not performed; sibling lanes"
+  ]
+}
