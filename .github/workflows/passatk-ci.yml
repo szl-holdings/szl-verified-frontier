@@ -5,14 +5,20 @@ on:
     paths:
       - "passatk/**"
       - "tests/test_passatk.py"
+      - "tests/test_passatk_evalset.py"
+      - "tests/differential/build_passatk_evalset.py"
       - "examples/passatk-demo.json"
+      - "examples/passatk-evalset*"
       - "receipts/passatk*.json"
       - ".github/workflows/passatk-ci.yml"
   pull_request:
     paths:
       - "passatk/**"
       - "tests/test_passatk.py"
+      - "tests/test_passatk_evalset.py"
+      - "tests/differential/build_passatk_evalset.py"
       - "examples/passatk-demo.json"
+      - "examples/passatk-evalset*"
       - "receipts/passatk*.json"
       - ".github/workflows/passatk-ci.yml"
 
@@ -28,7 +34,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: pass@k harness tests (incl. the tool differential)
-        run: python -m unittest discover -s tests -p 'test_passatk.py' -v
+        run: python -m unittest discover -s tests -p 'test_passatk*.py' -v
       - name: Harness self-differential on the demo profile
         run: |
           python -m passatk.harness --results examples/passatk-demo.json --k 1,5,10 --self-differential --receipt-out "$RUNNER_TEMP/passatk.json"

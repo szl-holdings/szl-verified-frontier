@@ -1,0 +1,5 @@
+# Receipts chain by sha256 of raw bytes. Pin LF so Windows (autocrlf) checkouts
+# hash the same bytes as CI (PR #29: committed LF blobs vs CRLF-hashed receipts).
+receipts/*.json text eol=lf
+examples/*.json text eol=lf
+passatk/*.py text eol=lf
