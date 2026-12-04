@@ -59,3 +59,12 @@ jobs:
       - name: Verify the public sensitivity proof API
         working-directory: lean-mathlib
         run: lake env lean test/SensitivityApi.lean
+      - name: Verify compiled LIP write module
+        working-directory: lean-mathlib
+        run: |
+          artifact=".lake/build/lib/lean/SzlVerifiedFrontier/LipWrite.olean"
+          test -s "$artifact"
+          sha256sum "$artifact"
+      - name: Verify the public LIP write proof API
+        working-directory: lean-mathlib
+        run: lake env lean test/LipWriteApi.lean
