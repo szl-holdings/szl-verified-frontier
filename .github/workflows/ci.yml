@@ -72,3 +72,19 @@ jobs:
               raise SystemExit(f"Incomplete absorption evidence: {measured!r}")
           print(f"Verified 361 frequencies, 263 band points, maximum deviation {r['max_abs_deviation']:.17g}")
           PY
+      - name: Compare Rust and Python on the LIP interp_v1 corpus
+        run: |
+          python tests/differential/differential_lip_write.py --receipt "$RUNNER_TEMP/lip.json"
+          python - "$RUNNER_TEMP/lip.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          r = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          measured = (r["trials"], r["matches"], r["mismatches"], r["status"])
+          if measured != (41, 41, [], "DIFF_GREEN"):
+              raise SystemExit(f"Incomplete LIP interp_v1 evidence: {measured!r}")
+          print(f"Verified {r['matches']} LIP cases; max dev {r['max_abs_deviation']:.3e}; f32 gap {r['f32_max_gap']:.3e}")
+          PY
+      - name: Check the LIP interp_v1 acceptance cases
+        run: python -m unittest discover -s tests/differential -p test_lip_write_acceptance.py -v
