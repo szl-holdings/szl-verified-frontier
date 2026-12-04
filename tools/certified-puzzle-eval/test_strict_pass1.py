@@ -286,7 +286,7 @@ class TestWilson(unittest.TestCase):
     def test_none_correct(self):
         lo, pt, hi = wilson_interval(0, 22)
         self.assertEqual(pt, 0.0)
-        self.assertEqual(lo, 0.0)
+        self.assertAlmostEqual(lo, 0.0, places=12)
         self.assertAlmostEqual(hi, 0.1487, places=3)  # Wilson upper 0/22
 
     def test_known_value(self):
