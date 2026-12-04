@@ -286,7 +286,7 @@ class TestWilson(unittest.TestCase):
     def test_none_correct(self):
         lo, pt, hi = wilson_interval(0, 22)
         self.assertEqual(pt, 0.0)
-        self.assertGreater(lo, 0.0)
+        self.assertEqual(lo, 0.0)
         self.assertAlmostEqual(hi, 0.1487, places=3)  # Wilson upper 0/22
 
     def test_known_value(self):
@@ -410,3 +410,4 @@ class TestReceiptsAndAdjudication(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
+
