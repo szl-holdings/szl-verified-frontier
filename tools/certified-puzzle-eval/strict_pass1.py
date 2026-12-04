@@ -66,8 +66,16 @@ def _norm_value(v):
 
 def _parse_whole_json(text):
     """STRICT: the entire normalized text must be exactly one JSON value."""
+    def reject_duplicate_keys(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError("duplicate JSON key")
+            obj[key] = value
+        return obj
+
     try:
-        return json.loads(text)
+        return json.loads(text, object_pairs_hook=reject_duplicate_keys)
     except ValueError:
         return _SENTINEL_NO_JSON
 
@@ -250,6 +258,11 @@ def wilson_interval(correct, total, z=1.96):
 # receipts
 # ---------------------------------------------------------------------------
 def _sha256_text(s):
+    if not isinstance(s, str):
+        # Keep malformed/non-string outputs distinguishable in adjudication;
+        # hashing "" for every one creates a false byte-identical no-op.
+        marker = "__NON_STRING_OUTPUT__:" + type(s).__name__ + ":" + repr(s)
+        s = marker
     return hashlib.sha256(s.encode("utf-8", errors="surrogatepass")).hexdigest()
 
 
@@ -277,7 +290,7 @@ def score_receipt(puzzles, outputs, config_revision, counts_only_levels=("L4", "
             "id": p.get("id"),
             "family": p.get("family"),
             "level": p.get("level"),
-            "output_sha256": _sha256_text(out_text if isinstance(out_text, str) else ""),
+            "output_sha256": _sha256_text(out_text),
             "extraction_status": status,
             "strict_correct": bool(correct),
             "config_revision": config_revision,
@@ -329,8 +342,12 @@ def adjudicate(base_receipt, adapter_receipt, min_net_uplift=2):
     """
     if base_receipt.get("schema") != SCHEMA or adapter_receipt.get("schema") != SCHEMA:
         return {"verdict": "ABORT", "reason": "schema_mismatch"}
+    if base_receipt.get("status") != "DONE" or adapter_receipt.get("status") != "DONE":
+        return {"verdict": "ABORT", "reason": "receipt_not_done"}
     base = {r["id"]: r for r in base_receipt.get("rows", [])}
     adapter = {r["id"]: r for r in adapter_receipt.get("rows", [])}
+    if not base or not adapter:
+        return {"verdict": "ABORT", "reason": "empty_receipt"}
     if set(base) != set(adapter):
         return {"verdict": "ABORT", "reason": "id_set_mismatch"}
     ids = sorted(base)
@@ -381,3 +398,4 @@ def _cli(argv):
 
 if __name__ == "__main__":
     sys.exit(_cli(sys.argv))
+
