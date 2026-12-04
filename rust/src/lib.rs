@@ -85,5 +85,8 @@ mod tests {
     fn contract_id_shape() {
         assert_eq!(ContractId::dot_f64().as_string(), "szl-verified-frontier/dot_f64:v1");
     }
-}pub mod tmm;
+}
+
 pub mod lip;
+pub mod lip_write;
+pub mod tmm;

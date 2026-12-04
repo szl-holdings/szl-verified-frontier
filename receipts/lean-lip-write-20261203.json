@@ -1,0 +1,62 @@
+{
+ "contract": "szl-verified-frontier/lip_write_interp_v1:ideal-lean",
+ "rung": "LIP interp_v1 slot write, ideal form, certified on mathlib v4.35.0",
+ "source": "PolymathicAI/AI-Mindmeld v1.1.0 src/latent_interconnect/writes/rule.py (arXiv:2610.30215)",
+ "lap": "2026-12-03/04 ouroboros absorb, AI-Mindmeld study",
+ "lean": {
+  "file": "lean-mathlib/SzlVerifiedFrontier/LipWrite.lean",
+  "defs": ["unit (noncomputable)", "lipMix (noncomputable)", "lipWrite (noncomputable)"],
+  "theorems": ["norm_unit", "unit_zero", "hnorm_smul (private)", "norm_unit_sub",
+   "norm_lipWrite_eq", "lipWrite_zero", "lipWrite_one", "lipWrite_h_zero",
+   "lipWrite_delta_zero", "lipWrite_sens_delta", "lipWrite_sens_alpha",
+   "worked example lipWrite 3 (-4) (1/4) = 3 in R"],
+  "sensitivity_form": "multiplicative, SAFE 4-factor (Kimi advisory nonce OUROBOROS-LIP-ABSORB-REREAD-20261203-9b4d1a), explicit nonzero domains r and mu, no uniform constant claimed",
+  "float_gap": "EPS clamp deviations disclosed in module FLOAT GAP section; h=0 gives EPS*unit(delta) in code (not 0), antipodal alpha=1/2 clamps to zero vector",
+  "build_rc": 0,
+  "build_seconds": 68,
+  "build_log": "edge-debug/lipw_build1.log (no 'declaration uses sorry')",
+  "olean_sha256": "9988f3bfc67b53c40ba1c08ac96c46b0dfb8c1c521be0f57d7d85feed533304a",
+  "olean_bytes": 49624,
+  "apitest_rc": 0,
+  "axiom_audit": {
+   "lipWrite_sens_delta": ["propext", "Classical.choice", "Quot.sound"],
+   "lipWrite_sens_alpha": ["propext", "Classical.choice", "Quot.sound"],
+   "norm_lipWrite_eq": ["propext", "Classical.choice", "Quot.sound"],
+   "lipWrite_zero": ["propext", "Classical.choice", "Quot.sound"],
+   "norm_unit_sub": ["propext", "Classical.choice", "Quot.sound"],
+   "sorryAx": false
+  },
+  "apitest_log": "edge-debug/lipw_apitest.log"
+ },
+ "rust_differential": {
+  "module": "rust/src/lip_write.rs (reference, fused, reference_f32; 12 unit tests, cargo 22 pass)",
+  "dump_protocol": "rust/src/bin/lip_dump.rs (stdin alpha d h... delta...; bit-pattern hex out; fail-closed 2/3)",
+  "corpus": "tests/differential/differential_lip_write.py (41 cases, vendored official reference, LCG-seeded)",
+  "trials": 41,
+  "matches": 41,
+  "max_abs_deviation": 6.661338147750939e-16,
+  "max_fused_deviation": 4.440892098500626e-16,
+  "f32_max_gap": 1.6142241632266519e-07,
+  "status": "DIFF_GREEN",
+  "receipt": "edge-debug/lipw_diff_receipt.json (2026-12-04T02:32:17Z)"
+ },
+ "acceptance": {
+  "file": "tests/differential/test_lip_write_acceptance.py",
+  "tests": 12,
+  "status": "ALL_OK"
+ },
+ "kimi_advisory": {
+  "seat": "kimi-k3.1-pro:cloud via ollama, think:false",
+  "binding_nonce": "OUROBOROS-LIP-ABSORB-REREAD-20261203-9b4d1a",
+  "attempt1_disclosure": "first ask leaked deliberation text; discarded, re-asked clean (receipt2)",
+  "verdict": "R2 first, R1 second, R3 TMM bridge deferred to next rung, R5 narrow Salad conformance+differential lane only, R4 card last; SAFE 4-factor not sharp 2; no uniform constant; explicit nonzero domains; never hide failures; certified real theorem + float differential != certified float theorem",
+  "receipts": ["edge-debug/kimi_lip_absorb_receipt_20261203.json", "edge-debug/kimi_lip_absorb_receipt2_20261203.json"]
+ },
+ "no_stomp": [
+  "sibling lean-floatlib lane untouched (shared clone C:/SZL/work/szl-verified-frontier)",
+  "PR #29 held; PR #53 open green, owner merges",
+  "this lap built in fresh clone C:/SZL/work/vf-absorb on branch absorb/lip-write-20261203"
+ ],
+ "propose_only": "PR opened against main; owner merges all PRs; no self-merge",
+ "when": "2026-12-04T03:4x:xxZ"
+}
