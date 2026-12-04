@@ -251,19 +251,27 @@ def wilson_interval(correct, total, z=1.96):
     denom = 1.0 + z * z / total
     center = (p + z * z / (2 * total)) / denom
     half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
-    return (max(0.0, center - half), p, min(1.0, center + half))
+    low = center - half
+    high = center + half
+    if low < 1e-12:
+        low = 0.0
+    return (max(0.0, low), p, min(1.0, high))
 
 
 # ---------------------------------------------------------------------------
 # receipts
 # ---------------------------------------------------------------------------
 def _sha256_text(s):
-    if not isinstance(s, str):
-        # Keep malformed/non-string outputs distinguishable in adjudication;
-        # hashing "" for every one creates a false byte-identical no-op.
-        marker = "__NON_STRING_OUTPUT__:" + type(s).__name__ + ":" + repr(s)
-        s = marker
-    return hashlib.sha256(s.encode("utf-8", errors="surrogatepass")).hexdigest()
+    if isinstance(s, str):
+        payload = {"kind": "string", "value": s}
+    else:
+        # Keep malformed/non-string outputs in a separate hash namespace;
+        # hashing a bare marker can collide with a valid string output.
+        payload = {"kind": "non-string", "type": type(s).__name__,
+                   "repr": repr(s)}
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":")).encode("utf-8", errors="surrogatepass")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def score_receipt(puzzles, outputs, config_revision, counts_only_levels=("L4", "L5")):
