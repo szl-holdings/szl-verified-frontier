@@ -31,3 +31,6 @@ mismatch. No numerical accuracy. No FP faithfulness (staged).
 
 ## Receipts flow
 Actions run URL + artifacts -> PR evidence comment -> wave-logs -> ledger.
+
+## CI status note (2026-12-05)
+The workflow did not register a check run on the opening PR event; this commit re-triggers the pull_request synchronize event to re-evaluate. If it still does not run, the workflow definition will be revised on this branch only (CI-receipted).
