@@ -70,6 +70,12 @@ jobs:
           Path('release-manifest.json').write_bytes(text.encode('utf-8'))
           PY
 
+      - name: Validate generated manifest before publication
+        run: |
+          set -euo pipefail
+          python3 tools/verify_release_manifest.py release-manifest.json \
+            --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME" --head-sha "$GITHUB_SHA"
+
       - name: Prepare release and select signing source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -126,15 +132,47 @@ jobs:
               printf '%s\n' 'SIGN_UPLOAD_MODE=complete' >> "$GITHUB_ENV"
               ;;
             *)
-              printf '%s\n' 'Partial signing assets detected; regenerating the complete asset set.'
-              printf '%s\n' 'SIGN_UPLOAD_MODE=replace' >> "$GITHUB_ENV"
+              printf '%s\n' 'Incomplete or inconsistent signing assets; HOLD for explicit repair.' >&2
+              exit 1
               ;;
           esac
 
+      - name: Verify exact release identity before signing or reuse
+        run: |
+          set -euo pipefail
+          python3 tools/verify_release_manifest.py release-manifest.json \
+            --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME" --head-sha "$GITHUB_SHA"
+
       - name: Sign manifest with keyless cosign
+        if: env.SIGN_UPLOAD_MODE == 'append'
         run: |
           set -euo pipefail
           cosign sign-blob --yes --output-signature release-manifest.json.sig --output-certificate release-manifest.json.crt release-manifest.json
+
+      - name: Retrieve existing signature and certificate without replacing them
+        if: env.SIGN_UPLOAD_MODE == 'complete'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download "$GITHUB_REF_NAME" \
+            --pattern release-manifest.json.sig --pattern release-manifest.json.crt
+
+      - name: Verify exact manifest signature and signer identity
+        run: |
+          set -euo pipefail
+          # Cosign v2 emits Base64 signature and certificate files.
+          base64 --decode release-manifest.json.sig > release-manifest.sig.decoded
+          if grep -q '^-----BEGIN CERTIFICATE-----' release-manifest.json.crt; then
+            cp release-manifest.json.crt release-manifest.pem
+          else
+            base64 --decode release-manifest.json.crt > release-manifest.pem
+          fi
+          cosign verify-blob release-manifest.json \
+            --signature release-manifest.sig.decoded \
+            --certificate release-manifest.pem \
+            --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release-sign.yml@${GITHUB_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
       - name: Upload signing assets
         env:
@@ -148,15 +186,8 @@ jobs:
                 release-manifest.json.sig \
                 release-manifest.json.crt
               ;;
-            replace)
-              gh release upload "$tag" \
-                release-manifest.json \
-                release-manifest.json.sig \
-                release-manifest.json.crt \
-                --clobber
-              ;;
             complete)
-              printf '%s\n' 'All three assets already exist; leaving them unchanged.'
+              printf '%s\n' 'Existing manifest and signature verified; leaving all assets unchanged.'
               ;;
             *)
               printf '%s\n' 'Unexpected signing upload mode.' >&2

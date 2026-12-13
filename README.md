@@ -4,6 +4,36 @@ One initiative, one repo family, one receipt format: a verified-computing stack 
 
 **Status: Phase 1 COMPLETE and verified (2026-12-01). Phase 2 IN PROGRESS.** COFFEE v0.1 is implemented and tested; the Rust kernel plane compiles and passes all tests (cargo 1.100.1: dot_f64 contract kernel + coffee_tmm_1d complex-math kernel with differential dump witnesses); the Lean stdlib and mathlib4 v4.35.0 theorem planes are merged with CI green; every certificate is validated by an independent second-method checker. Phase 2 rung 1 (mathlib band certificate) is merged; the Phase 2 queue (Kimi Pro co-review, 2026-12-01) is the 10-pass per-repo audit (D: harness landed in audit/, pass01 provenance receipted, passes 02-10 executing), then block-KV (C). The audit charter, schemas, tools, and the invariant inventory C will consume live in audit/. The pass@k harness rung is added (exact estimator, propose-only) and does not alter the D-before-C order. Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred.
 
+## Published release evidence
+
+The [v0.1.0 release](https://github.com/szl-holdings/szl-verified-frontier/releases/tag/v0.1.0) binds the source commit `371acbfc3bcbc2153da935d9977386783fd297f6` to a release manifest, signature and signing certificate. This is a source-provenance checkpoint, not a certification of all numerical claims, hardware performance, physical material response or live deployments.
+
+From a checkout containing the manifest verifier, fetch the three public assets into a new directory and verify the exact source identity and published byte digest:
+
+```bash
+mkdir -p release-evidence-v0.1.0
+gh release download v0.1.0 --repo szl-holdings/szl-verified-frontier \
+  --pattern 'release-manifest.json*' --dir release-evidence-v0.1.0
+python3 tools/verify_release_manifest.py release-evidence-v0.1.0/release-manifest.json \
+  --repo szl-holdings/szl-verified-frontier --tag v0.1.0 \
+  --head-sha 371acbfc3bcbc2153da935d9977386783fd297f6 \
+  --sha256 a6b0d6c7061e2a5eb613bb2293d41dc263088f1e5551d7b4b4500581efca244e
+```
+
+The verifier intentionally reports `signature_verified: false`: byte and identity checks alone do not establish signer trust. With a trusted Cosign v2.6.6 installation, verify the separate Base64-encoded release signature and certificate against the exact tag workflow identity:
+
+```bash
+cd release-evidence-v0.1.0
+base64 --decode release-manifest.json.sig > manifest.sig.der
+base64 --decode release-manifest.json.crt > manifest.pem
+cosign verify-blob release-manifest.json \
+  --signature manifest.sig.der --certificate manifest.pem \
+  --certificate-identity 'https://github.com/szl-holdings/szl-verified-frontier/.github/workflows/release-sign.yml@refs/tags/v0.1.0' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Do not disable transparency-log or certificate checks to obtain a green result. If verification fails or required assets are missing, the release is held for explicit reconciliation. The signing workflow rejects mismatched manifest identities and does not overwrite a partial signature/certificate set. Numerical and physical verification remain governed by their own receipts.
+
 ## Mission
 
 Python orchestrates experiments and emits portable receipts; Rust executes deterministic numerical kernels; Lean 4 + mathlib establishes the contracts those kernels must satisfy; COFFEE is the material-science language in which material systems are specified, hashed canonically, and certified. Start with reproducible evaluation and error-bounded material response, then apply the same machinery to acoustic and metamaterial research (szl-acoustic-research, szl-muhu-frontier). The objective is not to prove an entire AI or solver correct; it is to make selected numerical claims, tolerances, and evidence chains independently checkable.
