@@ -1,0 +1,56 @@
+name: release-manifest-verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/release-sign.yml'
+      - '.github/workflows/release-manifest-verification.yml'
+      - 'tools/verify_release_manifest.py'
+      - 'tests/test_release_manifest.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-public-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+        with:
+          cosign-release: v2.6.6
+      - name: Exercise identity and replay regression suite
+        run: python3 -m unittest discover -s tests -p test_release_manifest.py -v
+      - name: Read and verify the immutable public v0.1.0 evidence
+        run: |
+          set -euo pipefail
+          evidence="$(mktemp -d)"
+          trap 'rm -rf "$evidence"' EXIT
+          base='https://github.com/szl-holdings/szl-verified-frontier/releases/download/v0.1.0'
+          for asset in release-manifest.json release-manifest.json.crt release-manifest.json.sig; do
+            curl --fail --silent --show-error --location --max-time 60 --max-filesize 65536 "$base/$asset" --output "$evidence/$asset"
+          done
+          (
+            cd "$evidence"
+            sha256sum --check --strict <<'DIGESTS'
+          a6b0d6c7061e2a5eb613bb2293d41dc263088f1e5551d7b4b4500581efca244e  release-manifest.json
+          5d496b178b0cf7bc919d9dbbfc8b62e37f6d96b52d5ff56e24f88ed0dcb0fb73  release-manifest.json.crt
+          9653f60104911ce04059be251af2bdec442c3c362b75d4034c0c7210de71a6d8  release-manifest.json.sig
+          DIGESTS
+          )
+          python3 tools/verify_release_manifest.py "$evidence/release-manifest.json" \
+            --repo szl-holdings/szl-verified-frontier --tag v0.1.0 \
+            --head-sha 371acbfc3bcbc2153da935d9977386783fd297f6 \
+            --sha256 a6b0d6c7061e2a5eb613bb2293d41dc263088f1e5551d7b4b4500581efca244e
+          base64 --decode "$evidence/release-manifest.json.sig" > "$evidence/manifest.sig.der"
+          base64 --decode "$evidence/release-manifest.json.crt" > "$evidence/manifest.pem"
+          cosign verify-blob "$evidence/release-manifest.json" \
+            --signature "$evidence/manifest.sig.der" \
+            --certificate "$evidence/manifest.pem" \
+            --certificate-identity 'https://github.com/szl-holdings/szl-verified-frontier/.github/workflows/release-sign.yml@refs/tags/v0.1.0' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
