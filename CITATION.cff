@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "szl-verified-frontier"
+abstract: "Unified verified-computing initiative: Python orchestration, Rust kernels, Lean 4 + mathlib and Coq formal contracts, certificate-carrying material science"
+type: software
+authors:
+  - name: "SZL Holdings"
+repository-code: "https://github.com/szl-holdings/szl-verified-frontier"
+license: Apache-2.0

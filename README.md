@@ -4,11 +4,23 @@ One initiative, one repo family, one receipt format: a verified-computing stack 
 
 **Status: Phase 1 COMPLETE and verified (2026-12-01). Phase 2 IN PROGRESS.** COFFEE v0.1 is implemented and tested; the Rust kernel plane compiles and passes all tests (cargo 1.100.1: dot_f64 contract kernel + coffee_tmm_1d complex-math kernel with differential dump witnesses); the Lean stdlib and mathlib4 v4.35.0 theorem planes are merged with CI green; every certificate is validated by an independent second-method checker. Phase 2 rung 1 (mathlib band certificate) is merged; the Phase 2 queue (Kimi Pro co-review, 2026-12-01) is the 10-pass per-repo audit (D: harness landed in audit/, pass01 provenance receipted, passes 02-10 executing), then block-KV (C). The audit charter, schemas, tools, and the invariant inventory C will consume live in audit/. The pass@k harness rung is added (exact estimator, propose-only) and does not alter the D-before-C order. Still PROPOSE-ONLY for every claim beyond what the receipts state: no physical validation has occurred.
 
+## Scope and data boundary
+
+The repository aims to make selected numerical claims, tolerances, and evidence chains independently checkable, not to prove an entire AI or solver correct. Every claim beyond what the receipts state remains PROPOSE-ONLY, and no physical validation has occurred. Clinical scope and data acceptance, including non-clinical status, patient data, and PHI, are UNKNOWN.
+
 ## Published release evidence
 
 The [v0.1.0 release](https://github.com/szl-holdings/szl-verified-frontier/releases/tag/v0.1.0) binds the source commit `371acbfc3bcbc2153da935d9977386783fd297f6` to a release manifest, signature and signing certificate. This is a source-provenance checkpoint, not a certification of all numerical claims, hardware performance, physical material response or live deployments.
 
 From a checkout containing the manifest verifier, fetch the three public assets into a new directory and verify the exact source identity and published byte digest:
+
+## What this is NOT
+
+- The v0.1.0 release is a source-provenance checkpoint, not a certification of all numerical claims, hardware performance, physical material response, or live deployments.
+- Python is never the authority for numerical correctness.
+- Manifest byte and identity checks alone do not establish signer trust; the verifier intentionally reports `signature_verified: false`.
+- Failed verification or missing required assets holds the release for explicit reconciliation.
+- Transparency-log or certificate checks are not disabled to obtain a green result.
 
 ```bash
 mkdir -p release-evidence-v0.1.0
