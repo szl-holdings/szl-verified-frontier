@@ -1,0 +1,1 @@
+{"status":"running","call_id":"5490ac63-3035-42b0-92af-53dd7aca312b","tool_name":"read_file","device_id":"123470fe-8d8e-4475-b543-d8195b2ce3e7","device_name":"betterwithage","retry_original":false}

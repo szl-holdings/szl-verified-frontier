@@ -147,6 +147,12 @@ def check_semantics(r):
     for st in r.get("stages", []):
         if st.get("status") == "NOT_RUN" and st.get("output_sha256") is not None:
             reasons.append("NOT_RUN_WITH_OUTPUT:" + str(st.get("name")))
+    stage_ends = [st.get("ended_at") for st in r.get("stages", [])
+                  if isinstance(st.get("ended_at"), str)]
+    if stage_ends and isinstance(r.get("delegation", {}).get("expires_at"), str):
+        if max(stage_ends) > r["delegation"]["expires_at"]:
+            reasons.append("DELEGATION_EXPIRED_AT_EXECUTION")
+
     for k, v in r.get("metrics", {}).items():
         if isinstance(v, float) and (v != v or v in (float("inf"), float("-inf"))):
             reasons.append("NONFINITE_METRIC:" + k)

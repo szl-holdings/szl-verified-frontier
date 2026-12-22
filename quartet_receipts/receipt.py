@@ -89,6 +89,13 @@ def validate_semantics(receipt):
         if st.get("status") != "NOT_RUN" and not (is_dt(st.get("started_at")) and is_dt(st.get("ended_at"))):
             reasons.append("BAD_STAGE_TIME:%s" % st.get("name"))
 
+    # delegation must still be valid when the last stage ended
+    stage_ends = [st.get("ended_at") for st in r.get("stages", [])
+                  if isinstance(st.get("ended_at"), str)]
+    if stage_ends and isinstance(d.get("expires_at"), str):
+        if max(stage_ends) > d["expires_at"]:
+            reasons.append("DELEGATION_EXPIRED_AT_EXECUTION")
+
     m = r.get("metrics", {})
     for k, v in m.items():
         if isinstance(v, float) and (v != v or v in (float("inf"), float("-inf"))):
