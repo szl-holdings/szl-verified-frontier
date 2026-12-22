@@ -1,6 +1,6 @@
 {
   "schemaVersion": "szl.quartet.hf-binding.v1",
-  "generatedAt": "2026-12-22T02:11:34Z",
+  "generatedAt": "2026-12-22T02:31:16Z",
   "github": {
     "repo": "szl-holdings/szl-verified-frontier",
     "ref": "main",
@@ -182,7 +182,7 @@
       "repoId": "SZLHOLDINGS/wave-logs",
       "revision": "c6ba141695205a18d792236a43cc0a541d8b2d09",
       "sourcePath": "mesh/2026-12-19/willay-quartet-dataset/",
-      "sourceSha": null,
+      "sourceSha": "0e239cc7f2292fed116c63c0b2749b1cf9e7c790",
       "visibility": "public",
       "declaredContract": {
         "manifest": "mesh/2026-12-19/willay-quartet-dataset/MANIFEST.json",
@@ -192,11 +192,18 @@
         "componentHashMatches": 38,
         "componentHashDrift": 0,
         "declaredProvenance": "box-copy corpus path, not a GitHub commit",
-        "establishesDeclaredProvenance": false
+        "establishesDeclaredProvenance": false,
+        "declaration": {
+          "path": "mesh/2026-12-22/ouroboros/lap266-quartet-source-declaration/QUARTET_SOURCE_DECLARATION.json",
+          "declarationRevision": "ea45e671bbcf91fc6ea70cbe7b821eabbfcfe2c4",
+          "sha256": "b77a4ba230596a46fe18b57d0bdf4eeb36e993499805e7c9ee974e230cf7ac65",
+          "declaredAt": "2026-12-22T02:28:14Z",
+          "note": "declaration lives in the same HF repo at a new receipt path; the frozen willay snapshot and its MANIFEST are untouched (manifest sha256 unchanged at 37fcea4b400db0e47852a7239a8f08dd8c06d260b75187cd24bade1072e6fd1a)"
+        }
       },
       "status": "HOLD",
       "reasons": [
-        "NO_DECLARED_GITHUB_SHA: MANIFEST.json provenance names a box-copy corpus path and no canonical GitHub commit; gate 3 unsatisfied. Byte parity of all 38 quartet component files is recorded as a measured fact, not as authority."
+        "REPLAY_GATES_PENDING: replay lanes are specified in docs/quartet-replay-recipe.json but no replay receipt exists; PASS requires executed replay including interruption/resume, tamper rejection, and an independent second environment."
       ],
       "expectedGithubSha": "0e239cc7f2292fed116c63c0b2749b1cf9e7c790",
       "comparison": {
@@ -211,7 +218,7 @@
       "repoId": "SZLHOLDINGS/szl-frontier-covenant",
       "revision": "460bab0515b6f9d366f05444167ba64bff4e0ceb",
       "sourcePath": "szl-holdings/szl-frontier: hf/dataset/",
-      "sourceSha": null,
+      "sourceSha": "5dc07819344c0393661c61227677f64252677744",
       "visibility": "public",
       "declaredContract": {
         "card": "README.md",
@@ -223,11 +230,18 @@
         "platformOnlyFiles": [
           ".gitattributes"
         ],
-        "establishesDeclaredProvenance": false
+        "establishesDeclaredProvenance": false,
+        "declaration": {
+          "path": "mesh/2026-12-22/ouroboros/lap266-quartet-source-declaration/QUARTET_SOURCE_DECLARATION.json",
+          "declarationRevision": "ea45e671bbcf91fc6ea70cbe7b821eabbfcfe2c4",
+          "sha256": "b77a4ba230596a46fe18b57d0bdf4eeb36e993499805e7c9ee974e230cf7ac65",
+          "declaredAt": "2026-12-22T02:28:14Z",
+          "note": "declaration published as a wave-logs receipt; the covenant card and its 11 mapped files are untouched (parity 11/11 intact)"
+        }
       },
       "status": "HOLD",
       "reasons": [
-        "NO_DECLARED_GITHUB_SHA: the dataset card names source repo szl-holdings/szl-frontier but pins no commit; gate 3 unsatisfied. Byte parity of all 11 mapped files against szl-frontier main at execution time is recorded as a measured fact, not as authority."
+        "REPLAY_GATES_PENDING: replay lanes are specified in docs/quartet-replay-recipe.json but no replay receipt exists; PASS requires executed replay including interruption/resume, tamper rejection, and an independent second environment."
       ],
       "expectedGithubSha": "5dc07819344c0393661c61227677f64252677744",
       "comparison": {
@@ -243,7 +257,7 @@
   "parityGates": {
     "g1_exactProtectedCommitExists": "PASS",
     "g2_hfRevisionMetadataResolves": "PASS",
-    "g3_hfDeclaresSameGithubSha": "FAIL",
+    "g3_hfDeclaresSameGithubSha": "PASS",
     "g4_declaredSourceHashesMatch": "PASS",
     "g5_privateExcludedFromPublicOutput": "PASS",
     "g6_missingStaleUnauthenticatedContradictoryHolds": "ENFORCED",
@@ -264,9 +278,7 @@
   },
   "status": "HOLD",
   "reasons": [
-    "G3 unsatisfied on both HF targets: neither the willay-quartet-dataset MANIFEST nor the szl-frontier-covenant card declares the canonical GitHub commit.",
-    "Replay gates are specified but not executed; no replay receipt exists for this binding.",
-    "Fail-closed: missing declared SHA is missing data; HOLD stands even with byte-exact measured hash parity."
+    "REPLAY_GATES_PENDING: replay lanes are specified in docs/quartet-replay-recipe.json but no replay receipt exists; PASS requires executed replay including interruption/resume, tamper rejection, and an independent second environment."
   ],
   "observations": {
     "note": "Observations are non-authoritative measured facts. Consumers must act only on top-level status == PASS; a MATCH here never upgrades a HOLD.",
@@ -298,7 +310,17 @@
           "g3_hfDeclaresSameGithubSha"
         ]
       }
-    ]
+    ],
+    "declaration": {
+      "publishedAt": "2026-12-22T02:28:24Z",
+      "waveLogsRevision": "ea45e671bbcf91fc6ea70cbe7b821eabbfcfe2c4",
+      "readbackVerified": true,
+      "files": {
+        "QUARTET_SOURCE_DECLARATION.json": "b77a4ba230596a46fe18b57d0bdf4eeb36e993499805e7c9ee974e230cf7ac65",
+        "README.md": "23bce433945029c2addfcb88a265cb64aa59bf6b0d20f2fb7423c80568758c4a"
+      },
+      "frozenTargetsUntouched": true
+    }
   },
   "advisory": {
     "reviewer": "Kimi Pro (kimi-k3.1-pro via ollama, device betterwithage)",
@@ -308,6 +330,10 @@
       "mutable main resolved once and pinned for comparison only",
       "observations block with binding_effect NONE",
       "G6/G7 recorded as cross-cutting invariants, default HOLD"
-    ]
+    ],
+    "lap266RefereeReview": "Kimi Pro referee review 2026-12-22: declaration at a new receipted path satisfies gate 3 without touching the frozen snapshot; target revision and declaration revision must be recorded distinctly (done); covenant README append was rejected because README.md is inside the 11-file parity set; verdict expression: HOLD with gate 3 PASS and replay gates PENDING, never PASS/SKIP/N/A for unexecuted replay."
+  },
+  "limitations": {
+    "provenanceIndependence": "self-attested: the source declaration and this binding are authored by the same CTO seat; referee review (Kimi Pro kimi-k3.1-pro, 2026-12-22, design review only) is advisory, not an independent replay"
   }
 }
