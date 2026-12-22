@@ -1,0 +1,340 @@
+# SZL Quartet leader-study register (szl.quartet.leader-register.v1)
+# Inclusion criteria: public source, read this pass by the CTO seat with recorded revision,
+# license recorded from the source page or repository, principle extracted (never code).
+# "All leaders" here means this auditable register plus its inclusion criteria, not a claim
+# of reading the entire internet. Read date for every entry: 2026-12-22.
+# Register receipt: committed in szl-holdings/szl-verified-frontier on branch feat/quartet-foundation
+# (head SHA recorded in the PR); policy reference docs/QUARTET-PAYLOAD-20261222.md sha256 3c162cdde461c58bdb77085e56018821df57eedb85f527b79c4b2cdf5207c6a8.
+
+version: 1
+read_date: 2026-12-22
+reviewer:
+  entry_review: "CTO seat (Vibe), 2026-12-22"
+  approach_review: "Kimi Pro kimi-k3.1-pro via ollama, 2026-12-22 (receipt schema, verifier independence, manifest NOT_READY handling)"
+
+sources:
+
+  - id: google-ml-productionization
+    leader: Google for Developers
+    organization: Google
+    artifact: "Productionization (Managing ML Projects, foundational course)"
+    url: https://developers.google.com/machine-learning/managing-ml-projects/production
+    revision: "live page, read 2026-12-22"
+    license: "Google developers site content; principle extraction only, no code copied"
+    problem_solved: "Taking an ML pipeline from prototype to production without silent outages"
+    mechanism: "Provision compute with quota estimation; robust logging, monitoring, alerting for data drift and model issues; staged deploy"
+    evidence_standard: "Operational telemetry at every stage"
+    failure_mode: "Undersized quota and unmonitored drift discovered by users in production"
+    transferable_principle: "Capacity floors, monitoring, and alerting are part of the definition, not afterthoughts"
+    szl_adaptation: "Compute plane records VRAM/disk floors and telemetry in every receipt; floors are gates, not hints"
+    rejected_idea: "Adopting Google-specific serving stack; SZL stays stdlib-first"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: google-rules-of-ml
+    leader: Google for Developers (Martin Zinkevich et al.)
+    organization: Google
+    artifact: "Rules of Machine Learning"
+    url: https://developers.google.com/machine-learning/guides/rules-of-ml
+    revision: "live page, read 2026-12-22"
+    license: "Google developers site content; principle extraction only"
+    problem_solved: "Common failure patterns when teams jump to complex ML before simple baselines"
+    mechanism: "Phased rules: simple heuristics first, measurable objectives, monitoring before feature engineering, training-serving skew checks"
+    evidence_standard: "Metric-based phase gates; skew detection between training and serving"
+    failure_mode: "Complex model launched on a bad pipeline; skew between train and serve undetected"
+    transferable_principle: "Keep a simple, measurable baseline and check train/serve parity continuously"
+    szl_adaptation: "Rust/Python differential harnesses (dot_f64 40/40, LIP 41/41) are the baseline-parity instrument; CPU/GPU semantic parity gate for the Blackwell lane"
+    rejected_idea: "The doc's advice to let ML complexity grow before monitoring; SZL gates first"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: google-hidden-technical-debt
+    leader: "D. Sculley, G. Holt, D. Golovin, et al."
+    organization: Google Research
+    artifact: "Hidden Technical Debt in Machine Learning Systems (NIPS 2015, pp. 2503-2511)"
+    url: https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/
+    revision: "NIPS 2015 paper page, read 2026-12-22"
+    license: "Publication abstract page; principle extraction only"
+    problem_solved: "Why ML systems accumulate debt faster than the visible code suggests"
+    mechanism: "Entanglement, cascade effects, hidden feedback loops, glue code, undeclared data consumers, changes in the external world"
+    evidence_standard: "Explicit abstraction boundaries and data contracts"
+    failure_mode: "Boundary-free systems where no change is safe and every input is a hidden dependency"
+    transferable_principle: "Declare every boundary: data contracts, input hashes, consumer lists"
+    szl_adaptation: "Receipt inputs list every uri+sha256+license; the manifest declares the four component contracts so no consumer is undeclared"
+    rejected_idea: "None rejected; this is the debt taxonomy the gate matrix pays down"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: google-ml-test-score
+    leader: "Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib, D. Sculley"
+    organization: Google
+    artifact: "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction (IEEE Big Data 2017)"
+    url: https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/
+    revision: "paper page, read 2026-12-22"
+    license: "Publication abstract page; principle extraction only"
+    problem_solved: "Making production-readiness concrete instead of aspirational"
+    mechanism: "28 specific tests and monitoring needs across data, features, model, infrastructure, and monitoring; a scored rubric"
+    evidence_standard: "Countable tests, each pass/fail, monitored in production"
+    failure_mode: "Readiness claims without a countable rubric"
+    transferable_principle: "A countable, per-category test rubric beats any prose readiness claim"
+    szl_adaptation: "The quartet gate matrix is countable and per-component; CI emits a machine-readable receipt; UNKNOWN is never PASS"
+    rejected_idea: "Their monitor-heavy serving rubric for ML models; SZL's current quartet is a verification stack, the rubric is adapted not imported"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: materials-project-docs
+    leader: Materials Project
+    organization: "US Department of Energy / Materials Project team"
+    artifact: "Materials Project public documentation and API"
+    url: https://docs.materialsproject.org/
+    revision: "live docs, read 2026-12-22"
+    license: "MP documentation and site terms; data license stated on site (not re-verified this pass; recorded as unverified rather than assumed)"
+    problem_solved: "Accelerating materials discovery by precomputing and publishing material properties"
+    mechanism: "Open precomputed database + documented API + methodology pages + contribution and citation norms"
+    evidence_standard: "Documented methodology per data class; community reuse with credit"
+    failure_mode: "Undocumented provenance would make the dataset untrustworthy for science"
+    transferable_principle: "Publish the methodology with the data, or do not publish"
+    szl_adaptation: "COFFEE certificates carry their method and tolerance, and docs/COFFEE-SPEC.md is the contract; every dataset card in the estate states its method"
+    rejected_idea: "Treating MP data as ground truth for SZL claims; SZL does not use MP data in the quartet, only the documentation norm"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: deepmind-gnome
+    leader: "Amil Merchant, Ekin Dogus Cubuk"
+    organization: Google DeepMind
+    artifact: "GNoME: millions of new materials discovered with deep learning (Nature 2023; blog 2023-11-29)"
+    url: https://deepmind.google/blog/millions-of-new-materials-discovered-with-deep-learning/
+    revision: "blog dated 2023-11-29, read 2026-12-22"
+    license: "Google DeepMind blog; principle extraction only"
+    problem_solved: "Scale of candidate generation for stable inorganic crystals"
+    mechanism: "Graph networks predicting stability, active learning over generations, DFT validation pipeline, external labs independently synthesizing candidates"
+    evidence_standard: "DFT validation internally, then independent external lab synthesis as the real check"
+    failure_mode: "Calling a computational candidate a discovered material before external synthesis"
+    transferable_principle: "A computational candidate is a candidate; the claim ladder is prediction -> independent validation -> synthesis"
+    szl_adaptation: "COFFEE solutions are certified computations, never synthesized materials; every certificate states what it does NOT prove (the claim ladder is enforced in the certificate text and receipts)"
+    rejected_idea: "Adopting GNoME-style scale claims; SZL's coffee plane certifies small, fully-checked computations instead"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: w3c-prov-dm
+    leader: W3C
+    organization: World Wide Web Consortium
+    artifact: "PROV-DM: The PROV Data Model (W3C Recommendation)"
+    url: https://www.w3.org/TR/prov-dm/
+    revision: "NOT_READ this pass: w3.org refused automated access on 2026-12-22; recorded as an access-blocked source, not studied"
+    license: "W3C document license (stated by W3C; page not read this pass)"
+    problem_solved: "Interchangeable provenance records for entities, activities, and agents"
+    mechanism: "Entity/Activity/Agent with generation, usage, derivation, attribution, delegation"
+    evidence_standard: "n/a this pass"
+    failure_mode: "n/a this pass"
+    transferable_principle: "NONE ADOPTED THIS PASS - this entry is deliberately empty of adopted principles because the source was not read"
+    szl_adaptation: "Owed: a human-readable read from an allowed reader before any PROV principle is claimed. The receipt schema's actor/delegation fields anticipate but do not claim PROV conformance"
+    rejected_idea: "Claiming PROV alignment without having read the spec this pass"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: in-toto
+    leader: in-toto project
+    organization: "in-toto (CNCF-adjacent open source project)"
+    artifact: "in-toto getting-started documentation"
+    url: https://in-toto.io/docs/getting-started/
+    revision: "live docs, read 2026-12-22"
+    license: "in-toto docs; project software is Apache-2.0 per its repository (not re-verified file-by-file this pass)"
+    problem_solved: "Tampering and unauthorized steps in software supply chains"
+    mechanism: "Owner-signed layout lists steps and authorized functionaries; each step produces a signed link; final product verified against layout+links"
+    evidence_standard: "Signed layout + signed links per step; verification at product delivery"
+    failure_mode: "A step performed by an unauthorized functionary, or a product whose links do not chain"
+    transferable_principle: "Authorize the actors BEFORE the work, sign each step, verify the chain at delivery"
+    szl_adaptation: "quartet receipt v1 carries actor + delegation (granted_by, scope, expiry) + authorization per record; the verifier checks the chain, not just the final hash"
+    rejected_idea: "Adopting in-toto's layout file format wholesale; SZL receipts keep the estate schema with the same semantics"
+    reviewer: "CTO seat 2026-12-22; approach reviewed by Kimi Pro 2026-12-22"
+
+  - id: slsa-build-requirements
+    leader: SLSA
+    organization: "SLSA / OpenSSF"
+    artifact: "SLSA Build Requirements v1.2 (Approved)"
+    url: https://slsa.dev/spec/v1.2/build-requirements
+    revision: "v1.2 Approved spec page, read 2026-12-22"
+    license: "SLSA spec (Apache-2.0 / CC BY 4.0 per project; page itself read for principles)"
+    problem_solved: "Trusting build outputs without trusting the builder's machine"
+    mechanism: "Producer chooses a build platform; platform generates provenance with defined isolation strength; levels L1-L3 raise the bar (L3: hardened isolation, non-falsifiable provenance)"
+    evidence_standard: "MUST/SHOULD requirements with levels; provenance generated by the platform, not the producer"
+    failure_standard: "Provenance written by the very process it describes"
+    failure_mode: "Self-attested provenance presented as platform-attested"
+    transferable_principle: "Separate the thing being attested from the thing attesting, and grade isolation honestly"
+    szl_adaptation: "CI (GitHub Actions, pinned actions) is the build platform emitting receipts; the independent verifier never imports the producer; SZL claims no SLSA level until provenance generation is end-to-end platform-side"
+    rejected_idea: "Claiming SLSA L1-L3 now; the quartet records no SLSA level this pass"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: nist-ai-rmf
+    leader: NIST ITL
+    organization: "US National Institute of Standards and Technology"
+    artifact: "AI Risk Management Framework (AI RMF 1.0, 2023; SI RMF 2.0 draft released 2026-12-09, comments to 2027-02-08)"
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+    revision: "live page, read 2026-12-22"
+    license: "US government work (NIST); principle extraction only"
+    problem_solved: "Voluntary, structured risk management for AI systems"
+    mechanism: "Function-based framework (govern/map/measure/manage) with a public playbook; draft 2.0 responds to the 2025 AI Action Plan and community feedback"
+    evidence_standard: "Voluntary framework; trustworthiness through documented functions"
+    failure_mode: "Treating a voluntary framework as certification"
+    transferable_principle: "Separate the framework's vocabulary from any compliance claim; a voluntary rubric is a map, not a badge"
+    szl_adaptation: "docs/threat-model.md uses risk language without claiming NIST compliance anywhere; the estate's own gates are the certification"
+    rejected_idea: "Any 'NIST-aligned' marketing claim"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: frazer-pearce-site
+    leader: "Frazer Pearce"
+    organization: "University of Nottingham"
+    artifact: "Personal site: computational astrophysics, methods and reproducibility"
+    url: https://frazerpearce.github.io
+    revision: "live site, read 2026-12-22"
+    license: "Personal site; principle extraction only, no code copied"
+    problem_solved: "Knowing what analysis tools actually measure across simulations"
+    mechanism: "Comparisons of halo finders, subhalo finders and merger trees across simulations; TimeLord experiments in compact self-contained payloads reconstructible from small seeds"
+    evidence_standard: "Identical inputs through independent implementations; comparison as the instrument"
+    failure_mode: "Trusting one implementation's numbers without a cross-implementation comparison"
+    transferable_principle: "Compare independent implementations on identical inputs; make replay possible from a small pinned seed"
+    szl_adaptation: "The quartet's differential harnesses (Rust vs Python on fixed vectors) are exactly this method; replay bundles pin the seed"
+    rejected_idea: "Any collaboration or endorsement claim; none exists and none is implied (no written consent)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: frazer-pearce-fof
+    leader: "Frazer Pearce"
+    organization: "University of Nottingham"
+    artifact: "FoF repository (friends-of-friends halo finding)"
+    url: https://github.com/frazerpearce/FoF
+    revision: "main at c8d4028096310c7af691fa906e31cfafb0ff7ef8 (read 2026-12-22)"
+    license: "MIT License, Copyright (c) 2026 Frazer Pearce"
+    problem_solved: "Halo identification in cosmological datasets"
+    mechanism: "Small, self-contained implementation; compared against peer finders on shared data"
+    evidence_standard: "Cross-comparison on identical inputs"
+    failure_mode: "A finder that measures its own convention rather than the physical object"
+    transferable_principle: "Methodology comparison over implementation worship"
+    szl_adaptation: "Studied for method only: identical inputs, independent implementations, honest timing/scaling reporting"
+    rejected_idea: "Code reuse; nothing was copied (MIT permits it, the payload asks for principles)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: frazer-pearce-timelord
+    leader: "Frazer Pearce"
+    organization: "University of Nottingham"
+    artifact: "TimeLord repository (compact self-contained payloads, reconstruction from small seeds)"
+    url: https://github.com/frazerpearce/TimeLord
+    revision: "main at f0bc8e538ac648c5f28cd7d0ac6a2bfc6948f411 (read 2026-12-22)"
+    license: "MIT License, Copyright (c) 2026 Frazer Pearce"
+    problem_solved: "How much behavior can be packed into a small seed and reconstructed exactly"
+    mechanism: "Seed-pinned payload experiments; reconstruction verified rather than assumed"
+    evidence_standard: "Reconstruction readback equals the original"
+    failure_mode: "A seed that cannot reconstruct the claimed artifact"
+    transferable_principle: "If a seed cannot reconstruct the artifact, the claim is void"
+    szl_adaptation: "Replay bundles must reconstruct canonical outputs from pinned inputs; the replay gate is a reconstruction test, not a rerun of vibes"
+    rejected_idea: "Code reuse; principle only"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: szl-governed-receipt-spec
+    leader: "SZL Holdings"
+    organization: "SZL Holdings"
+    artifact: "governed-receipt-spec: portable, verifiable evidence records for AI actions"
+    url: https://github.com/szl-holdings/governed-receipt-spec
+    revision: "main at 2e2b84d9319094fca587d52ca2565b6c2032dbb4 (2026-12-16), read 2026-12-22"
+    license: "repo-stated license (Apache-2.0 per estate standard; card read this pass)"
+    problem_solved: "What happened, signed by whom, checkable by anyone"
+    mechanism: "Receipt spec + reference implementation + 60-second anonymous verification (clone, pip install -e .[test], pytest)"
+    evidence_standard: "Anyone can verify from public artifacts without membership"
+    failure_mode: "Receipts that require the issuer's environment to verify"
+    transferable_principle: "Verification must be possible from public artifacts alone"
+    szl_adaptation: "quartet_receipts + verifier/ follow the same rule: stdlib+cryptography only, no estate-internal imports"
+    rejected_idea: "n/a (own source)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: szl-khipu
+    leader: "SZL Holdings"
+    organization: "SZL Holdings"
+    artifact: "szl-khipu (governed-ai, receipts, lambda-gate)"
+    url: https://github.com/szl-holdings/szl-khipu
+    revision: "main at 0e45b23624aa8fe12961e63c26ae99efacf7c7f3 (2026-12-15), read 2026-12-22"
+    license: "Apache-2.0 (repo frontmatter)"
+    problem_solved: "Receipt-bearing governed model work in the estate"
+    mechanism: "Cards + receipts + gates; lambda-gate abstention discipline"
+    evidence_standard: "sha256-receipted, no manufactured green"
+    failure_mode: "Readiness faked by a card without a receipt"
+    transferable_principle: "No manufactured green; a stale receipt is a HOLD"
+    szl_adaptation: "Manifest gate state inherits this: stale CI/receipt = HOLD, never PASS"
+    rejected_idea: "n/a (own source)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: szl-yarqa-argo-receipts
+    leader: "SZL Holdings"
+    organization: "SZL Holdings"
+    artifact: "Argo / YARQA-ATTN CPU provenance + retrieval demo"
+    url: https://github.com/szl-holdings/yarqa-argo-receipts
+    revision: "main at 147495149f462ddb26dbc7a9907c5ec4f3dfad44 (2026-12-16), read 2026-12-22"
+    license: "repo README scope statement; CPU-only research prototype"
+    problem_solved: "Tracing a retrieved answer back to the original measurement, units, identifiers, timestamp, coordinates, transformations, source revision"
+    mechanism: "CPU-only reproducible prototype; replay and recovery after interruption demonstrated"
+    evidence_standard: "Traceability of every answer to its measurement"
+    failure_mode: "Overstating a research prototype as production"
+    transferable_principle: "State what it is NOT in the first paragraph"
+    szl_adaptation: "The Current SZL Truth block in this repo's docs preserves the YARQA distinction verbatim in spirit"
+    rejected_idea: "n/a (own source; truth-preserved)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: szl-science-gate-studio
+    leader: "SZL Holdings"
+    organization: "SZL Holdings"
+    artifact: "SZL Science Gate Studio (gradio Space, synthetic-only evidence verifier demo)"
+    url: https://github.com/szl-holdings/szl-science-gate-studio
+    revision: "main at a06a21261459c83c6cc35f6fdd2c46a71dad7704 (2026-12-14), read 2026-12-22"
+    license: "Space frontmatter license: other (synthetic-only demo scope)"
+    problem_solved: "Showing evidence verification interactively without leaking private data"
+    mechanism: "Sealed synthetic fixtures; explicit scope and data boundary; no biological or production validation"
+    evidence_standard: "Synthetic fixtures only; explicit non-claims"
+    failure_mode: "Demo implying validation"
+    transferable_principle: "A demo displays evidence, it does not create it"
+    szl_adaptation: "Product plane rule: the frontend consumes only the signed read model and never implies readiness beyond it"
+    rejected_idea: "n/a (own source)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: szl-vgl-cold-replay
+    leader: "SZL Holdings"
+    organization: "SZL Holdings"
+    artifact: "vgl-cold-replay (cold-replay kit, stdlib only, anonymous access)"
+    url: https://github.com/szl-holdings/vgl-cold-replay
+    revision: "main at ea02b7663ae073e04bdbd32c072b81276fcd3fd8 (2026-12-14), read 2026-12-22"
+    license: "repo-stated; stdlib-only kit"
+    problem_solved: "Anyone (including the independent outside party) re-verifying a protocol from public artifacts alone"
+    mechanism: "No member access, no tokens, no secrets; a check that cannot run is NOT_RUN, never passed"
+    evidence_standard: "Fail-closed NOT_RUN semantics"
+    failure_mode: "A skipped check quietly counted as passed"
+    transferable_principle: "NOT_RUN is a verdict, not an exception"
+    szl_adaptation: "quartet receipts carry NOT_RUN stage status; the verifier treats NOT_RUN as HOLD-contributing, never PASS"
+    rejected_idea: "n/a (own source)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: szl-wink-observatory
+    leader: "SZL Holdings"
+    organization: "SZL Holdings"
+    artifact: "SZL WINK Observatory (3D viewer tracing public records to sources; public Space)"
+    url: https://github.com/szl-holdings/wink-observatory
+    revision: "main at 1a0b8bbc9b18c19c5bead669a9c7c97e82446968 (2026-12-20), read 2026-12-22"
+    license: "Apache-2.0 (repo frontmatter); Space at huggingface.co/spaces/SZLHOLDINGS/wink-observatory"
+    problem_solved: "Making provenance visible to non-engineers"
+    mechanism: "3D scene maps fleet entries to their sources; deployed Space is source-aligned"
+    evidence_standard: "Every traced record links to its source"
+    failure_mode: "Visual polish implying scientific readiness"
+    transferable_principle: "Derived public surfaces must stay source-aligned and honest about HOLD"
+    szl_adaptation: "Current SZL Truth preserved: Wink has a deployed source-aligned build but scientific readiness is HOLD when its readiness data is stale"
+    rejected_idea: "n/a (own source; truth-preserved)"
+    reviewer: "CTO seat 2026-12-22"
+
+  - id: szl-space-yarqa-argo
+    leader: "SZL Holdings"
+    organization: "SZL Holdings"
+    artifact: "YARQA-Argo receipts public Space"
+    url: https://szlholdings-yarqa-argo-receipts.hf.space/
+    revision: "deployed Space; cited as derived artifact, deep readback owed (not read this pass)"
+    license: "public deployment of the CPU-only research prototype (see szl-yarqa-argo-receipts)"
+    problem_solved: "Public display of the retrieval-provenance demo"
+    mechanism: "Space deployment derived from the GitHub source"
+    evidence_standard: "source-aligned deployment"
+    failure_mode: "Space drift from source or implied readiness"
+    transferable_principle: "HF Spaces are derived artifacts; GitHub main is authoritative"
+    szl_adaptation: "Recorded here under that exact rule (payload rule 1)"
+    rejected_idea: "n/a"
+    reviewer: "CTO seat 2026-12-22"
+
+excluded_this_pass:
+  - "w3c prov-overview: same access block as prov-dm; owed a human-readable read"
+  - "Any source not listed above: not read this pass, therefore no principle adopted from it"

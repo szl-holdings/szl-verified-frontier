@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/szl-holdings/szl-verified-frontier/schemas/receipt-v1.json",
+  "title": "SZL Quartet receipt v1",
+  "description": "Fail-closed evidence record. A receipt is valid only if every required hash, signer, actor, delegation, and authorization field is present and consistent. Canonical serialization for signing is defined NORMATIVELY in quartet_receipts/canonical.py and verifier/verify.py (sorted keys, separators (',',':'), ensure_ascii, UTF-8). The signed payload is the full receipt with signature.value removed and algorithm/key_id retained, domain-prefixed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "trace_id", "parent_trace_id", "actor", "delegation", "authorization", "source", "inputs", "environment", "stages", "metrics", "parity", "signature", "disclosure", "status"],
+  "properties": {
+    "schema": { "const": "szl.quartet.receipt.v1" },
+    "receipt_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", "description": "RFC 4122 UUID v4, lowercase" },
+    "trace_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "parent_trace_id": { "type": ["string", "null"], "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "actor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "id", "version"],
+      "properties": {
+        "kind": { "enum": ["human", "agent", "service"] },
+        "id": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "delegation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["granted_by", "scope", "issued_at", "expires_at"],
+      "properties": {
+        "granted_by": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "issued_at": { "type": "string", "format": "date-time", "description": "RFC 3339 UTC, Z suffix" },
+        "expires_at": { "type": "string", "format": "date-time", "description": "RFC 3339 UTC, Z suffix; MUST be > issued_at and > signing time" }
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_sha256", "decision", "reason"],
+      "properties": {
+        "policy_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the governing policy document, lowercase hex" },
+        "decision": { "enum": ["ALLOW", "DENY"] },
+        "reason": { "type": "string", "minLength": 1, "description": "required even on ALLOW; fail-closed" }
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repo", "commit", "dirty"],
+      "properties": {
+        "repo": { "type": "string", "pattern": "^szl-holdings/[a-z0-9-]+$", "description": "canonical GitHub repository; protected main is authoritative" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "dirty": { "type": "boolean", "description": "true (uncommitted changes present) makes the receipt HOLD-eligible, never PASS" }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["uri", "sha256", "bytes", "license"],
+        "properties": {
+          "uri": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "license": { "type": "string", "description": "SPDX identifier or the literal UNKNOWN; UNKNOWN makes the receipt HOLD-eligible, never PASS" }
+        }
+      }
+    },
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["os", "python", "cuda", "gpu", "kernel"],
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "python": { "type": "string", "minLength": 1 },
+        "cuda": { "type": ["string", "null"], "description": "null on CPU lanes; never faked" },
+        "gpu": { "type": ["string", "null"], "description": "null on CPU lanes" },
+        "kernel": { "type": ["string", "null"], "description": "OS kernel version, NOT the quartet compute kernel; the compute kernel is an input/stage artifact" }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "started_at", "ended_at", "status", "output_sha256"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "started_at": { "type": ["string", "null"], "format": "date-time" },
+          "ended_at": { "type": ["string", "null"], "format": "date-time" },
+          "status": { "enum": ["PASS", "HOLD", "FAIL", "NOT_RUN"], "description": "NOT_RUN is a verdict, never an exception and never a PASS" },
+          "output_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "when present, MUST identify a specified output bundle/tree (documented in the runbook), not an arbitrary selected file" }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": { "type": ["number", "string", "integer", "boolean"] },
+      "description": "values MUST be finite JSON numbers or strings; NaN/Infinity forbidden (canonicalization is normative)"
+    },
+    "parity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["semantic", "numeric_tolerance"],
+      "properties": {
+        "semantic": { "enum": ["PASS", "FAIL", "UNKNOWN"] },
+        "numeric_tolerance": { "type": ["number", "string"], "description": "declared tolerance; raw float hashes may differ ONLY when tolerance and semantic both pass; never hide numeric divergence" }
+      }
+    },
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["algorithm", "key_id", "value"],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "key_id": { "type": "string", "pattern": "^[0-9a-f]{16,64}$", "description": "sha256 (or its prefix) of the SPKI DER public key; the key registry governs validity windows and revocation" },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$", "description": "base64url without padding, exactly 64 decoded bytes" }
+      }
+    },
+    "disclosure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["public_fields", "redacted_fields"],
+      "properties": {
+        "public_fields": { "type": "array", "items": { "type": "string" }, "description": "RFC 6901 JSON Pointers intended for publication" },
+        "redacted_fields": { "type": "array", "items": { "type": "string" }, "description": "RFC 6901 JSON Pointers not for publication; v1 signs the exact distributed artifact, so redaction-inside-the-signed-artifact is NOT supported (a separate signed projection would be required)" }
+      }
+    },
+    "status": { "enum": ["PASS", "HOLD", "FAIL", "NOT_READY"] }
+  }
+}
