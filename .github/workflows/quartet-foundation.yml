@@ -24,7 +24,7 @@ jobs:
       - name: Independent verifier tests (no producer import, pinned schema, verdicts)
         run: python scripts/test_quartet_verifier.py
       - name: Quartet integration + failure-injection matrix (11 scenarios incl. real kill/resume)
-        run: python scripts/test_quartet_integration.py --receipt "$RUNNER_TEMP/quartet-integration-results.json"
+        run: python scripts/test_quartet_integration.py --results "$RUNNER_TEMP/quartet-integration-results.json"
       - name: Quartet HF binding harness (fail-closed, machine-readable receipt)
         run: |
           python -S scripts/test_quartet_hf_binding.py --receipt "$RUNNER_TEMP/quartet-receipt.json"
