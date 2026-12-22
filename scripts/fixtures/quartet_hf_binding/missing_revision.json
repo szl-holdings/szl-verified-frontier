@@ -1,0 +1,71 @@
+{
+  "binding": {
+    "schemaVersion": "szl.quartet.hf-binding.v1",
+    "github": {
+      "repo": "szl-holdings/szl-verified-frontier",
+      "ref": "main",
+      "commit": "1111111111111111111111111111111111111111",
+      "tree": "dddddddddddddddddddddddddddddddddddddddd"
+    },
+    "components": {
+      "python/szl_verified_frontier/a.py": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 10
+      },
+      "docs/COFFEE-SPEC.md": {
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bytes": 20
+      }
+    },
+    "hfTargets": [
+      {
+        "kind": "dataset",
+        "repoId": "SZLHOLDINGS/fixture",
+        "revision": "2222222222222222222222222222222222222222",
+        "sourcePath": "mesh/fixture/",
+        "sourceSha": null,
+        "visibility": "public",
+        "declaredContract": {},
+        "status": "HOLD",
+        "reasons": []
+      }
+    ],
+    "replay": {
+      "recipe": "docs/quartet-replay-recipe.json",
+      "recipeSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "executed": true
+    },
+    "rollback": {
+      "previousBinding": null,
+      "previousHfRevisions": {},
+      "target": "n/a",
+      "readbackVerified": false
+    },
+    "status": "HOLD",
+    "reasons": []
+  },
+  "evidence": {
+    "commits": {
+      "szl-holdings/szl-verified-frontier": {
+        "main": "1111111111111111111111111111111111111111"
+      }
+    },
+    "hfRevisions": {},
+    "hfDeclaredGithubSha": {
+      "SZLHOLDINGS/fixture": "1111111111111111111111111111111111111111"
+    },
+    "visibilityMeasured": {
+      "SZLHOLDINGS/fixture": "public"
+    },
+    "declaredHashes": {
+      "python/szl_verified_frontier/a.py": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "docs/COFFEE-SPEC.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "expect": {
+    "status": "HOLD",
+    "codes": [
+      "MISSING_REVISION:SZLHOLDINGS/fixture"
+    ]
+  }
+}

@@ -1,0 +1,339 @@
+{
+  "schemaVersion": "szl.quartet.hf-binding.v1",
+  "generatedAt": "2026-12-22T02:31:16Z",
+  "github": {
+    "repo": "szl-holdings/szl-verified-frontier",
+    "ref": "main",
+    "commit": "0e239cc7f2292fed116c63c0b2749b1cf9e7c790",
+    "tree": "b9d4feed187c4a8fbeee5bbcfc73a44322f1278e",
+    "commitDate": "2026-12-16T06:42:51Z",
+    "commitExistsAtExecutionTime": true
+  },
+  "quartet": {
+    "schema": "szl.quartet.graph.v1",
+    "graphId": "szl-quartet-math-graph",
+    "graph": {
+      "repo": "szl-holdings/szl-frontier",
+      "ref": "main",
+      "commit": "5dc07819344c0393661c61227677f64252677744",
+      "tree": "bd9fcf295035f020365085afaba3c08f5fba6baa",
+      "path": "quartet/graph.json",
+      "sha256": "d95a9efb3321b7a4dc86d34c4da76d13464f1687bcbf6488fe62065a89470d18"
+    }
+  },
+  "hfOrganization": "SZLHOLDINGS",
+  "components": {
+    "coffee/__init__.py": {
+      "sha256": "6f228a0b17029bc8954c47f79f514c7320f3feb1669e15929bd04decc5cbe7c2",
+      "bytes": 758
+    },
+    "coffee/ast_nodes.py": {
+      "sha256": "2fe3210a3959ed46601e6ac0ff579062cb08afb4bb8d935e640302b1d0744ff2",
+      "bytes": 1522
+    },
+    "coffee/canonical.py": {
+      "sha256": "921d74b73c0d333ba8837d95a8419669acbb17b126d1a24c6c2cf5673be6e647",
+      "bytes": 2080
+    },
+    "coffee/certificate.py": {
+      "sha256": "1c3164874d6873a9bd1a56f2c2d0cc75e3be5fb3ff177adfd1742f747cba0a66",
+      "bytes": 2862
+    },
+    "coffee/checker.py": {
+      "sha256": "6eaa0b711ae19ea837937c9f227dd1b8e40575bc0ab740b2062bb610a7420910",
+      "bytes": 7155
+    },
+    "coffee/cli.py": {
+      "sha256": "5a9391d25cf93e20b92bcd683d1737ee5b7dcaf31f5e625a5ec8a6689820b56f",
+      "bytes": 1819
+    },
+    "coffee/lexer.py": {
+      "sha256": "24b6db23d09e11f90bdb4297fde4e9d3c83acaf0d6b556fc716df3a4ae9c3824",
+      "bytes": 2458
+    },
+    "coffee/parser.py": {
+      "sha256": "287a4fad0a19a9b03152702d04a15c1c1119ccc6a10d1947424c6b743a86eb4c",
+      "bytes": 7415
+    },
+    "coffee/solver.py": {
+      "sha256": "5c8ff7dcda32aed3482d52039718ebad61ff638afe00fa0aa0a4316fc09903a6",
+      "bytes": 4526
+    },
+    "coffee/validate.py": {
+      "sha256": "4bc4371ba03d90ea63e604cd96fdad37ca6eb4e0a6c5ce43b4cd060e088a52e7",
+      "bytes": 4235
+    },
+    "docs/COFFEE-SPEC.md": {
+      "sha256": "6128467dbd2a8aec038c60ae7c90a9f82b61e1cada5c42a3067ebfe455041a58",
+      "bytes": 4503
+    },
+    "lean-mathlib/SzlVerifiedFrontier/LipWrite.lean": {
+      "sha256": "9f0933cfbb333b929b653948f8ca70d72930e963d0d591964079128551b2d789",
+      "bytes": 18120
+    },
+    "lean-mathlib/SzlVerifiedFrontier/Mathlib.lean": {
+      "sha256": "e84ef5c56860290f096a30973898454ed136de00f14f15bdae6b64bb84275f20",
+      "bytes": 3279
+    },
+    "lean-mathlib/SzlVerifiedFrontier/Sensitivity.lean": {
+      "sha256": "20eecfc9c27f9352591df151ddb1bc26d5b57eb66f66eceb24af48561ab3e02e",
+      "bytes": 7064
+    },
+    "lean-mathlib/lake-manifest.json": {
+      "sha256": "05f377baa0cefb3f705e01f099bf0dcf2d74d393062865fa10ff0908e5b71c17",
+      "bytes": 3135
+    },
+    "lean-mathlib/lakefile.toml": {
+      "sha256": "fe48b9be315a0a3c13c2bb36920eaddb21ac5d8eae8bb2bbfc6e157d52894b79",
+      "bytes": 559
+    },
+    "lean-mathlib/lean-toolchain": {
+      "sha256": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+      "bytes": 25
+    },
+    "lean-mathlib/test/BandApi.lean": {
+      "sha256": "f45b45c4031860aac25840b94e8f809c442e6a5cb33bba3a2e0cd84a2cece538",
+      "bytes": 730
+    },
+    "lean-mathlib/test/LipWriteApi.lean": {
+      "sha256": "765632b966c796f510b40fea4709c12d82cbdafe283b268a10f74bd9d3eca0f6",
+      "bytes": 1278
+    },
+    "lean-mathlib/test/SensitivityApi.lean": {
+      "sha256": "ae2fb594ed9757b47d66f8d86d25e43f4634ed0f624d8d20f5f44ed3c606f2c5",
+      "bytes": 1118
+    },
+    "lean/SzlVerifiedFrontier.lean": {
+      "sha256": "6701cdce220aeb9e9ab130f7cef81ef48dfe882a31baaf6eeb1c39afb625a53b",
+      "bytes": 33
+    },
+    "lean/SzlVerifiedFrontier/Basic.lean": {
+      "sha256": "786805ba4b1daaf295301e27110cffd0f4771a0ae33eba42b6edab89bd381fea",
+      "bytes": 2463
+    },
+    "lean/lake-manifest.json": {
+      "sha256": "9b4b68e9338980381dd112990903d912a60ff83f58808dcd35ed2df0a491ebbf",
+      "bytes": 157
+    },
+    "lean/lakefile.toml": {
+      "sha256": "9b8a3e74e24020e86d563f70b7dc3d30fa1d73709422f52d63b23a5f42e25275",
+      "bytes": 170
+    },
+    "lean/lean-toolchain": {
+      "sha256": "ead308ab4fc749eb2389819903fd7baa11bf06e490827f6896a8cbfe622fa703",
+      "bytes": 24
+    },
+    "python/szl_verified_frontier/__init__.py": {
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "bytes": 1
+    },
+    "python/szl_verified_frontier/blockkv_cache.py": {
+      "sha256": "9bcf41704ea2985c24caa85c7c6a9d9e527e641a643fce88d7a85293935fd458",
+      "bytes": 16062
+    },
+    "python/szl_verified_frontier/emit_receipt.py": {
+      "sha256": "273744d40a47feac24ed6002dcfba0858caaad4b49f6938f72971b76bb694842",
+      "bytes": 1639
+    },
+    "python/szl_verified_frontier/lean_linkage.py": {
+      "sha256": "21e337ac1a3c693caa996f423ff8dfb562cf87d3ffebdcbcbea59ca598a51728",
+      "bytes": 6548
+    },
+    "python/szl_verified_frontier/reference.py": {
+      "sha256": "567a7e197272dc4ae6b6b58555a170c755ab43120c86585b5e5561b39beaa67a",
+      "bytes": 607
+    },
+    "rust/Cargo.toml": {
+      "sha256": "9df5dae8e7f585520f99280ae8aedaa6fa57ea533ea5678d8c3a9d8b5d6cd2e4",
+      "bytes": 238
+    },
+    "rust/src/bin/dot_dump.rs": {
+      "sha256": "bd0d1fb130d56951d76e26876eb8093dc527d569fd1a5a367ec722be68f619ff",
+      "bytes": 990
+    },
+    "rust/src/bin/lip_dump.rs": {
+      "sha256": "a74fa08436a23370f4a6e3aeffca4c036e4c82d30873db73d73738a5d64b4717",
+      "bytes": 2837
+    },
+    "rust/src/bin/tmm_dump.rs": {
+      "sha256": "451820938dbf2be33cb7d25401d8399ae812cc8f9caae9b81372440c4eb61f1f",
+      "bytes": 1557
+    },
+    "rust/src/lib.rs": {
+      "sha256": "dfab17244bde7037c2706319f147a37ed22984a9d7c58326bc56d0370473af6e",
+      "bytes": 2708
+    },
+    "rust/src/lip.rs": {
+      "sha256": "c153c5b9c63535f690566ba70df70c6be3590200e56286df9d0f73549ec9b033",
+      "bytes": 12275
+    },
+    "rust/src/lip_write.rs": {
+      "sha256": "0c5250a274bd8ccc9bcc25985532c865bef3f1285141fe697c1a49e16d29011f",
+      "bytes": 8031
+    },
+    "rust/src/tmm.rs": {
+      "sha256": "d58b0e18339ff8b6b2177d474fa8edfcf4e124383f2ba1445f65cf129411f13e",
+      "bytes": 7978
+    }
+  },
+  "hfTargets": [
+    {
+      "kind": "dataset",
+      "repoId": "SZLHOLDINGS/wave-logs",
+      "revision": "c6ba141695205a18d792236a43cc0a541d8b2d09",
+      "sourcePath": "mesh/2026-12-19/willay-quartet-dataset/",
+      "sourceSha": "0e239cc7f2292fed116c63c0b2749b1cf9e7c790",
+      "visibility": "public",
+      "declaredContract": {
+        "manifest": "mesh/2026-12-19/willay-quartet-dataset/MANIFEST.json",
+        "manifestSha256": "37fcea4b400db0e47852a7239a8f08dd8c06d260b75187cd24bade1072e6fd1a",
+        "manifestBuiltUtc": "2026-12-19T21:16:46Z",
+        "quartetFilesDeclared": 209,
+        "componentHashMatches": 38,
+        "componentHashDrift": 0,
+        "declaredProvenance": "box-copy corpus path, not a GitHub commit",
+        "establishesDeclaredProvenance": false,
+        "declaration": {
+          "path": "mesh/2026-12-22/ouroboros/lap266-quartet-source-declaration/QUARTET_SOURCE_DECLARATION.json",
+          "declarationRevision": "ea45e671bbcf91fc6ea70cbe7b821eabbfcfe2c4",
+          "sha256": "b77a4ba230596a46fe18b57d0bdf4eeb36e993499805e7c9ee974e230cf7ac65",
+          "declaredAt": "2026-12-22T02:28:14Z",
+          "note": "declaration lives in the same HF repo at a new receipt path; the frozen willay snapshot and its MANIFEST are untouched (manifest sha256 unchanged at 37fcea4b400db0e47852a7239a8f08dd8c06d260b75187cd24bade1072e6fd1a)"
+        }
+      },
+      "status": "HOLD",
+      "reasons": [
+        "REPLAY_GATES_PENDING: replay lanes are specified in docs/quartet-replay-recipe.json but no replay receipt exists; PASS requires executed replay including interruption/resume, tamper rejection, and an independent second environment."
+      ],
+      "expectedGithubSha": "0e239cc7f2292fed116c63c0b2749b1cf9e7c790",
+      "comparison": {
+        "source": "szl-holdings/szl-verified-frontier",
+        "commit": "0e239cc7f2292fed116c63c0b2749b1cf9e7c790",
+        "method": "git blobs of the pinned commit, hashed directly (git cat-file); immutable commit, no mutable-ref comparison",
+        "resolvedAt": "2026-12-22T02:11:34Z"
+      }
+    },
+    {
+      "kind": "dataset",
+      "repoId": "SZLHOLDINGS/szl-frontier-covenant",
+      "revision": "460bab0515b6f9d366f05444167ba64bff4e0ceb",
+      "sourcePath": "szl-holdings/szl-frontier: hf/dataset/",
+      "sourceSha": "5dc07819344c0393661c61227677f64252677744",
+      "visibility": "public",
+      "declaredContract": {
+        "card": "README.md",
+        "cardSha256": "24dd44a4591d93219318a8dd038bb48be9184ece65f17a2c3f19046ac710c85b",
+        "declaredSourceRepo": "szl-holdings/szl-frontier",
+        "declaredSourceCommit": null,
+        "fileHashMatches": 11,
+        "fileHashDrift": 0,
+        "platformOnlyFiles": [
+          ".gitattributes"
+        ],
+        "establishesDeclaredProvenance": false,
+        "declaration": {
+          "path": "mesh/2026-12-22/ouroboros/lap266-quartet-source-declaration/QUARTET_SOURCE_DECLARATION.json",
+          "declarationRevision": "ea45e671bbcf91fc6ea70cbe7b821eabbfcfe2c4",
+          "sha256": "b77a4ba230596a46fe18b57d0bdf4eeb36e993499805e7c9ee974e230cf7ac65",
+          "declaredAt": "2026-12-22T02:28:14Z",
+          "note": "declaration published as a wave-logs receipt; the covenant card and its 11 mapped files are untouched (parity 11/11 intact)"
+        }
+      },
+      "status": "HOLD",
+      "reasons": [
+        "REPLAY_GATES_PENDING: replay lanes are specified in docs/quartet-replay-recipe.json but no replay receipt exists; PASS requires executed replay including interruption/resume, tamper rejection, and an independent second environment."
+      ],
+      "expectedGithubSha": "5dc07819344c0393661c61227677f64252677744",
+      "comparison": {
+        "source": "szl-holdings/szl-frontier",
+        "ref": "main",
+        "commit": "5dc07819344c0393661c61227677f64252677744",
+        "method": "ref main resolved to this full commit at execution time; blobs of that commit hashed directly; mutable ref, resolved once and pinned for this comparison only",
+        "mutableRef": true,
+        "resolvedAt": "2026-12-22T02:11:34Z"
+      }
+    }
+  ],
+  "parityGates": {
+    "g1_exactProtectedCommitExists": "PASS",
+    "g2_hfRevisionMetadataResolves": "PASS",
+    "g3_hfDeclaresSameGithubSha": "PASS",
+    "g4_declaredSourceHashesMatch": "PASS",
+    "g5_privateExcludedFromPublicOutput": "PASS",
+    "g6_missingStaleUnauthenticatedContradictoryHolds": "ENFORCED",
+    "g7_noParityInferredFromNamesCountsTimestamps": "ENFORCED"
+  },
+  "replay": {
+    "recipe": "docs/quartet-replay-recipe.json",
+    "recipeSha256": "8a615f5bdd0f6f1bfa80dcec319dd280d4ef15ff74b658467386d9968caed046",
+    "executed": false,
+    "note": "Replay lanes are specified and gated but not executed in this change; this binding is propose-only and grants no promotion authority."
+  },
+  "rollback": {
+    "previousBinding": null,
+    "previousHfRevisions": {},
+    "target": "initial binding: no previous binding or HF revision exists; rollback is the revert of this PR",
+    "readbackVerified": false,
+    "note": "No promotion occurs under HOLD, so no rollback is owed. Any future PASS promotion must revert to the previous exact HF revision and verify rollback readback before PASS."
+  },
+  "status": "HOLD",
+  "reasons": [
+    "REPLAY_GATES_PENDING: replay lanes are specified in docs/quartet-replay-recipe.json but no replay receipt exists; PASS requires executed replay including interruption/resume, tamper rejection, and an independent second environment."
+  ],
+  "observations": {
+    "note": "Observations are non-authoritative measured facts. Consumers must act only on top-level status == PASS; a MATCH here never upgrades a HOLD.",
+    "byteComparison": [
+      {
+        "target": "SZLHOLDINGS/wave-logs",
+        "result": "MATCH",
+        "scope": "38 quartet source component files (python/szl_verified_frontier, rust, lean, lean-mathlib, coffee, docs/COFFEE-SPEC.md) vs MANIFEST.json quartet/ sha256 entries",
+        "filesChecked": 38,
+        "hashDrift": 0,
+        "bindingEffect": "NONE",
+        "establishesDeclaredProvenance": false,
+        "doesNotSatisfy": [
+          "g3_hfDeclaresSameGithubSha"
+        ]
+      },
+      {
+        "target": "SZLHOLDINGS/szl-frontier-covenant",
+        "result": "MATCH",
+        "scope": "11 mapped files vs szl-holdings/szl-frontier blobs at commit 5dc07819344c0393661c61227677f64252677744 (resolved from main at execution time)",
+        "filesChecked": 11,
+        "hashDrift": 0,
+        "platformOnlyFiles": [
+          ".gitattributes"
+        ],
+        "bindingEffect": "NONE",
+        "establishesDeclaredProvenance": false,
+        "doesNotSatisfy": [
+          "g3_hfDeclaresSameGithubSha"
+        ]
+      }
+    ],
+    "declaration": {
+      "publishedAt": "2026-12-22T02:28:24Z",
+      "waveLogsRevision": "ea45e671bbcf91fc6ea70cbe7b821eabbfcfe2c4",
+      "readbackVerified": true,
+      "files": {
+        "QUARTET_SOURCE_DECLARATION.json": "b77a4ba230596a46fe18b57d0bdf4eeb36e993499805e7c9ee974e230cf7ac65",
+        "README.md": "23bce433945029c2addfcb88a265cb64aa59bf6b0d20f2fb7423c80568758c4a"
+      },
+      "frozenTargetsUntouched": true
+    }
+  },
+  "advisory": {
+    "reviewer": "Kimi Pro (kimi-k3.1-pro via ollama, device betterwithage)",
+    "verdict": "HOLD confirmed on both targets; byte parity satisfies only the content-comparison gate and is recorded as non-authoritative observation",
+    "incorporated": [
+      "declared/expected/comparison SHA separation (declared_github_sha stays null)",
+      "mutable main resolved once and pinned for comparison only",
+      "observations block with binding_effect NONE",
+      "G6/G7 recorded as cross-cutting invariants, default HOLD"
+    ],
+    "lap266RefereeReview": "Kimi Pro referee review 2026-12-22: declaration at a new receipted path satisfies gate 3 without touching the frozen snapshot; target revision and declaration revision must be recorded distinctly (done); covenant README append was rejected because README.md is inside the 11-file parity set; verdict expression: HOLD with gate 3 PASS and replay gates PENDING, never PASS/SKIP/N/A for unexecuted replay."
+  },
+  "limitations": {
+    "provenanceIndependence": "self-attested: the source declaration and this binding are authored by the same CTO seat; referee review (Kimi Pro kimi-k3.1-pro, 2026-12-22, design review only) is advisory, not an independent replay"
+  }
+}

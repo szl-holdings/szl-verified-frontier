@@ -1,0 +1,42 @@
+{
+  "receipt_a": {
+    "schema": "r1",
+    "backend": "cpu",
+    "floatMode": "fp64",
+    "canonicalInputs": {
+      "x": 1
+    },
+    "rankings": [
+      1,
+      2
+    ],
+    "decisions": [
+      "A"
+    ],
+    "canonicalOutputs": {
+      "loss": 0.5
+    }
+  },
+  "receipt_b": {
+    "schema": "r1",
+    "backend": "cuda",
+    "floatMode": "bf16",
+    "canonicalInputs": {
+      "x": 1
+    },
+    "rankings": [
+      1,
+      2
+    ],
+    "decisions": [
+      "A"
+    ],
+    "canonicalOutputs": {
+      "loss": 0.5000001
+    }
+  },
+  "floatTolerance": 1e-06,
+  "expect": {
+    "pass": true
+  }
+}
