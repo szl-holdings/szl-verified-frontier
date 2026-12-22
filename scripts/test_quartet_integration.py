@@ -315,13 +315,13 @@ class TestIntegration(unittest.TestCase):
         open(worker, "w").write(
             "import json, os, sys, time\n"
             "ckpt, out, mode = sys.argv[1], sys.argv[2], sys.argv[3]\n"
-            "state, executed = 0, 0\n"
+            "state, executed, own = 0, 0, 0\n"
             "if mode == 'resume' and os.path.exists(ckpt):\n"
             "    d = json.load(open(ckpt)); state, executed = d['step'], d['executed']\n"
             "acc = state\n"
             "for i in range(state, 5):\n"
-            "    acc += 1; executed += 1\n"
-            "    json.dump({'step': i + 1, 'acc': acc, 'executed': executed}, open(ckpt, 'w'))\n"
+            "    acc += 1; executed += 1; own += 1\n"
+            "    json.dump({'step': i + 1, 'acc': acc, 'executed': executed, 'own': own}, open(ckpt, 'w'))\n"
             "    time.sleep(0.12)\n"
             "open(out, 'w').write(str(acc))\n")
         ckpt = os.path.join(self.tmp, "ckpt.json")
@@ -343,10 +343,13 @@ class TestIntegration(unittest.TestCase):
         p = subprocess.run([sys.executable, worker, ckpt2, out2, "resume"], capture_output=True)
         resumed = json.load(open(ckpt2))
         outputs_equal = resumed["acc"] == int(straight)
-        truly_resumed = 0 < resumed["executed"] < 5
+        # resumption proof (Kimi ruling): the LAST process performed fewer than
+        # all five iterations (its own counter), while the checkpoint chain
+        # shows the earlier process did the rest - a restart would show own == 5.
+        truly_resumed = 0 < resumed["own"] < 5 and resumed["executed"] == 5
         ok = killed_mid and outputs_equal and truly_resumed and p.returncode == 0
         self.record("real_interruption_resume", ok,
-                    ["resumed_from_step", resumed["step"], "executed", resumed["executed"],
+                    ["resumed_from_step", resumed["step"], "own_iterations", resumed["own"],
                      "outputs_equal", outputs_equal, "truly_resumed", truly_resumed])
         self.assertTrue(ok)
 
