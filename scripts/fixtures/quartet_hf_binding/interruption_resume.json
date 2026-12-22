@@ -1,0 +1,30 @@
+{
+  "trace": [
+    {
+      "step": 1,
+      "state": {},
+      "interrupted": true
+    },
+    {
+      "step": 1,
+      "state": {
+        "loss": 0.5
+      },
+      "interrupted": false
+    },
+    {
+      "step": 2,
+      "state": {
+        "loss": 0.25
+      },
+      "final": true
+    }
+  ],
+  "expectedOutputs": {
+    "loss": 0.2500005
+  },
+  "floatTolerance": 1e-06,
+  "expect": {
+    "pass": true
+  }
+}
