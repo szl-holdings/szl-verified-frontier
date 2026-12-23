@@ -126,6 +126,26 @@ class TestVerdicts(unittest.TestCase):
         self.assertEqual(v["decision"], "INVALID")
         self.assertTrue(any(x.startswith("PASS_WITH") for x in v["reasons"]), v)
 
+    def test_signed_vacuous_or_unbound_pass_rejected(self):
+        stage = {"name": "s", "started_at": "2026-12-22T03:00:00Z",
+                 "ended_at": "2026-12-22T03:00:10Z", "status": "PASS",
+                 "output_sha256": "cc" * 32}
+        cases = [
+            ([], "PASS_WITHOUT_STAGE_EVIDENCE"),
+            ([dict(stage, output_sha256=None)], "PASS_STAGE_WITHOUT_OUTPUT_HASH:s"),
+            ([dict(stage, ended_at=None)], "PASS_STAGE_TIME_INVALID:s"),
+            ([dict(stage, ended_at="2026-12-22T02:00:00Z")], "PASS_STAGE_TIME_REVERSED:s"),
+            ([stage, dict(stage)], "PASS_WITH_INVALID_OR_DUPLICATE_STAGE_NAME"),
+        ]
+        for i, (stages, reason) in enumerate(cases):
+            with self.subTest(reason=reason):
+                p = signed_fixture(os.path.join(self.tmp, "case-%d.json" % i),
+                                   self.priv, self.kid, stages=stages, status="PASS")
+                verdict = run_verifier(p, self.reg)
+                self.assertEqual(verdict["decision"], "INVALID", verdict)
+                self.assertIn(reason, verdict["reasons"], verdict)
+                self.assertNotIn("SIGNATURE_INVALID", verdict["reasons"], verdict)
+
     def test_revoked_key(self):
         priv2, kid2, reg2 = make_key_and_registry(os.path.join(self.tmp, "r"), revoked=True)
         p = signed_fixture(os.path.join(self.tmp, "rev.json"), priv2, kid2)

@@ -177,6 +177,25 @@ class TestIntegration(unittest.TestCase):
         self.record("delegation_attribution", ok, reasons_prod)
         self.assertTrue(ok)
 
+    def test_delegation_window_derivation_and_signed_verdict(self):
+        for field, value, reason in [
+            ("issued_at", "2026-12-22T05:00:30Z", "DELEGATION_NOT_YET_VALID_AT_EXECUTION"),
+            ("expires_at", "2026-12-22T04:59:59Z", "DELEGATION_EXPIRED_AT_EXECUTION"),
+        ]:
+            with self.subTest(reason=reason):
+                r = make_receipt()
+                r["delegation"][field] = value
+                status, reasons = derive_status(r)
+                self.assertEqual(status, "HOLD")
+                self.assertIn(reason, reasons)
+                ok, semantic_reasons = validate_semantics(r)
+                self.assertFalse(ok)
+                self.assertIn(reason, semantic_reasons)
+                r["status"] = "PASS"
+                verdict = run_verifier(self.write("window-" + field + ".json", sign_receipt(r, self.priv, self.kid)), self.reg)
+                self.assertEqual(verdict["decision"], "INVALID", verdict)
+                self.assertIn(reason, verdict["reasons"])
+
     def test_03_midrun_revocation(self):
         r = sign_receipt(make_receipt(), self.priv, self.kid)
         p = self.write("rev_ok.json", r)

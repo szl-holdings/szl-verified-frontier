@@ -154,6 +154,21 @@ class TestSemantics(unittest.TestCase):
         status, why = derive_status(r)
         self.assertEqual(status, "HOLD")
 
+    def test_vacuous_and_unbound_stages_hold(self):
+        base = sample_receipt()["stages"][0]
+        cases = [
+            ([], "NO_STAGE_EVIDENCE"),
+            ([dict(base, output_sha256=None)], "PASS_STAGE_WITHOUT_OUTPUT_HASH:cpu-replay"),
+            ([dict(base, started_at=None)], "PASS_STAGE_TIME_INVALID:cpu-replay"),
+            ([dict(base, ended_at="2026-12-22T02:00:00Z")], "PASS_STAGE_TIME_REVERSED:cpu-replay"),
+            ([base, dict(base)], "STAGE_NAME_INVALID_OR_DUPLICATE"),
+        ]
+        for stages, expected in cases:
+            with self.subTest(expected=expected):
+                status, why = derive_status(sample_receipt(stages=stages))
+                self.assertEqual(status, "HOLD")
+                self.assertIn(expected, why)
+
     def test_full_pass_derivation(self):
         status, why = derive_status(sample_receipt())
         self.assertEqual(status, "PASS")
