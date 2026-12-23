@@ -1,21 +1,12 @@
 """RFC 8785 (JCS) canonical JSON, vendored with no third-party imports.
 
-Why this module exists
-----------------------
-`emit_receipt.receipt_sha256` serialises with
-`json.dumps(receipt, sort_keys=True, separators=(",", ":"))`, which is *not*
-RFC 8785. It differs on integral floats (1.0 -> "1.0" instead of "1"),
-exponent form (1e-9 -> "1e-09" instead of "1e-9"), negative zero
-(-0.0 instead of 0), and non-ASCII strings (escaped instead of UTF-8 literal).
-Any independent implementation in another language therefore computes a
-different digest for the same receipt.
+This module is additive. It does not change receipt_sha256: existing
+receipts and prior_receipt links remain verifiable under the legacy
+algorithm. New receipts may opt into receipt_sha256_jcs.
 
-This module is additive. It does not change `receipt_sha256`, so every receipt
-already written and every `prior_receipt` link stays verifiable under the legacy
-function. New receipts should be written with `receipt_sha256_jcs`.
-
-Fail-closed: a value with no exact canonical form raises CanonicalisationError
-rather than being rendered approximately.
+The encoder fails closed for values that cannot have one interoperable
+serialization. JSON numbers use the ECMAScript-compatible shortest form that
+RFC 8785 requires, and object keys are ordered by UTF-16 code units.
 """
 from __future__ import annotations
 
@@ -28,6 +19,11 @@ class CanonicalisationError(ValueError):
     """Raised when a value has no exact RFC 8785 serialisation."""
 
 
+# I-JSON's interoperable integer range. Rejecting larger Python ints avoids
+# silently producing a digest that another IEEE-754 implementation cannot
+# reproduce.
+_MAX_SAFE_INTEGER = 2**53 - 1
+
 _ESCAPES = {
     0x08: "\\b",
     0x09: "\\t",
@@ -39,7 +35,7 @@ _ESCAPES = {
 }
 
 
-def _string(value):
+def _string(value: str) -> str:
     out = ['"']
     for character in value:
         code = ord(character)
@@ -47,48 +43,60 @@ def _string(value):
             out.append(_ESCAPES[code])
         elif code < 0x20:
             out.append("\\u%04x" % code)
-        elif code < 0x7F:
-            out.append(character)
+        elif 0xD800 <= code <= 0xDFFF:
+            raise CanonicalisationError(
+                "lone surrogate U+%04X has no canonical UTF-8 form" % code
+            )
         else:
-            if 0xD800 <= code <= 0xDFFF:
-                raise CanonicalisationError(
-                    "lone surrogate U+%04X has no canonical UTF-8 form" % code
-                )
             out.append(character)
     out.append('"')
     return "".join(out)
 
 
-def number(value):
-    """ECMAScript Number::toString, which RFC 8785 adopts for JSON numbers."""
+def number(value) -> str:
+    """Return the RFC 8785 / ECMAScript JSON number representation."""
     if isinstance(value, bool):
         raise CanonicalisationError("bool is not a number in this position")
     if isinstance(value, int):
+        if abs(value) > _MAX_SAFE_INTEGER:
+            raise CanonicalisationError(
+                "integer exceeds interoperable IEEE-754 range"
+            )
         return str(value)
     if not isinstance(value, float):
         raise CanonicalisationError("unsupported numeric type %r" % (type(value),))
     if math.isnan(value) or math.isinf(value):
         raise CanonicalisationError("NaN and Infinity have no JSON representation")
     if value == 0.0:
-        return "0"  # covers -0.0: ECMAScript renders it "0"
+        return "0"  # ECMAScript renders both +0 and -0 as "0"
+
     sign = "-" if value < 0 else ""
     _, digit_tuple, exponent = decimal.Decimal(repr(abs(value))).as_tuple()
-    raw = "".join(str(d) for d in digit_tuple)
+    raw = "".join(str(digit) for digit in digit_tuple)
     digits = raw.rstrip("0")
     exponent += len(raw) - len(digits)
-    n = len(digits) + exponent
-    if -6 < n <= 21:
-        if n <= 0:
-            return sign + "0." + "0" * (-n) + digits
-        if n >= len(digits):
-            return sign + digits + "0" * (n - len(digits))
-        return sign + digits[:n] + "." + digits[n:]
+    decimal_position = len(digits) + exponent
+
+    # ECMAScript uses fixed notation for 1e-6 <= abs(x) < 1e21.
+    if -6 < decimal_position <= 21:
+        if decimal_position <= 0:
+            return sign + "0." + "0" * (-decimal_position) + digits
+        if decimal_position >= len(digits):
+            return sign + digits + "0" * (decimal_position - len(digits))
+        return (
+            sign
+            + digits[:decimal_position]
+            + "."
+            + digits[decimal_position:]
+        )
+
     mantissa = digits[0] + ("." + digits[1:] if len(digits) > 1 else "")
-    e = n - 1
-    return sign + mantissa + "e" + ("+" if e >= 0 else "-") + str(abs(e))
+    exponent_value = decimal_position - 1
+    exponent_sign = "+" if exponent_value >= 0 else "-"
+    return sign + mantissa + "e" + exponent_sign + str(abs(exponent_value))
 
 
-def encode(value):
+def encode(value) -> str:
     if value is None:
         return "null"
     if value is True:
@@ -105,16 +113,16 @@ def encode(value):
         for key in value:
             if not isinstance(key, str):
                 raise CanonicalisationError("object key %r is not a string" % (key,))
-        ordered = sorted(value, key=lambda k: k.encode("utf-16-be"))
+        ordered = sorted(value, key=lambda key: key.encode("utf-16-be"))
         return "{" + ",".join(
-            _string(k) + ":" + encode(value[k]) for k in ordered
+            _string(key) + ":" + encode(value[key]) for key in ordered
         ) + "}"
     raise CanonicalisationError("unsupported type %r" % (type(value),))
 
 
-def dumpb(value):
+def dumpb(value) -> bytes:
     return encode(value).encode("utf-8")
 
 
-def sha256_of(value):
+def sha256_of(value) -> str:
     return hashlib.sha256(dumpb(value)).hexdigest()
