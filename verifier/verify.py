@@ -194,9 +194,31 @@ def check_status_honesty(r):
             reasons.append("PASS_WITHOUT_ALLOW")
         if r["source"].get("dirty") is True:
             reasons.append("PASS_WITH_DIRTY_SOURCE")
-        for st in r["stages"]:
-            if st.get("status") != "PASS":
-                reasons.append("PASS_WITH_NONPASS_STAGE:" + str(st.get("name")))
+        stages = r.get("stages")
+        if not isinstance(stages, list) or not stages:
+            reasons.append("PASS_WITHOUT_STAGE_EVIDENCE")
+        else:
+            names = set()
+            for st in stages:
+                if not isinstance(st, dict):
+                    reasons.append("PASS_WITH_MALFORMED_STAGE")
+                    continue
+                name = st.get("name")
+                if not isinstance(name, str) or not name or name in names:
+                    reasons.append("PASS_WITH_INVALID_OR_DUPLICATE_STAGE_NAME")
+                else:
+                    names.add(name)
+                if st.get("status") != "PASS":
+                    reasons.append("PASS_WITH_NONPASS_STAGE:" + str(name))
+                    continue
+                digest = st.get("output_sha256")
+                if not isinstance(digest, str) or not HEX64.fullmatch(digest):
+                    reasons.append("PASS_STAGE_WITHOUT_OUTPUT_HASH:" + str(name))
+                start, end = st.get("started_at"), st.get("ended_at")
+                if not (_dt_ok(start) and _dt_ok(end)):
+                    reasons.append("PASS_STAGE_TIME_INVALID:" + str(name))
+                elif end < start:
+                    reasons.append("PASS_STAGE_TIME_REVERSED:" + str(name))
         if r["parity"].get("semantic") != "PASS":
             reasons.append("PASS_WITHOUT_PARITY")
     return reasons
@@ -215,14 +237,20 @@ def verify(receipt_path, registry_path, at_time=None):
         verdict.update({"decision": "INVALID", "reasons": ["UNREADABLE_INPUT:%s" % type(e).__name__]})
         return verdict
     reasons += check_schema_pinned()
-    reasons += check_well_formed(r)
-    if "MISSING_FIELD:signature" not in reasons and "BAD_SIGNATURE_ALGORITHM" not in reasons:
-        try:
-            reasons += check_signature(r, registry, at_time)
-        except Exception as e:
-            reasons.append("SIGNATURE_CHECK_CRASHED:%s" % type(e).__name__)
-    reasons += check_semantics(r)
-    reasons += check_status_honesty(r)
+    if not isinstance(r, dict) or not isinstance(registry, dict):
+        verdict.update({"decision": "INVALID", "reasons": ["INPUT_NOT_OBJECT"]})
+        return verdict
+    try:
+        reasons += check_well_formed(r)
+        if "MISSING_FIELD:signature" not in reasons and "BAD_SIGNATURE_ALGORITHM" not in reasons:
+            try:
+                reasons += check_signature(r, registry, at_time)
+            except Exception as e:
+                reasons.append("SIGNATURE_CHECK_CRASHED:%s" % type(e).__name__)
+        reasons += check_semantics(r)
+        reasons += check_status_honesty(r)
+    except (TypeError, KeyError, AttributeError, ValueError) as e:
+        reasons.append("MALFORMED_RECEIPT:" + type(e).__name__)
     reasons = sorted(set(reasons))
     decision = "VALID" if not reasons else "INVALID"
     # a VALID signature on an honest HOLD receipt is a valid artifact reporting HOLD
