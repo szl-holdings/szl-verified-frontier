@@ -17,6 +17,8 @@ jobs:
           python-version: "3.11"
       - name: Phase 1 suite (selfcheck + COFFEE tests + determinism)
         run: python run_tests.py
+      - name: Receipt RFC 8785 canonicalisation vectors
+        run: python -S scripts/test_receipt_canonicalisation.py
       - name: COFFEE end-to-end demo receipt
         run: python -m coffee.cli examples/multilayer_absorber.coffee --out /tmp/receipt.json
 
