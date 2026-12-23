@@ -90,6 +90,18 @@ def validate_semantics(receipt):
         if st.get("status") != "NOT_RUN" and not (is_dt(st.get("started_at")) and is_dt(st.get("ended_at"))):
             reasons.append("BAD_STAGE_TIME:%s" % st.get("name"))
 
+    # delegation must still be valid when the last stage ended
+    stage_starts = [st.get("started_at") for st in r.get("stages", [])
+                    if isinstance(st.get("started_at"), str)]
+    issued = r.get("delegation", {}).get("issued_at")
+    if stage_starts and isinstance(issued, str) and min(stage_starts) < issued:
+        reasons.append("DELEGATION_NOT_YET_VALID_AT_EXECUTION")
+    stage_ends = [st.get("ended_at") for st in r.get("stages", [])
+                  if isinstance(st.get("ended_at"), str)]
+    if stage_ends and isinstance(d.get("expires_at"), str):
+        if max(stage_ends) > d["expires_at"]:
+            reasons.append("DELEGATION_EXPIRED_AT_EXECUTION")
+
     m = r.get("metrics", {})
     for k, v in m.items():
         if isinstance(v, float) and (v != v or v in (float("inf"), float("-inf"))):
@@ -135,6 +147,18 @@ def derive_status(receipt):
     UNKNOWN is never converted to PASS."""
     stages = receipt.get("stages")
     reasons = _pass_stage_evidence(stages)
+    # The producer must not derive PASS beyond the delegated time window.
+    delegation = receipt.get("delegation", {})
+    expires = delegation.get("expires_at")
+    issued = delegation.get("issued_at")
+    for stage in stages if isinstance(stages, list) else []:
+        if not isinstance(stage, dict) or stage.get("status") != "PASS":
+            continue
+        start, end = stage.get("started_at"), stage.get("ended_at")
+        if isinstance(start, str) and isinstance(issued, str) and start < issued:
+            reasons.append("DELEGATION_NOT_YET_VALID_AT_EXECUTION")
+        if isinstance(end, str) and isinstance(expires, str) and end > expires:
+            reasons.append("DELEGATION_EXPIRED_AT_EXECUTION")
     if receipt.get("authorization", {}).get("decision") != "ALLOW":
         reasons.append("AUTHORIZATION_NOT_ALLOW")
     if receipt.get("source", {}).get("dirty") is True:

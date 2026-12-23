@@ -23,9 +23,11 @@ jobs:
         run: python scripts/test_quartet_receipts.py
       - name: Independent verifier tests (no producer import, pinned schema, verdicts)
         run: python scripts/test_quartet_verifier.py
+      - name: Quartet integration + failure-injection matrix (11 scenarios incl. real kill/resume)
+        run: python scripts/test_quartet_integration.py --results "$RUNNER_TEMP/quartet-integration-results.json"
       - name: Quartet HF binding harness (fail-closed, machine-readable receipt)
         run: |
           python -S scripts/test_quartet_hf_binding.py --receipt "$RUNNER_TEMP/quartet-receipt.json"
       - name: Surface receipts (always, fail-closed evidence)
         if: always()
-        run: cat "$RUNNER_TEMP/quartet-receipt.json" >> "$GITHUB_STEP_SUMMARY" || echo "no receipt written (harness failed before emitting)"
+        run: cat "$RUNNER_TEMP/quartet-receipt.json" "$RUNNER_TEMP/quartet-integration-results.json" >> "$GITHUB_STEP_SUMMARY" || echo "no receipt written (harness failed before emitting)"

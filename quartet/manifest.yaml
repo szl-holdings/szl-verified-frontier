@@ -141,7 +141,7 @@ planes:
   control_plane: PARTIAL  # identity/delegation/authorization in receipts; key registry with revocation exists; admission/rollback runbooks documented; runtime enforcement NOT_READY
   evidence_plane: PARTIAL  # receipt v1 + independent verifier implemented and tested; production key registry NOT_READY (no estate signing key provisioned yet)
   compute_plane: PARTIAL  # CPU baseline = existing CI suites; Blackwell lane NOT_READY (admission gates specified, unimplemented)
-  product_plane: NOT_READY  # no backend/frontend yet; read-model contract specified in docs/architecture.md
+  product_plane: NOT_READY  # no backend/frontend yet; read-model contract specified in quartet/architecture.md
 test_matrix:
   existing_green_at_fd00696: [quartet-hf-binding, ci, repo-hygiene, gitleaks, trivy, sbom]
   new_this_branch: [scripts/test_quartet_receipts.py, scripts/test_quartet_verifier.py]
