@@ -1,0 +1,278 @@
+{
+ "schema": "szl.quartet.evidence.v1",
+ "generated_at": "2026-12-23T13:30:00Z",
+ "lap": "LAP267",
+ "seat": "cto-seat/vibe",
+ "method": {
+  "source": "GitHub API via the github_app connector, pinned to the commit below",
+  "not_from": [
+   "a local clone",
+   "memory",
+   "a filename or tag",
+   "byte parity between artifacts"
+  ],
+  "tree_object": "UNKNOWN: the connector does not expose the tree object, so it was not derived from a commit abbreviation"
+ },
+ "repository": {
+  "repo": "szl-holdings/szl-verified-frontier",
+  "protected_branch": "main",
+  "commit": "87c13b2a3698e63fa015a06824c7e6864ca0989d",
+  "commit_authored_at": "2026-12-22T02:36:34Z",
+  "commit_subject": "feat(alignment): bind quartet source to Hugging Face artifacts with fail-closed parity (#65)",
+  "supersedes_recorded": "0e239cc7 (recorded 2026-12-22T02:22Z, one commit behind main)",
+  "license": {
+   "spdx": "Apache-2.0",
+   "evidence": "LICENSE, Apache License Version 2.0, 201 lines"
+  }
+ },
+ "files": [
+  {
+   "path": ".github/workflows/quartet-hf-binding.yml",
+   "bytes": 948,
+   "git_blob_sha": "b831e4bd7e0f55b6998da054dd4a597a5fca8aad",
+   "sha256": "d66e1f241046e062a00c183a609be82cf36a8422b1604d907c87f0dc2875df09"
+  },
+  {
+   "path": "LICENSE",
+   "bytes": 11346,
+   "git_blob_sha": "778ab935d42c48187da6200716370995e25df96f",
+   "sha256": "145a78cf10c6cfd87e99b94dd7ede2839a9103ba2293e287ed5fdc1674f81ac6"
+  },
+  {
+   "path": "coffee/__init__.py",
+   "bytes": 758,
+   "git_blob_sha": "7a26600d6f00e62e496e74a788ff53543c03b4cf",
+   "sha256": "6f228a0b17029bc8954c47f79f514c7320f3feb1669e15929bd04decc5cbe7c2"
+  },
+  {
+   "path": "coffee/ast_nodes.py",
+   "bytes": 1522,
+   "git_blob_sha": "388deb77383769db5059dd4f2cbc16c58543eb71",
+   "sha256": "2fe3210a3959ed46601e6ac0ff579062cb08afb4bb8d935e640302b1d0744ff2"
+  },
+  {
+   "path": "coffee/canonical.py",
+   "bytes": 2080,
+   "git_blob_sha": "e592266c32c70b19c5e13a05467230f05dadd00c",
+   "sha256": "921d74b73c0d333ba8837d95a8419669acbb17b126d1a24c6c2cf5673be6e647"
+  },
+  {
+   "path": "coffee/certificate.py",
+   "bytes": 2862,
+   "git_blob_sha": "ec1137ee3372d0e5fc56f71395b9520598c763b9",
+   "sha256": "1c3164874d6873a9bd1a56f2c2d0cc75e3be5fb3ff177adfd1742f747cba0a66"
+  },
+  {
+   "path": "coffee/checker.py",
+   "bytes": 7155,
+   "git_blob_sha": "50f69e601d43cdca3a654200ebb14ccd69d37982",
+   "sha256": "6eaa0b711ae19ea837937c9f227dd1b8e40575bc0ab740b2062bb610a7420910"
+  },
+  {
+   "path": "coffee/cli.py",
+   "bytes": 1819,
+   "git_blob_sha": "0be9979f8e0692b9a3ab84d86931e8d197197fad",
+   "sha256": "5a9391d25cf93e20b92bcd683d1737ee5b7dcaf31f5e625a5ec8a6689820b56f"
+  },
+  {
+   "path": "coffee/lexer.py",
+   "bytes": 2458,
+   "git_blob_sha": "e4ebc7ee32aa2c59cd6eaed1a0b7fc3614c81e97",
+   "sha256": "24b6db23d09e11f90bdb4297fde4e9d3c83acaf0d6b556fc716df3a4ae9c3824"
+  },
+  {
+   "path": "coffee/parser.py",
+   "bytes": 7415,
+   "git_blob_sha": "2fe54204eb838ae6a5692ce2e835661533e85d6c",
+   "sha256": "287a4fad0a19a9b03152702d04a15c1c1119ccc6a10d1947424c6b743a86eb4c"
+  },
+  {
+   "path": "coffee/solver.py",
+   "bytes": 4526,
+   "git_blob_sha": "ea7bf062e4262b596537c552d82de4b8ce50eac8",
+   "sha256": "5c8ff7dcda32aed3482d52039718ebad61ff638afe00fa0aa0a4316fc09903a6"
+  },
+  {
+   "path": "coffee/validate.py",
+   "bytes": 4235,
+   "git_blob_sha": "1d3d488c3ed56431d6e90ecc447dc16707efd322",
+   "sha256": "4bc4371ba03d90ea63e604cd96fdad37ca6eb4e0a6c5ce43b4cd060e088a52e7"
+  },
+  {
+   "path": "docs/quartet-hf-binding.json",
+   "bytes": 14852,
+   "git_blob_sha": "ab05528dc5b1e95008220ad0b3b3c61f76d3be9b",
+   "sha256": "d171faf62f699d2debff42664e55fe2faba8e2a9ef434dba424899c891749a3e"
+  },
+  {
+   "path": "lean-mathlib/lake-manifest.json",
+   "bytes": 3135,
+   "git_blob_sha": "29125b84f8deebc99b7f13fe159377a07fa36a9b",
+   "sha256": "05f377baa0cefb3f705e01f099bf0dcf2d74d393062865fa10ff0908e5b71c17"
+  },
+  {
+   "path": "lean-mathlib/lean-toolchain",
+   "bytes": 25,
+   "git_blob_sha": "a6aff065db2882c535684f8c5bcd4f16e9a23915",
+   "sha256": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+  },
+  {
+   "path": "lean/lake-manifest.json",
+   "bytes": 157,
+   "git_blob_sha": "bbc4000106683fb2ef5affb8d2b23ad90ec70624",
+   "sha256": "9b4b68e9338980381dd112990903d912a60ff83f58808dcd35ed2df0a491ebbf"
+  },
+  {
+   "path": "lean/lean-toolchain",
+   "bytes": 24,
+   "git_blob_sha": "d87704efd3de81b2ecd0f3ba0a7f033001da5b36",
+   "sha256": "ead308ab4fc749eb2389819903fd7baa11bf06e490827f6896a8cbfe622fa703"
+  },
+  {
+   "path": "python/szl_verified_frontier/__init__.py",
+   "bytes": 1,
+   "git_blob_sha": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+   "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+   "path": "python/szl_verified_frontier/blockkv_cache.py",
+   "bytes": 16062,
+   "git_blob_sha": "5201ac071d5a21fb9b8091d729ea7f2cd9608f3f",
+   "sha256": "9bcf41704ea2985c24caa85c7c6a9d9e527e641a643fce88d7a85293935fd458"
+  },
+  {
+   "path": "python/szl_verified_frontier/emit_receipt.py",
+   "bytes": 1639,
+   "git_blob_sha": "6e82195a7adf0ec7c60241f0aee15f52c448fe1d",
+   "sha256": "273744d40a47feac24ed6002dcfba0858caaad4b49f6938f72971b76bb694842"
+  },
+  {
+   "path": "python/szl_verified_frontier/lean_linkage.py",
+   "bytes": 6548,
+   "git_blob_sha": "f5dcb1134d7398aa47e2065f051fe4e30ca2c005",
+   "sha256": "21e337ac1a3c693caa996f423ff8dfb562cf87d3ffebdcbcbea59ca598a51728"
+  },
+  {
+   "path": "python/szl_verified_frontier/reference.py",
+   "bytes": 607,
+   "git_blob_sha": "cbbcf9ab52351f2041d3a689960c238d5e644c78",
+   "sha256": "567a7e197272dc4ae6b6b58555a170c755ab43120c86585b5e5561b39beaa67a"
+  },
+  {
+   "path": "receipts/receipt-schema.v1.json",
+   "bytes": 1901,
+   "git_blob_sha": "1acfbdb2d4c95b44b69afcb8f5a18b729d9d0707",
+   "sha256": "6e9e30a6c4e680498a03aeb5fec11ce9b13c3e7e1ad013f533a7454a2154a9fd"
+  },
+  {
+   "path": "rust/Cargo.toml",
+   "bytes": 238,
+   "git_blob_sha": "8ce5710da9229922cc337353e971f91f6f7e0225",
+   "sha256": "9df5dae8e7f585520f99280ae8aedaa6fa57ea533ea5678d8c3a9d8b5d6cd2e4"
+  }
+ ],
+ "import_scan": {
+  "files_scanned": 15,
+  "third_party_roots": [],
+  "note": "AST scan of every module in python/szl_verified_frontier and coffee/; stdlib-only, so no lockfile has a dependency graph to lock"
+ },
+ "divergence": {
+  "what": "emit_receipt.receipt_sha256 uses json.dumps(sort_keys=True), which is not RFC 8785",
+  "cases": [
+   {
+    "case": "C1_ascii_int_only",
+    "estate_sha256": "419bdc0fc953d6903281f273c283fa614d18453b134f5ffce0f6ebc12f1e384d",
+    "jcs_sha256": "812d0ff7d1f1f0eef9781dd8a1b8e13c9ff59387a8f53c27a15acf0298193c91",
+    "note": "DIVERGES"
+   },
+   {
+    "case": "C2_float_integral_result",
+    "estate_sha256": "9ef0d68f10336c996f5d54a7f6530d421799d537986b3a5a49929e3e8c2d935a",
+    "jcs_sha256": "3e37692887ce0b03e670a52e8e060f5eee0fb6836988c4f89292854f66ef4c41",
+    "note": "DIVERGES"
+   },
+   {
+    "case": "C3_non_ascii_assumption",
+    "estate_sha256": "b1b5acfa04ff1fb3d4994dca6608623708e9e7627b43ed56d91f56b6ee0a55b7",
+    "jcs_sha256": "937d68d0613c56b9f52cb411e1c5e275bf818c7d6c55f078bca0e23f07a969a7",
+    "note": "DIVERGES"
+   },
+   {
+    "case": "C4_small_float_tolerance",
+    "estate_sha256": "c69552d1b359d4ab06d3802669df52a8d6949666c1f8063931ee381c76999974",
+    "jcs_sha256": "d29a76424597fc704a1415591077a14bf564de52303bc154991c4482999a8304",
+    "note": "DIVERGES"
+   },
+   {
+    "case": "C5_negative_zero",
+    "estate_sha256": "08b7214bfdca6c658cf72a7b28519198ab511a94caab6205ccc15035152ef21e",
+    "jcs_sha256": "070ea2798bf0d60a36f66363246f197fff47e073a2a957b7bc0c7ae40f8a3811",
+    "note": "DIVERGES"
+   },
+   {
+    "case": "C6_unicode_key_ordering",
+    "estate_sha256": "ea80814b3ea25e8fc991f8fcbba17b816f150c062185e19d8473557094aca501",
+    "jcs_sha256": "9bda1a2b106795f5aec67dd29957cb12e213a42aa64fcdf53f4a163ceeefc2df",
+    "note": "DIVERGES"
+   }
+  ]
+ },
+ "self_correction": {
+  "what": "the auditing tool first used Python repr() for RFC 8785 numbers, emitting 1e-09 and 1e+20",
+  "fix": "ECMAScript Number::toString implemented in both independent implementations; pinned by 16 vectors",
+  "consequence": "numbers in this bundle were taken after the fix; an earlier claim of JCS conformance would have been false"
+ },
+ "gate": {
+  "quartet_state": "HOLD",
+  "reasons": [
+   "HF binding is 'HOLD': REPLAY_PENDING. The repository's own docs/quartet-hf-binding.json at 87c13b2a (blob ab05528d, sha256 d171faf6) reports G1 to G5 PASS with G6 and G7 ENFORCED, and holds for one reason: replay lanes are specified but no replay receipt exists. This pass did not re-read Hugging Face, so that report is recorded, not re-verified. The unblock is an executed replay, not an edit to any gate.",
+   "no signed receipt with a verified PASS exists"
+  ],
+  "components": [
+   {
+    "component": "python",
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned source and aggregate historical Python test result; no independent runtime qualification"
+   },
+   {
+    "component": "rust",
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned source; cargo build --locked not run in this historical audit"
+   },
+   {
+    "component": "lean",
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned source and manifest; lake build not run in this historical audit"
+   },
+   {
+    "component": "coffee",
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned software source; no independent physical-science or runtime qualification"
+   }
+  ],
+  "binding_status": "HOLD",
+  "test_verdict": "PASS",
+  "tests_ran": 99
+ },
+ "kimi_advisory": {
+  "runtime": "Ollama on the owner device, model kimi-k3.1-pro:cloud",
+  "nonce": "SZL-KIMI-LAP267-20261223080706",
+  "nonce_echoed": true,
+  "done_reason": "stop",
+  "eval_count": 1279,
+  "claims": [
+   "all six cases are non-conformances, not an acceptable profile",
+   "negative zero is the most dangerous case for a chained log",
+   "the minimal fix is a vendored JCS writer, not post-processing json.dumps",
+   "existing receipts must stay on the legacy algorithm"
+  ],
+  "status": "ADVISORY_NOT_EVIDENCE"
+ },
+ "not_claimed": [
+  "PROV, SLSA or AI RMF conformance",
+  "any Hugging Face revision or parity result beyond the repository's own document at this commit",
+  "a green cargo build --locked or lake build: neither was executed",
+  "a signed quartet receipt with a verified PASS",
+  "readiness of the product, compute or control planes"
+ ]
+}

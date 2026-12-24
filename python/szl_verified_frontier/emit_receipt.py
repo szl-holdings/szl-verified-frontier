@@ -53,3 +53,21 @@ def make_receipt(kind, contract_id, result, *, toolchain=None, inputs_sha256=Non
 def receipt_sha256(receipt):
     canonical = json.dumps(receipt, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+def receipt_sha256_jcs(receipt):
+    """RFC 8785 digest of a receipt.
+
+    Additive on purpose. `receipt_sha256` above is the legacy function and stays
+    authoritative for every receipt already written, because their prior_receipt
+    links were built with it. New receipts should record this digest instead, so
+    that a Rust or Lean verifier computes the same value.
+
+    The two digests differ for any receipt carrying an integral float, an
+    exponent below 1e-6, a negative zero, or a non-ASCII string. See
+    docs/audit/canonicalisation-divergence-20261223.md.
+    """
+    try:
+        from .canonical_jcs import sha256_of
+    except ImportError:  # imported as a top-level module
+        from canonical_jcs import sha256_of
+    return sha256_of(receipt)
