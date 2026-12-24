@@ -1,32 +1,29 @@
 # Ouroboros Verification Loop (OVL)
 
-**Status: DESIGN RULED (Kimi SZL-KIMI-LAP131-2F8C verdict A), BUILD-OUT ORDERED. Owner approved Coq/Rocq inclusion 2026-12-18.**
+**Status: PROPOSED DESIGN; independent proof rails and receipts not yet admitted.** The earlier LAP131 design records a proposed Rocq leg; no checker success or operational permission follows from that proposal.
 
 ## Purpose
 
-Every estate Lean proof - starting with the world-model identifiability contract (PR #64) - is verified on multiple independent rails, so no single kernel bug can counterfeit a proof. The loop closes when a theorem passes all rails and the receipts land in wave-logs.
+Reduce reliance on a single proof implementation, beginning with the scoped world-model contract. Distinct checkers can share code, assumptions, translations or library trust. Do not claim that multiple green checkers remove all common-mode failure.
 
-## The four rails
+## Candidate rails and acceptance
 
-1. **Lean reference kernel** (C++): the standard CI path. Already green on szl-verified-frontier (lean-ci, lean-mathlib-ci, creusot-tmm-a4, passatk-ci).
-2. **Lean4Lean external checker**: the first complete external typechecker for Lean 4 (Carneiro, TYPES 2025 / CPP 2026, arXiv:2403.14064), written in Lean, checks all of mathlib at 20-50% overhead, tracked on the Lean Kernel Arena (98 soundness + 143 completeness tests green), already caught one upstream soundness bug. HONEST CAVEAT: derived from the C++ kernel, so partially independent; its metatheory leg (proofs about the kernel) is the long-term value.
-3. **Dedukti/lambdapi re-check**: translate Lean proofs via Lean4Less (Lean to Lean-minus) then lean2dk (Lean-minus to Dedukti, arXiv:2609.24604) and re-check in the lambda-Pi-calculus modulo rewriting - a different kernel, different implementation, different logical foundation. Fully independent; translator is in progress (EuroProofNet WG1).
-4. **Coq/Rocq dual proof**: restate and prove the same contract statements in Rocq (different logic - CIC, different kernel, heaviest labor, strongest independence). Per-theorem, last, per ruling A.
+1. **Lean reference kernel:** build the exact theorem on a pinned Lean/mathlib toolchain, capture declaration and source hashes, enumerate axioms and dependencies, and reject `sorryAx`. An existing CI job name is not evidence for the new theorem.
+2. **Lean4Lean:** [Carneiro, v3](https://arxiv.org/abs/2403.14064v3) describes a separate Lean implementation of the typechecker and partial metatheoretic verification. Pin its version, compile it, check the actual exported theorem and record unsupported constructs, shared dependencies and trust assumptions.
+3. **Dedukti/lambdapi:** [Blanqui and Vaishnav](https://arxiv.org/abs/2609.24604) describe translation for a substantial supported subset of Lean. Only admit a supported, exact exported declaration with translation correctness evidence and a pinned checker. An unsupported translation must remain UNKNOWN; a checker pass alone cannot establish equivalence of the translated and original theorems.
+4. **Rocq dual proof:** separately encode the same mathematical statement and assumptions, prove it, record the Rocq dependency/axiom set, and independently review statement equivalence. Different syntax or kernel does not alone establish an equivalent result.
 
-## The information-theory math leg
+## Information-theory candidate
 
-**LeanInfoTheory** (EPFL MIL, Apache-2.0, v0.1.0 Sept 2026 / v0.3.0, arXiv:2612.03923): finite discrete information theory in Lean 4 + mathlib - entropy, mutual information, KL divergence, channels, Markov chains, data processing, Fano inequalities, sufficient statistics. 601 declarations, 31 modules, Zenodo-archived, toolchain-fixed at mathlib v4.33.1.
+Evaluate LeanInfoTheory as a candidate dependency after independently verifying its source, license, immutable release, toolchain compatibility and available declarations. For the discrete setting, study entropy, data processing and Fano-style bounds. An extension to continuous variables or finite-sample linear-probe measurements requires distinct assumptions and proof obligations; do not equate an empirical R² with mutual information or a theorem.
 
-Absorption: the world-model identifiability contract gains information-theoretic statements - I(embedding; latents) lower bounds, the data-processing inequality as the formal spine of "the encoder cannot create information", Fano bounds relating recovery error to mutual information - so the R1-R5 empirical R^2 rungs and the Lean proof share one vocabulary.
+## Build-out and receipt gates
 
-## Build-out order (Kimi ruling A)
+1. Implement a minimal exact Lean theorem and proof gate before adding other checker jobs.
+2. Qualify Lean4Lean on admitted and intentionally malformed synthetic fixtures.
+3. Qualify the translation path and Dedukti checker with equivalence controls and unsupported-input rejection.
+4. Add per-theorem Rocq dual proofs with independent statement review.
 
-1. NOW: absorb LeanInfoTheory into the quartet Lean leg (lake dependency, pinned rev) + add a Lean4Lean CI rail job on szl-verified-frontier.
-2. SECOND: Dedukti export rail (Lean4Less + lean2dk) as a nightly verification job.
-3. LAST, PER THEOREM: Rocq dual-proof of each contract statement as it is proven in Lean.
+Each receipt records theorem identity, statement/axiom manifest, exact source and toolchain hashes, verifier identity, verdict, error or unsupported status, and reproducible output. The loop closes only for the exact theorem and required rails. Missing, contradicted or unsupported evidence remains HOLD/UNKNOWN. The `lean` and `coq` wiring flags must not change based on design documents alone.
 
-## Wiring
-
-- The quartet wiring files gain their first true lean-leg artifact via this loop; the szl-receipt lean flag flips only after the Lean artifact exists (proof first).
-- The coq flag in SZL-WIRING.json maps to rail 4; it flips only per-theorem as Rocq proofs land.
-- Receipts for every rail verdict: wave-logs mesh/<date>/ouroboros/ovl-<theorem>/.
+Proposed receipt directory: wave-logs mesh/<date>/ouroboros/ovl-<theorem>/ (not a claim that receipts exist).
