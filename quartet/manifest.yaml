@@ -1,0 +1,161 @@
+# SZL Quartet manifest (szl.quartet.manifest.v1)
+# Generated from the measured inventory at protected main 0e239cc7f2292fed116c63c0b2749b1cf9e7c790.
+# Fail-closed: fields that do not yet have evidence are NOT_READY, never defaulted to PASS.
+# Model artifacts do not exist in this repository (CPU-only verification stack); they are
+# recorded NOT_READY rather than omitted. Overall readiness is HOLD.
+
+quartet_id: szl-quartet-verified-frontier
+schema_version: szl.quartet.manifest.v1
+generated_at: "2026-12-22T02:41:26Z"
+trace_id: "796aeba0-55bc-48e7-a087-4bd55aa30456"
+parent_trace_id: null  # root trace of the quartet evolution program
+canonical_source:
+  repo: szl-holdings/szl-verified-frontier
+  ref: main
+  commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+  tree: b9d4feed187c4a8fbeee5bbcfc73a44322f1278e
+  commit_date: 2026-12-16T06:42:51Z
+  binding: docs/quartet-hf-binding.json  # component hash map lives there (38 files)
+quartet_graph:
+  repo: szl-holdings/szl-frontier
+  commit: 5dc07819344c0393661c61227677f64252677744
+  path: quartet/graph.json
+  sha256: d95a9efb3321b7a4dc86d34c4da76d13464f1687bcbf6488fe62065a89470d18
+owner: stephenlutar2-hash
+agent:
+  kind: agent
+  id: cto-seat-vibe
+  version: lap267
+delegation:
+  granted_by: stephenlutar2-hash
+  scope: propose-only (branch + pull request; owner merges)
+  issued_at: 2026-12-22T00:00:00Z
+  expires_at: 2027-01-22T00:00:00Z
+authorization:
+  policy: docs/QUARTET-PAYLOAD-20261222.md
+  policy_sha256: 3c162cdde461c58bdb77085e56018821df57eedb85f527b79c4b2cdf5207c6a8
+  decision: ALLOW
+  reason: owner directive 2026-12-22 (quartet frontier evolution payload), propose-only scope
+hf_bindings:
+  declaration: mesh/2026-12-22/ouroboros/lap266-quartet-source-declaration/QUARTET_SOURCE_DECLARATION.json
+  declaration_revision: ea45e671bbcf91fc6ea70cbe7b821eabbfcfe2c4  # SZLHOLDINGS/wave-logs
+  declaration_sha256: b77a4ba230596a46fe18b57d0bdf4eeb36e993499805e7c9ee974e230cf7ac65
+  covenant_revision: 460bab0515b6f9d366f05444167ba64bff4e0ceb  # SZLHOLDINGS/szl-frontier-covenant, untouched
+pypi:
+  status: NOT_READY  # no package published; publishing is owner-gated and must derive from a protected SHA
+deployment:
+  target: NOT_READY  # no product-plane deployment; reversible maintenance window required before any deploy
+  rollback_target: main@0e239cc7f2292fed116c63c0b2749b1cf9e7c790  # revert any partial merge to this exact commit
+privacy:
+  classification: public
+  license: Apache-2.0
+  reason: open verified-computing stack; no private assets in the four components (verified by the LAP266 declaration scan)
+models:
+  status: NOT_READY  # CPU-only verification stack; no trained model artifacts exist in this repo; none are claimed
+kernels:
+  source: rust/ (8 files, aggregate below)
+  built_artifacts: NOT_READY  # no pinned binary kernel artifacts recorded yet; CI builds and tests from source
+receipt_schema:
+  path: schemas/receipt-v1.json
+  sha256: cc1189c98f684daeffc67fa31f536b50cffd6f46fc1216c34560c9777e3b4bf5
+components:
+  - id: py-orchestration
+    responsibility: "Decompose, orchestrate, emit receipts; block-KV cache; Lean linkage; reference implementations."
+    canonical_repo: szl-holdings/szl-verified-frontier
+    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    paths:
+      - python/szl_verified_frontier/__init__.py  # sha256 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+      - python/szl_verified_frontier/blockkv_cache.py  # sha256 9bcf41704ea2985c24caa85c7c6a9d9e527e641a643fce88d7a85293935fd458
+      - python/szl_verified_frontier/emit_receipt.py  # sha256 273744d40a47feac24ed6002dcfba0858caaad4b49f6938f72971b76bb694842
+      - python/szl_verified_frontier/lean_linkage.py  # sha256 21e337ac1a3c693caa996f423ff8dfb562cf87d3ffebdcbcbea59ca598a51728
+      - python/szl_verified_frontier/reference.py  # sha256 567a7e197272dc4ae6b6b58555a170c755ab43120c86585b5e5561b39beaa67a
+    code_tree_aggregate_sha256: a963ff934c00689710d0f4d672fdd9b1306f8ad6f28a1e79ca6d6b6a0bd58cde
+    language_runtime: "Python 3.11/3.12 (CI-pinned); stdlib-first"
+    api_schema_version: "receipts/receipt-schema.v1.json; szl.quartet.receipt.v1 (this branch)"
+    hf_repo: none  # components are source-only; the quartet HF artifacts are receipt datasets, not component mirrors
+    pypi: NOT_READY
+  - id: rust-kernels
+    responsibility: "Numerical kernel plane: dot_f64, TMM 1D, LIP write kernels with differential witnesses."
+    canonical_repo: szl-holdings/szl-verified-frontier
+    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    paths:
+      - rust/Cargo.toml  # sha256 9df5dae8e7f585520f99280ae8aedaa6fa57ea533ea5678d8c3a9d8b5d6cd2e4
+      - rust/src/bin/dot_dump.rs  # sha256 bd0d1fb130d56951d76e26876eb8093dc527d569fd1a5a367ec722be68f619ff
+      - rust/src/bin/lip_dump.rs  # sha256 a74fa08436a23370f4a6e3aeffca4c036e4c82d30873db73d73738a5d64b4717
+      - rust/src/bin/tmm_dump.rs  # sha256 451820938dbf2be33cb7d25401d8399ae812cc8f9caae9b81372440c4eb61f1f
+      - rust/src/lib.rs  # sha256 dfab17244bde7037c2706319f147a37ed22984a9d7c58326bc56d0370473af6e
+      - rust/src/lip.rs  # sha256 c153c5b9c63535f690566ba70df70c6be3590200e56286df9d0f73549ec9b033
+      - rust/src/lip_write.rs  # sha256 0c5250a274bd8ccc9bcc25985532c865bef3f1285141fe697c1a49e16d29011f
+      - rust/src/tmm.rs  # sha256 d58b0e18339ff8b6b2177d474fa8edfcf4e124383f2ba1445f65cf129411f13e
+    code_tree_aggregate_sha256: 9f568653f7acb3d8beb33001410f5ac28a3626c6cb9043dc0c40cd491de66fd6
+    language_runtime: "Rust 1.100.1 (RUSTUP_TOOLCHAIN pinned in .github/workflows/ci.yml)"
+    api_schema_version: "rust/Cargo.toml package surface; differential harness contracts (40 dot_f64 vectors, 41 LIP cases, 361-point TMM grid)"
+    hf_repo: none  # components are source-only; the quartet HF artifacts are receipt datasets, not component mirrors
+    pypi: NOT_READY
+  - id: lean-theorems
+    responsibility: "Formal contracts: stdlib theorem plane and mathlib4 band certificates (LipWrite, Sensitivity)."
+    canonical_repo: szl-holdings/szl-verified-frontier
+    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    paths:
+      - lean-mathlib/SzlVerifiedFrontier/LipWrite.lean  # sha256 9f0933cfbb333b929b653948f8ca70d72930e963d0d591964079128551b2d789
+      - lean-mathlib/SzlVerifiedFrontier/Mathlib.lean  # sha256 e84ef5c56860290f096a30973898454ed136de00f14f15bdae6b64bb84275f20
+      - lean-mathlib/SzlVerifiedFrontier/Sensitivity.lean  # sha256 20eecfc9c27f9352591df151ddb1bc26d5b57eb66f66eceb24af48561ab3e02e
+      - lean-mathlib/lake-manifest.json  # sha256 05f377baa0cefb3f705e01f099bf0dcf2d74d393062865fa10ff0908e5b71c17
+      - lean-mathlib/lakefile.toml  # sha256 fe48b9be315a0a3c13c2bb36920eaddb21ac5d8eae8bb2bbfc6e157d52894b79
+      - lean-mathlib/lean-toolchain  # sha256 ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c
+      - lean-mathlib/test/BandApi.lean  # sha256 f45b45c4031860aac25840b94e8f809c442e6a5cb33bba3a2e0cd84a2cece538
+      - lean-mathlib/test/LipWriteApi.lean  # sha256 765632b966c796f510b40fea4709c12d82cbdafe283b268a10f74bd9d3eca0f6
+      - lean-mathlib/test/SensitivityApi.lean  # sha256 ae2fb594ed9757b47d66f8d86d25e43f4634ed0f624d8d20f5f44ed3c606f2c5
+      - lean/SzlVerifiedFrontier.lean  # sha256 6701cdce220aeb9e9ab130f7cef81ef48dfe882a31baaf6eeb1c39afb625a53b
+      - lean/SzlVerifiedFrontier/Basic.lean  # sha256 786805ba4b1daaf295301e27110cffd0f4771a0ae33eba42b6edab89bd381fea
+      - lean/lake-manifest.json  # sha256 9b4b68e9338980381dd112990903d912a60ff83f58808dcd35ed2df0a491ebbf
+      - lean/lakefile.toml  # sha256 9b8a3e74e24020e86d563f70b7dc3d30fa1d73709422f52d63b23a5f42e25275
+      - lean/lean-toolchain  # sha256 ead308ab4fc749eb2389819903fd7baa11bf06e490827f6896a8cbfe622fa703
+    code_tree_aggregate_sha256: 2094a7acc5c632a48804ea43775809958f693b4f34656fb8aae802c84a084b53
+    language_runtime: "Lean 4 per lean/lean-toolchain and lean-mathlib/lean-toolchain; mathlib4 v4.35.0 rev 56a005855ea17e0b0958f73ec801ae140b0a1679"
+    api_schema_version: "lean-mathlib/test/*Api.lean contract surfaces"
+    hf_repo: none  # components are source-only; the quartet HF artifacts are receipt datasets, not component mirrors
+    pypi: NOT_READY
+  - id: coffee-language
+    responsibility: "Material-science language: lexer, parser, canonical IR, certificates, checker, solver."
+    canonical_repo: szl-holdings/szl-verified-frontier
+    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    paths:
+      - coffee/__init__.py  # sha256 6f228a0b17029bc8954c47f79f514c7320f3feb1669e15929bd04decc5cbe7c2
+      - coffee/ast_nodes.py  # sha256 2fe3210a3959ed46601e6ac0ff579062cb08afb4bb8d935e640302b1d0744ff2
+      - coffee/canonical.py  # sha256 921d74b73c0d333ba8837d95a8419669acbb17b126d1a24c6c2cf5673be6e647
+      - coffee/certificate.py  # sha256 1c3164874d6873a9bd1a56f2c2d0cc75e3be5fb3ff177adfd1742f747cba0a66
+      - coffee/checker.py  # sha256 6eaa0b711ae19ea837937c9f227dd1b8e40575bc0ab740b2062bb610a7420910
+      - coffee/cli.py  # sha256 5a9391d25cf93e20b92bcd683d1737ee5b7dcaf31f5e625a5ec8a6689820b56f
+      - coffee/lexer.py  # sha256 24b6db23d09e11f90bdb4297fde4e9d3c83acaf0d6b556fc716df3a4ae9c3824
+      - coffee/parser.py  # sha256 287a4fad0a19a9b03152702d04a15c1c1119ccc6a10d1947424c6b743a86eb4c
+      - coffee/solver.py  # sha256 5c8ff7dcda32aed3482d52039718ebad61ff638afe00fa0aa0a4316fc09903a6
+      - coffee/validate.py  # sha256 4bc4371ba03d90ea63e604cd96fdad37ca6eb4e0a6c5ce43b4cd060e088a52e7
+      - docs/COFFEE-SPEC.md  # sha256 6128467dbd2a8aec038c60ae7c90a9f82b61e1cada5c42a3067ebfe455041a58
+    code_tree_aggregate_sha256: af1044f94ecbdbef21638cb1aa011ff6225964013253600066db98c7c2c6fc7c
+    language_runtime: "Python 3.12 stdlib only (no third-party runtime deps)"
+    api_schema_version: "docs/COFFEE-SPEC.md v0.1; canonical JSON IR"
+    hf_repo: none  # components are source-only; the quartet HF artifacts are receipt datasets, not component mirrors
+    pypi: NOT_READY
+planes:
+  control_plane: PARTIAL  # identity/delegation/authorization in receipts; key registry with revocation exists; admission/rollback runbooks documented; runtime enforcement NOT_READY
+  evidence_plane: PARTIAL  # receipt v1 + independent verifier implemented and tested; production key registry NOT_READY (no estate signing key provisioned yet)
+  compute_plane: PARTIAL  # CPU baseline = existing CI suites; Blackwell lane NOT_READY (admission gates specified, unimplemented)
+  product_plane: NOT_READY  # no backend/frontend yet; read-model contract specified in quartet/architecture.md
+test_matrix:
+  existing_green_at_fd00696: [quartet-hf-binding, ci, repo-hygiene, gitleaks, trivy, sbom]
+  new_this_branch: [scripts/test_quartet_receipts.py, scripts/test_quartet_verifier.py]
+  component_contract_tests: NOT_READY  # four-component contract test owed (issue to be filed)
+  replay_from_clean_machine: NOT_READY  # owed; blocks the quartet-hf-binding PASS
+  adversarial_failure_injection: NOT_READY  # owed
+  gpu_lane: NOT_READY  # CPU default; Blackwell admission requires all CPU gates first
+gate_state:
+  overall: HOLD
+  reasons:
+    - replay gates specified but not executed (binding and manifest both HOLD)
+    - component contract tests and failure injection not yet implemented
+    - product plane not started
+    - no estate signing key provisioned; receipts in tests use ephemeral keys only
+current_szl_truth:
+  yarqa: "YARQA is a CPU-only research prototype, not a validated production model."
+  wink: "The public Wink application has a deployed source-aligned build; scientific readiness is HOLD when its readiness data is stale."
