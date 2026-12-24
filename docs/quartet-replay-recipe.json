@@ -12,7 +12,7 @@
       },
       {
         "id": "rust-kernel",
-        "cmd": "cargo test --manifest-path rust/Cargo.toml",
+        "cmd": "cargo test --locked --manifest-path rust/Cargo.toml",
         "pinned": "RUSTUP_TOOLCHAIN 1.100.1 as pinned in .github/workflows/ci.yml"
       },
       {

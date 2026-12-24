@@ -19,7 +19,10 @@
   "decisionSelectors": ["/result/certified"],
   "rankings": [],
   "witnessDigestSelectors": ["/inputs_sha256/coffee_program"],
-  "volatileSelectorsExcludedFromDigestComparison": ["/created_at"],
+  "volatileSelectorsNotCompared": ["/created_at"],
+  "expectedReceiptMetadata": {"schema": "szl-receipt/v1", "kind": "certificate"},
   "requiredMetadataEquality": ["schema", "kind", "contract_id", "kernel_version", "fp_mode", "backend", "tolerances", "assumptions", "prior_receipt"],
+  "toolchainPolicy": "A toolchain object is required and reported on both receipts. Exact equality is reported, not required; cross-version comparison does not establish independence.",
+  "comparisonScope": "Selected fields only. created_at and all other unselected fields are not compared; full-document hashes include created_at.",
   "independence": "Comparing two receipt files does not establish independent execution, owner approval, or production readiness."
 }
