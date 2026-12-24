@@ -113,7 +113,10 @@ def encode(value) -> str:
         for key in value:
             if not isinstance(key, str):
                 raise CanonicalisationError("object key %r is not a string" % (key,))
-        ordered = sorted(value, key=lambda key: key.encode("utf-16-be"))
+        try:
+            ordered = sorted(value, key=lambda key: key.encode("utf-16-be"))
+        except UnicodeEncodeError:
+            raise CanonicalisationError("object key contains a lone surrogate") from None
         return "{" + ",".join(
             _string(key) + ":" + encode(value[key]) for key in ordered
         ) + "}"

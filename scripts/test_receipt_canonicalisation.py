@@ -39,6 +39,7 @@ SERIALISATION_VECTORS = [
     ({"n": -1.2345678901234567}, '{"n":-1.2345678901234567}', "negative round-trip"),
     ({"a": "café"}, '{"a":"café"}', "non-ASCII stays UTF-8 literal"),
     ({"\u00e9": 1, "z": 2}, '{"z":2,"é":1}', "keys sort by UTF-16 code units"),
+    ({"\U00010000": 1, "\ue000": 2}, '{"\U00010000":1,"\ue000":2}', "supplementary keys sort before BMP private-use keys"),
     ({"s": "\x00\x1f\n"}, '{"s":"\\u0000\\u001f\\n"}', "control characters escape"),
 ]
 
@@ -85,6 +86,9 @@ def main() -> int:
         (-float("inf"), "-Infinity"),
         (2**53, "integer outside safe range"),
         ("\ud800", "lone surrogate"),
+        ({"\ud800": 1}, "lone high surrogate in key"),
+        ({"outer": {"\udfff": 1}}, "lone low surrogate in nested key"),
+        ({1: "value"}, "non-string key"),
     ):
         try:
             _must_raise(lambda value=value: J.encode(value), label)
