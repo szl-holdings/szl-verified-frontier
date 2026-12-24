@@ -7,3 +7,5 @@ audit/c/cache-differential/**/*.json text eol=lf
 # The inventory validator compares canonical JSON bytes, including its final LF.
 audit/d/state-inventory/**/*.json text eol=lf
 passatk/*.py text eol=lf
+# Replay recipe SHA-256 includes its committed LF bytes on every platform.
+docs/quartet-replay-recipe.json text eol=lf
