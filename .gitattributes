@@ -2,4 +2,8 @@
 # hash the same bytes as CI (PR #29: committed LF blobs vs CRLF-hashed receipts).
 receipts/*.json text eol=lf
 examples/*.json text eol=lf
+# Raw fixture hashes include line endings; preserve the recorded LF bytes.
+audit/c/cache-differential/**/*.json text eol=lf
+# The inventory validator compares canonical JSON bytes, including its final LF.
+audit/d/state-inventory/**/*.json text eol=lf
 passatk/*.py text eol=lf

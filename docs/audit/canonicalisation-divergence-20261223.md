@@ -117,6 +117,18 @@ Recorded, not resolved, by this document:
 - The HF binding holds on an unexecuted replay; `docs/quartet-hf-binding.json`
   at this commit reports G1 to G5 PASS and holds for replay only.
 - No signed quartet receipt with a verified PASS exists.
-- `cargo build --locked` and `lake build` were not executed on any machine by
-  this pass; the Lean evidence is the hash of the committed `lake-manifest.json`,
-  not of a resolved build.
+- Rust/Lean JCS parity remains unexecuted: neither leg currently implements
+  `receipt_sha256_jcs`. The Python vectors do not prove cross-language agreement.
+- Local execution on the integrated candidate passed the full Python suite
+  (152 tests), the Python JCS vectors, and `lake build` with Lean 4.35.0.
+  The initial `cargo test --locked` failed because `rust/Cargo.lock` was absent;
+  after generating the dependency-free lockfile, `cargo test --locked` passed
+  36 Rust unit tests plus binary/doc-test targets. CI now uses `--locked` to
+  enforce the same graph.
+- Raw-hashed cache fixtures and canonical state-inventory JSON now have explicit
+  LF checkout rules. Existing CRLF working copies initially failed seven raw
+  fixture digests and one canonical-byte inventory test. The committed LF blobs
+  reproduce every recorded digest without changing fixture values or hashes.
+  The full suite passes after restoring those bytes from Git.
+- These establish local build and contract execution, not a signed release
+  receipt or a cross-language JCS proof.
