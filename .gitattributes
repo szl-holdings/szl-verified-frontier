@@ -7,3 +7,7 @@ audit/c/cache-differential/**/*.json text eol=lf
 # The inventory validator compares canonical JSON bytes, including its final LF.
 audit/d/state-inventory/**/*.json text eol=lf
 passatk/*.py text eol=lf
+# Cross-language receipt reader fixtures must have identical input bytes.
+rust/src/receipt.rs text eol=lf
+rust/src/bin/receipt_dump.rs text eol=lf
+tests/differential/differential_receipt_jcs.py text eol=lf

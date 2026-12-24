@@ -89,4 +89,5 @@ mod tests {
 
 pub mod lip;
 pub mod lip_write;
+pub mod receipt;
 pub mod tmm;
