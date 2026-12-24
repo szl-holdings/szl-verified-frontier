@@ -5,6 +5,7 @@ Run: python -S scripts/test_receipt_canonicalisation.py
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -61,6 +62,21 @@ JCS_SHA256 = (
 )
 
 
+ASCII_RECEIPT = {
+    "schema": "szl-receipt/v1",
+    "kind": "check",
+    "contract_id": "cof.sensitivity.v1",
+    "kernel_version": 1,
+    "result": {"score": 1, "delta": 0},
+    "tolerances": {"abs": 1},
+    "assumptions": ["ascii"],
+    "prior_receipt": None,
+}
+ASCII_SHA256 = (
+    "c987904fa2270f7cdd8220ae8f1520e4053cc418b7c05086f5eaf5a285c9337d"
+)
+
+
 def _must_raise(call, label):
     try:
         call()
@@ -105,6 +121,27 @@ def main() -> int:
         failures.append(
             "the two digests agree, so this receipt no longer demonstrates divergence"
         )
+
+    ascii_legacy = E.receipt_sha256(ASCII_RECEIPT)
+    ascii_jcs = E.receipt_sha256_jcs(ASCII_RECEIPT)
+    if ascii_legacy != ASCII_SHA256 or ascii_jcs != ASCII_SHA256:
+        failures.append("ASCII/integer negative control does not match its digest")
+
+    evidence_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "audit", "quartet-evidence-20261223.json",
+    )
+    with open(evidence_path, encoding="utf-8") as stream:
+        evidence = json.load(stream)
+    control = next(
+        case for case in evidence["divergence"]["cases"]
+        if case["case"] == "C1_ascii_int_only"
+    )
+    if (control["receipt"] != ASCII_RECEIPT
+            or control["estate_sha256"] != ascii_legacy
+            or control["jcs_sha256"] != ascii_jcs
+            or not control["note"].startswith("MATCHES")):
+        failures.append("audit ASCII/integer control is not reproducible and honest")
 
     print("serialisation vectors: %d" % len(SERIALISATION_VECTORS))
     print("legacy sha256 : %s" % legacy)
