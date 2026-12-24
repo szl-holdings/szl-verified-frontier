@@ -3,6 +3,7 @@
 //! or: receipt_dump reject RECEIPT.json
 //! Canonical UTF-8 bytes are emitted before the lowercase digest on stdout.
 
+use std::path::Path;
 use szl_verified_frontier::receipt::{verify_chain, DigestAlgorithm, Receipt};
 
 fn main() {
@@ -23,10 +24,13 @@ fn run() -> Result<(), String> {
         if paths.len() != 1 {
             return Err("reject accepts exactly one receipt".to_string());
         }
-        match Receipt::from_file(&paths[0]) {
+        let path = Path::new(&paths[0]);
+        let bytes = std::fs::read(path)
+            .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+        match Receipt::from_slice(&bytes) {
             Ok(_) => Err("malformed or unsafe receipt was accepted".to_string()),
-            Err(_) => {
-                println!("REJECT_OK");
+            Err(error) => {
+                println!("REJECT_OK {error}");
                 Ok(())
             }
         }

@@ -39,7 +39,7 @@ def safe_number(text):
         significand = text.lower().split("e", 1)[0]
         if value == 0.0 and any(character in "123456789" for character in significand):
             raise ValueError("nonzero binary64 underflow")
-        if value != 0.0 and value.is_integer() and abs(value) > 2**53 - 1:
+        if value != 0.0 and value.is_integer() and abs(value) >= 2**53:
             raise ValueError("integral binary64 exceeds safe range")
         return value
     value = int(text)
@@ -146,8 +146,15 @@ class ReceiptReaderAcceptance(unittest.TestCase):
         if success:
             self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
         else:
-            self.assertNotEqual(proc.returncode, 0)
+            self.assertNotEqual(proc.returncode, 0, proc.stdout.decode("utf-8", "replace"))
         return proc
+
+    def reject(self, path, expected_error):
+        proc = self.rust("reject", path)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+        output = proc.stdout.decode("utf-8", "strict")
+        self.assertTrue(output.startswith("REJECT_OK "), output)
+        self.assertIn(expected_error, output)
 
     def write(self, directory, name, receipt):
         path = Path(directory) / name
@@ -223,7 +230,7 @@ class ReceiptReaderAcceptance(unittest.TestCase):
                 self.inject_result(path, self.parent, '{"n":' + spelling + '}')
                 with self.assertRaises(ValueError):
                     strict_load(path)
-                self.rust("reject", path)
+                self.reject(path, "integer-valued binary64 number exceeds the safe range")
 
     def test_exact_zero_exponents_and_legacy_del_escape(self):
         self.assertIn('"del":"\\u007f"',
@@ -232,7 +239,7 @@ class ReceiptReaderAcceptance(unittest.TestCase):
             path = self.write(directory, "unicode.json", self.child)
             for algorithm in ("legacy", "jcs"):
                 self.check_digest(path, self.child, algorithm)
-            for index, spelling in enumerate(("0e1", "0.0e-1", "-0e999")):
+            for index, spelling in enumerate(("0e1", "0.0e-1", "-0e999", "1.0")):
                 with self.subTest(spelling=spelling):
                     path = Path(directory) / f"zero-{index}.json"
                     self.inject_result(path, self.parent, '{"n":' + spelling + '}')
@@ -250,34 +257,57 @@ class ReceiptReaderAcceptance(unittest.TestCase):
                         encoding="utf-8", newline="\n")
 
     def test_malformed_inputs_fail_closed_in_both_executables(self):
-        structural = ["", "{}", "[]", "null", "{} {}"]
+        structural = [
+            ("", "expected a JSON value"),
+            ("{}", "missing required field: schema"),
+            ("[]", "not a JSON object"),
+            ("null", "not a JSON object"),
+            ("{} {}", "trailing content"),
+        ]
         cases = [
-            '{"a":1,"a":2}',
-            '{"a":1,"\\u0061":2}',
-            '{"outer":{"a":1,"\\u0061":2}}',
-            '{"a":"\\ud800"}', '{"a":"\\udfff"}',
-            '{"a":"\\ud800\\u0041"}',
-            '{"a":01}', '{"a":1.}', '{"a":1e}', '{"a":+1}',
-            '{"a":1e400}', '{"a":1e-4000}', '{"a":2e-324}',
-            '{"a":9007199254740992}', '{"a":-9007199254740992}',
-            '{"a":9007199254740992.0}', '{"a":9007199254740992.1}',
-            '{"a":tru}', '{"a":"\n"}',
+            ('{"a":1,"a":2}', "duplicate object key"),
+            ('{"a":1,"\\u0061":2}', "duplicate object key"),
+            ('{"outer":{"a":1,"\\u0061":2}}', "duplicate object key"),
+            ('{"a":"\\ud800"}', "lone high surrogate"),
+            ('{"a":"\\udfff"}', "lone low surrogate"),
+            ('{"a":"\\ud800\\u0041"}', "invalid low surrogate"),
+            ('{"a":01}', "leading zero"),
+            ('{"a":1.}', "fraction has no digits"),
+            ('{"a":1e}', "exponent has no digits"),
+            ('{"a":+1}', "expected a JSON value"),
+            ('{"a":1e400}', "overflows binary64"),
+            ('{"a":1e-4000}', "underflows binary64"),
+            ('{"a":2e-324}', "underflows binary64"),
+            ('{"a":9007199254740992}', "integer exceeds the safe binary64 range"),
+            ('{"a":-9007199254740992}', "integer exceeds the safe binary64 range"),
+            ('{"a":9007199254740992.0}', "integer-valued binary64 number exceeds the safe range"),
+            ('{"a":9007199254740992.1}', "integer-valued binary64 number exceeds the safe range"),
+            ('{"a":tru}', "invalid literal"),
+            ('{"a":"\n"}', "unescaped control character"),
         ]
         self.assertEqual(len(cases), 19)
         with tempfile.TemporaryDirectory() as directory:
-            for index, source in enumerate(structural):
+            missing = Path(directory) / "does-not-exist.json"
+            proc = self.rust("reject", missing, success=False)
+            self.assertIn("cannot read", proc.stderr.decode("utf-8"))
+            invalid_utf8 = Path(directory) / "invalid-utf8.json"
+            invalid_utf8.write_bytes(b"\xff")
+            with self.assertRaises(UnicodeError):
+                strict_load(invalid_utf8)
+            self.reject(invalid_utf8, "not UTF-8")
+            for index, (source, error) in enumerate(structural):
                 path = Path(directory) / f"structural-{index}.json"
                 path.write_text(source, encoding="utf-8", newline="\n")
                 with self.assertRaises((ValueError, UnicodeError)):
                     strict_load(path)
-                self.rust("reject", path)
-            for index, source in enumerate(cases):
+                self.reject(path, error)
+            for index, (source, error) in enumerate(cases):
                 with self.subTest(index=index, source=source):
                     path = Path(directory) / f"bad-{index}.json"
                     self.inject_result(path, self.parent, source)
                     with self.assertRaises((ValueError, UnicodeError)):
                         strict_load(path)
-                    self.rust("reject", path)
+                    self.reject(path, error)
 
     def test_python_producer_field_contract(self):
         produced = E.make_receipt(

@@ -606,7 +606,9 @@ impl<'a> Parser<'a> {
             {
                 return self.fail("nonzero number underflows binary64");
             }
-            if value != 0.0 && value.fract() == 0.0 && value.abs() > 9_007_199_254_740_991.0 {
+            // The largest safe integer is not exactly representable as f64;
+            // use the exactly representable first forbidden magnitude instead.
+            if value != 0.0 && value.fract() == 0.0 && value.abs() >= 9_007_199_254_740_992.0 {
                 return self.fail("integer-valued binary64 number exceeds the safe range");
             }
             Ok(Number::Float(value))
