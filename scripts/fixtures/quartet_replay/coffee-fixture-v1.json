@@ -141,7 +141,7 @@
       "receipt": "coffee-receipt.json"
     }
   ],
-  "recipeSha256": "8a615f5bdd0f6f1bfa80dcec319dd280d4ef15ff74b658467386d9968caed046",
+  "recipeSha256": "335388672bacb137785878fa9fa20f943edba8582ef83e0ac9f0bf5ea688c4d8",
   "driverSha256": "136cf3110369fc1beb39a8140ee83fadeb1fa1226ef01458b2487453c13b74b5",
-  "fixtureSha256": "31d551b82581610e2028db5e36a2aa4b4bc19d7e41527368119c4f71d6e02f05"
+  "fixtureSha256": "6bb48f45cebca9b37718617cf7992a4796e907f075b23266bb7aa544c7a6381b"
 }

@@ -1,0 +1,25 @@
+{
+  "schema": "szl.quartet.replay-comparison-contract.v1",
+  "contractId": "szl-verified-frontier/coffee_tmm_1d:v1",
+  "status": "CANDIDATE_NOT_PRODUCTION_AUTHORIZED",
+  "description": "Bounded candidate for comparing two COFFEE receipts; does not rebind the historical HF binding or authorize promotion.",
+  "canonicalInputSelector": "/inputs_sha256/coffee_program",
+  "exactSelectors": [
+    "/result/band/start_hz",
+    "/result/band/end_hz",
+    "/result/points"
+  ],
+  "numericSelectors": {
+    "/result/band/alpha_min": {"absolute": 8.881784197001252e-16, "relative": 0.0},
+    "/result/band/alpha_peak": {"absolute": 8.881784197001252e-16, "relative": 0.0},
+    "/result/alpha_min_grid": {"absolute": 8.881784197001252e-16, "relative": 0.0},
+    "/result/alpha_peak_grid": {"absolute": 8.881784197001252e-16, "relative": 0.0}
+  },
+  "toleranceRationale": "Candidate dimensionless f64 roundoff envelope: 4 * 2^-52 = 2^-50. The observed Windows/WSL alpha_min_grid difference is 2.220446049250313e-16, one quarter of this bound. It is not a physical model error bound or an owner-approved production tolerance.",
+  "decisionSelectors": ["/result/certified"],
+  "rankings": [],
+  "witnessDigestSelectors": ["/inputs_sha256/coffee_program"],
+  "volatileSelectorsExcludedFromDigestComparison": ["/created_at"],
+  "requiredMetadataEquality": ["schema", "kind", "contract_id", "kernel_version", "fp_mode", "backend", "tolerances", "assumptions", "prior_receipt"],
+  "independence": "Comparing two receipt files does not establish independent execution, owner approval, or production readiness."
+}

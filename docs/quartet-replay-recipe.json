@@ -47,7 +47,9 @@
     "witness digests and certificate paths equality"
   ],
   "tolerances": {
-    "rule": "raw float hashes may differ across backends and float modes; therefore the receipt MUST record backend and float mode, and comparisons use documented tolerances, never raw float hash equality, unless float mode and backend are identical"
+    "rule": "raw float hashes may differ across backends and float modes; therefore the receipt MUST record backend and float mode, and comparisons use documented tolerances, never raw float hash equality, unless float mode and backend are identical",
+    "coffeeCandidate": "scripts/fixtures/quartet_replay/coffee-comparison-contract-v1.json",
+    "status": "Candidate is not production-authorized and does not rebind the historical source binding."
   },
   "record": {
     "backend": true,

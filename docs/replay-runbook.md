@@ -5,12 +5,12 @@ Goal: prove the quartet can be replayed from public artifacts alone, on a clean 
 ## Preconditions (all must be green, else HOLD)
 1. Exact protected-main commit re-read at execution time; no stale SHA.
 2. Exact-head CI green on the commit being replayed.
-3. Lockfiles respected (no environment drift; python -S for the stdlib harnesses; RUSTUP_TOOLCHAIN 1.100.1; lean-toolchain as committed).
+3. Lockfiles respected (no environment drift; python -S for the stdlib harnesses; RUSTUP_TOOLCHAIN 1.100.1; lean-toolchain as committed). Install `cryptography==50.0.2` into an isolated environment before the dependency-bearing receipt, verifier and integration harnesses; the `-S` stdlib harnesses do not supply it.
 4. GPU lane OFF unless the Blackwell admission lease is active and all CPU gates passed.
 
 ## Steps
 1. Clean checkout at the exact commit (no cached build output, no dirty files).
-2. Run the CPU baseline: python run_tests.py; cargo test --manifest-path rust/Cargo.toml; lean builds per lean-ci.yml and lean-mathlib-ci.yml; the coffee end-to-end demo receipt (examples/multilayer_absorber.coffee).
+2. Run the CPU baseline: python run_tests.py; cargo test --locked --manifest-path rust/Cargo.toml; lean builds per lean-ci.yml and lean-mathlib-ci.yml; the coffee end-to-end demo receipt (examples/multilayer_absorber.coffee).
 3. Run the quartet harnesses: scripts/test_quartet_hf_binding.py, scripts/test_quartet_receipts.py, scripts/test_quartet_verifier.py.
 4. Record a receipt per replay: canonical inputs (hashes), stage outputs (bundle hashes), backend and float mode, wall clock, exit codes.
 5. Interruption/resume: kill a replay mid-stage, resume from the last receipted step, require the final canonical outputs to match the uninterrupted run within tolerance.
@@ -20,6 +20,8 @@ Goal: prove the quartet can be replayed from public artifacts alone, on a clean 
 
 ## Tolerances and floats
 Raw float hashes may differ across backends and float modes; the receipt records backend and float mode, and comparisons use the declared numeric_tolerance. Never hide numeric divergence: a tolerance breach is a FAIL, not a rounding note.
+
+The bounded COFFEE candidate in `scripts/fixtures/quartet_replay/coffee-comparison-contract-v1.json` defines exact frequency-grid, point-count, decision and witness comparisons, with an absolute `2^-50` limit for dimensionless alpha values. `scripts/quartet_replay_compare.py` compares two existing, independently produced receipts and excludes only `created_at` as volatile. This candidate is not owner-authorized, does not rebind the historical source binding, and cannot establish independent execution by itself. Any tolerance change is a reviewed contract change, never an in-place repair of a failure.
 
 ## Verdict
 A replay pass yields a signed PASS-stage receipt linked by trace_id; anything missing, stale, or contradictory yields HOLD with named reasons. A HOLD here blocks promotion; it is a successful safety outcome.
