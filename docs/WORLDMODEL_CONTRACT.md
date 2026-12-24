@@ -1,37 +1,37 @@
 # SZL World-Model Identifiability Contract (Quartet Lean Leg)
 
-**Status: CONTRACT SPECIFIED, PROOF OWED. Rung receipts R1-R5 are the empirical evidence leg; the Lean formalization is the proof leg. No theorem is claimed proven here.**
+**Status: RESEARCH CONTRACT, PROOF OWED. No SZL theorem, qualified model, or planning deployment is claimed.**
 
-## Source
+## Source and scope
 
-"When Does LeJEPA Learn a World Model?" — Klindt, LeCun, Balestriero (NeurIPS 2026, arXiv:2605.26379).
+Klindt, LeCun and Balestriero, [When Does LeJEPA Learn a World Model?, v2](https://arxiv.org/abs/2605.26379v2) (NeurIPS 2026 camera-ready), sections 3–5, 7 and Appendix G. The authors report Lean verification with explicitly axiomatized background facts. Their result is not an SZL proof.
 
-## The contract the SZL JEPA world model must satisfy
+## Proposed SZL contract
 
-Let the world have latents `z_t` evolving under a **stationary additive-noise transition** `z_{t+1} = A z_t + ε_t` with Gaussian noise, observed through a fixed nonlinear map `x_t = g(z_t)`. Let the JEPA objective be exactly **two losses**: alignment `||p(f(x_t)) - f(x_{t+1})||²` plus a **Gaussian regularization** that pushes the embedding law toward `N(0, I)`.
+Separate the mathematical reference problem from the empirical JEPA architecture.
 
-**C1 (Identifiability).** At the objective's optimum, the encoder linearly recovers the world's latent variables from nonlinear observations (linear identifiability): there exists an invertible linear map from embeddings to latent coordinates.
+- **C1 — reference identifiability.** Use independent standard-normal latent coordinates, an isotropic stationary OU transition with scalar correlation strictly between zero and one, independent Gaussian innovation, and observation/encoder composition with the same output and latent dimensions. Assume a feasible representation and exact population optimization of direct embedding alignment under the Gaussian output constraint. The reference result identifies the latent coordinates up to an orthogonal transformation. An arbitrary transition matrix, learned predictor, mismatched dimension, finite-batch penalty, or approximate optimum is not automatically covered.
+- **C2 — uniqueness.** Formalize the paper's restricted stationary independent-coordinate additive-noise diffusion setting and the regularity and spectral premises in the converse proof. Do not generalize the conclusion to all additive stochastic processes.
+- **C3 — planning equivalence.** With orthogonal latent coordinates and correctly transformed action-conditioned dynamics and costs, compare optimal values and plans in the two coordinate systems. Alignment alone does not identify action-conditioned dynamics. The paper's coordinate equivalence does not imply a learned controller is optimal or safe.
 
-**C2 (Uniqueness).** Among stationary additive-noisise worlds, the Gaussian is the unique latent distribution for which C1 holds.
+## Empirical evidence leg (historical, December 18 report)
 
-**C3 (Planning).** Linear, orthogonal identifiability enables optimal latent-space planning: predicted goal distance ranks real outcomes.
-
-## Empirical evidence leg (measured, honest)
-
-| Rung | Config | Mean linear-probe R² | Verdict |
+| Rung | Config | Reported mean linear-probe R² | Reported verdict |
 | --- | --- | --- | --- |
-| R1 | var-hinge only (not LeJEPA's regularizer) | -3.44 | FAIL (rotational collapse) |
+| R1 | var-hinge only | -3.44 | FAIL |
 | R2 | isotropic Gaussian reg w=1.0, 3k steps | 0.676 | FAIL |
-| R3 | reg w=0.5, 8k steps | 0.642 | FAIL (reg too low) |
-| R4 | gradient through target, 8k steps | 0.675 | FAIL (plateau is optimization-scale) |
-| R5 | 50k steps, cosine to 1e-5 | (in flight) | - |
+| R3 | reg w=0.5, 8k steps | 0.642 | FAIL |
+| R4 | gradient through target, 8k steps | 0.675 | FAIL |
+| R5 | 50k steps, cosine to 1e-5 | Not verified in this review | UNKNOWN |
 
-The rungs measure the SAME contract the Lean leg will prove: R1's collapse falsified a naive regularizer; R2-R5 measure how far SGD reaches toward the C1 optimum at estate-compute scale. FAIL is reported as FAIL.
+The historical values above are reported, not independently replayed in this review. The causal explanations are hypotheses, not established by a single score. Rung results are empirical probes of a related objective, not proofs of C1–C3. A predictor-bearing variant needs separate baseline comparison and evidence.
 
-## Proof program (owed)
+## Proof and measurement admission (owed)
 
-1. Formalize C1-C3 in Lean 4 + mathlib in `lean/SzlWorldModel.lean` (definitions first, then theorem statements, then proofs).
-2. No `sorry` admitted on main; draft branches carry explicit PROOF OWED markers.
-3. The `szl-receipt` wiring `lean` flag flips only after the Lean artifact exists (proof first).
+1. Pin a source/edition, assumptions, latent dimension, distribution, transition, observation map, objective and theorem statements. Encode the formal premises in Lean 4 + mathlib in `lean/SzlWorldModel.lean`.
+2. Inventory all axioms and theorem dependencies; no `sorry` on main. Verify exact proof artifacts independently before changing a wiring flag.
+3. Preregister train/eval seeds, held-out pairs, no-predictor reference vs predictor variant, alignment gap, covariance error, orthogonal Procrustes residual, and held-out linear-probe R². Record uncertainty and collapsed/identity/random controls. Report missing or incomplete lanes as UNKNOWN.
+4. For synthetic planning only, require independently verified transition equivalence and cost transformation, held-out policy comparison, regret and abstention; do not promote empirical results to a proof or operational control claim.
+5. Bind code, input and output hashes plus runtime and replay receipts. The `szl-receipt` Lean flag remains false until an admitted proof artifact exists. No training or provider launch is authorized by this document.
 
-Receipts: wave-logs mesh/2026-12-18/ouroboros/lap130-jepa-rung/ (R1-R5, prereg).
+Historical receipt pointer: wave-logs mesh/2026-12-18/ouroboros/lap130-jepa-rung/ (R1-R5 prereg; exact revision and replay still required).
