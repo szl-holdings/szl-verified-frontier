@@ -1,5 +1,6 @@
 {
  "schema": "szl.quartet.evidence.v1",
+ "snapshot_scope": "Historical LAP267 observation at the pinned repository commit; its original build/test disclaimers and advisory claims describe that pass only. Later corrections and integrated-candidate verification are recorded separately in docs/audit/canonicalisation-divergence-20261223.md and do not retroactively make this snapshot a new execution receipt.",
  "generated_at": "2026-12-23T13:30:00Z",
  "lap": "LAP267",
  "seat": "cto-seat/vibe",
@@ -181,9 +182,11 @@
   "cases": [
    {
     "case": "C1_ascii_int_only",
-    "estate_sha256": "419bdc0fc953d6903281f273c283fa614d18453b134f5ffce0f6ebc12f1e384d",
-    "jcs_sha256": "812d0ff7d1f1f0eef9781dd8a1b8e13c9ff59387a8f53c27a15acf0298193c91",
-    "note": "DIVERGES"
+    "receipt": {"schema": "szl-receipt/v1", "kind": "check", "contract_id": "cof.sensitivity.v1", "kernel_version": 1, "result": {"score": 1, "delta": 0}, "tolerances": {"abs": 1}, "assumptions": ["ascii"], "prior_receipt": null},
+    "estate_sha256": "c987904fa2270f7cdd8220ae8f1520e4053cc418b7c05086f5eaf5a285c9337d",
+    "jcs_sha256": "c987904fa2270f7cdd8220ae8f1520e4053cc418b7c05086f5eaf5a285c9337d",
+    "note": "MATCHES: negative control; the proposed record's original unequal digest pair was erroneous and is superseded in this PR, not promoted as evidence",
+    "superseded_proposed_digests": {"estate_sha256": "419bdc0fc953d6903281f273c283fa614d18453b134f5ffce0f6ebc12f1e384d", "jcs_sha256": "812d0ff7d1f1f0eef9781dd8a1b8e13c9ff59387a8f53c27a15acf0298193c91"}
    },
    {
     "case": "C2_float_integral_result",
@@ -261,7 +264,7 @@
   "done_reason": "stop",
   "eval_count": 1279,
   "claims": [
-   "all six cases are non-conformances, not an acceptable profile",
+   "the original advisory called all six cases non-conformances; later execution refuted C1_ascii_int_only and retained five actual divergences",
    "negative zero is the most dangerous case for a chained log",
    "the minimal fix is a vendored JCS writer, not post-processing json.dumps",
    "existing receipts must stay on the legacy algorithm"

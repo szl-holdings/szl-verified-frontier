@@ -39,7 +39,7 @@ jobs:
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustc --version
-          cargo test --manifest-path rust/Cargo.toml
+          cargo test --locked --manifest-path rust/Cargo.toml
       - name: Compare Rust and Python on the 40 fixed vectors
         run: |
           python tests/differential/differential_dot_f64.py --receipt "$RUNNER_TEMP/dot-f64.json"
