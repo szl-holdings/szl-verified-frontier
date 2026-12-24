@@ -231,19 +231,23 @@
   "components": [
    {
     "component": "python",
-    "state": "VERIFIED"
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned source and aggregate historical Python test result; no independent runtime qualification"
    },
    {
     "component": "rust",
-    "state": "VERIFIED"
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned source; cargo build --locked not run in this historical audit"
    },
    {
     "component": "lean",
-    "state": "VERIFIED"
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned source and manifest; lake build not run in this historical audit"
    },
    {
     "component": "coffee",
-    "state": "VERIFIED"
+    "state": "SOURCE_INSPECTED",
+    "verification_scope": "Pinned software source; no independent physical-science or runtime qualification"
    }
   ],
   "binding_status": "HOLD",
