@@ -91,7 +91,7 @@ def bits(value):
 
 def build_witness(name="lip_dump"):
     result = subprocess.run(
-        ["cargo", "build", "--manifest-path", str(REPO / "rust/Cargo.toml"),
+        ["cargo", "build", "--locked", "--manifest-path", str(REPO / "rust/Cargo.toml"),
          "--bin", name, "--message-format=json-render-diagnostics"],
         cwd=REPO, check=True, stdout=subprocess.PIPE, text=True, timeout=180,
     )
