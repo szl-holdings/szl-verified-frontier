@@ -512,8 +512,9 @@ def self_test(repo):
         shutil.copytree(str(repo), str(tamper_repo), ignore=shutil.ignore_patterns(".lake", "__pycache__", "target", "scripts/__pycache__"))
         subprocess.run(["git", "-C", str(tamper_repo), "config", "core.autocrlf", "false"],
                        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        execution_commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
         subprocess.run(["git", "-C", str(tamper_repo), "checkout", "--detach",
-                        fixture["source"]["commit"]], check=True, stdout=subprocess.PIPE,
+                        execution_commit], check=True, stdout=subprocess.PIPE,
                        stderr=subprocess.PIPE)
         subprocess.run(["git", "-C", str(tamper_repo), "reset", "--hard"], check=True,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
