@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "szl.quartet.replay-recipe.v1",
+  "description": "Replay gates for docs/quartet-hf-binding.json. The recipe is the replay contract; executing it is a separate, owner-gated lane that emits its own receipt. This recipe grants no promotion authority by itself.",
+  "sourceBinding": "docs/quartet-hf-binding.json",
+  "baseline": {
+    "environment": "clean cpu-only runner",
+    "entrypoints": [
+      {
+        "id": "python-suite",
+        "cmd": "python run_tests.py",
+        "pinned": "repo lockfile and CI-pinned python"
+      },
+      {
+        "id": "rust-kernel",
+        "cmd": "cargo test --locked --manifest-path rust/Cargo.toml",
+        "pinned": "RUSTUP_TOOLCHAIN 1.100.1 as pinned in .github/workflows/ci.yml"
+      },
+      {
+        "id": "lean-stdlib",
+        "cmd": "lean build per .github/workflows/lean-ci.yml",
+        "pinned": "lean-ci pinned toolchain"
+      },
+      {
+        "id": "lean-mathlib",
+        "cmd": "lean build per .github/workflows/lean-mathlib-ci.yml",
+        "pinned": "mathlib4 v4.35.0 rev 56a005855ea17e0b0958f73ec801ae140b0a1679"
+      },
+      {
+        "id": "coffee",
+        "cmd": "python -m coffee.cli examples/multilayer_absorber.coffee --out receipt.json",
+        "pinned": "as pinned in .github/workflows/ci.yml"
+      }
+    ],
+    "cleanCheckout": "from the exact commit recorded in the binding; no cached build output carried over"
+  },
+  "canary": {
+    "environment": "blackwell",
+    "admission": "existing estate admission lease only; no new authority is created by this recipe",
+    "optional": true,
+    "rule": "a canary run never substitutes for the baseline replay; a failed canary cannot promote"
+  },
+  "comparisons": [
+    "receipt schema version equality",
+    "canonical inputs byte equality",
+    "canonical outputs within documented tolerances",
+    "rankings and decisions equality",
+    "witness digests and certificate paths equality"
+  ],
+  "tolerances": {
+    "rule": "raw float hashes may differ across backends and float modes; therefore the receipt MUST record backend and float mode, and comparisons use documented tolerances, never raw float hash equality, unless float mode and backend are identical",
+    "coffeeCandidate": "scripts/fixtures/quartet_replay/coffee-comparison-contract-v1.json",
+    "status": "Candidate is not production-authorized and does not rebind the historical source binding."
+  },
+  "record": {
+    "backend": true,
+    "floatMode": true,
+    "wallClock": true,
+    "exitCode": true
+  },
+  "tests": [
+    {
+      "id": "interruption_resume",
+      "rule": "an interrupted replay resumes from its last receipted step and completes with canonical outputs equal to the uninterrupted run"
+    },
+    {
+      "id": "tamper_rejection",
+      "rule": "a tampered record, digest, or receipt input MUST be rejected with a named reason; a rejection is the pass condition, a crash or a silent accept is a failure"
+    }
+  ],
+  "independentSecondEnvironment": {
+    "rule": "one full baseline replay must run in a second environment distinct from the first (different host or container image); both receipts must agree on canonical outputs within documented tolerances"
+  },
+  "failClosed": "any missing receipt, missing field, unexplained difference, or crash yields HOLD; HOLD is recorded, never repaired in place"
+}

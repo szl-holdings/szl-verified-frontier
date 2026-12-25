@@ -21,6 +21,12 @@ jobs:
         run: python -S scripts/test_receipt_canonicalisation.py
       - name: COFFEE end-to-end demo receipt
         run: python -m coffee.cli examples/multilayer_absorber.coffee --out /tmp/receipt.json
+      - name: Portable replay comparison contract tests
+        run: python -B -S scripts/test_quartet_replay_compare.py
+      - name: Portable bounded replay fixture failure and resume tests
+        run: python -B -S scripts/test_quartet_replay_fixture.py
+      - name: Bounded fixture interruption and tamper self-test
+        run: python -B -S scripts/quartet_replay_fixture.py self-test --repo .
 
   rust-differential:
     runs-on: ubuntu-latest

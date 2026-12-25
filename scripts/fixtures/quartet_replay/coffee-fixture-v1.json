@@ -1,0 +1,153 @@
+{
+  "schema": "szl.quartet.replay-fixture.v1",
+  "description": "A bounded CPU execution fixture, not a full quartet replay, promotion, or signed receipt.",
+  "source": {
+    "repo": "szl-holdings/szl-verified-frontier",
+    "commit": "6252fde8fc800afdaed8567fc9af4e22df6e7765"
+  },
+  "backend": "cpython/reference",
+  "floatMode": "f64/cmath-deterministic/strict-iteration-order",
+  "numericTolerance": 0.0,
+  "canonicalInputSelector": "/inputs_sha256/coffee_program",
+  "canonicalOutputSelectors": [
+    "/result/band/start_hz",
+    "/result/band/end_hz",
+    "/result/band/alpha_min",
+    "/result/band/alpha_peak",
+    "/result/alpha_min_grid",
+    "/result/alpha_peak_grid",
+    "/result/points",
+    "/result/certified"
+  ],
+  "decisions": {
+    "/result/certified": true
+  },
+  "rankings": [],
+  "witnessDigestSelector": "/inputs_sha256/coffee_program",
+  "certificatePath": "coffee-receipt.json",
+  "checkpoint": {
+    "path": "canonical-input.json",
+    "schema": "szl.quartet.replay-checkpoint.v1"
+  },
+  "inputs": [
+    {
+      "path": "examples/multilayer_absorber.coffee",
+      "sha256": "ec421c70d1b13d65206b82b9a122441f9e67dcefbac9502a42c752ae1d5c123e",
+      "bytes": 819,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/__init__.py",
+      "sha256": "6f228a0b17029bc8954c47f79f514c7320f3feb1669e15929bd04decc5cbe7c2",
+      "bytes": 758,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/cli.py",
+      "sha256": "5a9391d25cf93e20b92bcd683d1737ee5b7dcaf31f5e625a5ec8a6689820b56f",
+      "bytes": 1819,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/lexer.py",
+      "sha256": "24b6db23d09e11f90bdb4297fde4e9d3c83acaf0d6b556fc716df3a4ae9c3824",
+      "bytes": 2458,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/ast_nodes.py",
+      "sha256": "2fe3210a3959ed46601e6ac0ff579062cb08afb4bb8d935e640302b1d0744ff2",
+      "bytes": 1522,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/canonical.py",
+      "sha256": "137406225c07f3d3703b408eabe9504d5eb2a01b33322eb276871c025054b810",
+      "bytes": 2259,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/certificate.py",
+      "sha256": "1c3164874d6873a9bd1a56f2c2d0cc75e3be5fb3ff177adfd1742f747cba0a66",
+      "bytes": 2862,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/checker.py",
+      "sha256": "e9d87d99d73c144b013ccf2a1bb5870460e50ea7125e55a47283ad79c3252397",
+      "bytes": 11547,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/parser.py",
+      "sha256": "287a4fad0a19a9b03152702d04a15c1c1119ccc6a10d1947424c6b743a86eb4c",
+      "bytes": 7415,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/solver.py",
+      "sha256": "b9f77171f713733b3247083b262dfc420f1f364dcf444eeabc625b2166407db1",
+      "bytes": 5270,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "coffee/validate.py",
+      "sha256": "81b31ec27ee420ed265297336380d5b0e1573eb69250ce6718518827be8bd104",
+      "bytes": 5463,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "python/szl_verified_frontier/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "bytes": 1,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "python/szl_verified_frontier/emit_receipt.py",
+      "sha256": "b134335690f63d9afbc0c7b9ab37fc6dfe66775f91efd04965e695463f2eaf78",
+      "bytes": 2407,
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "python/szl_verified_frontier/canonical_jcs.py",
+      "sha256": "a00f58a8b7bd17adc88647c0f72667b6444e6222d3e1c3ef2202379f9416432b",
+      "bytes": 4411,
+      "license": "Apache-2.0"
+    }
+  ],
+  "stages": [
+    {
+      "id": "01-checkpoint",
+      "kind": "fixture-checkpoint"
+    },
+    {
+      "id": "02-coffee",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "{python}",
+        "-m",
+        "coffee.cli",
+        "{input}",
+        "--out",
+        "{output}"
+      ],
+      "input": "examples/multilayer_absorber.coffee",
+      "output": "coffee-receipt.json",
+      "commandSha256": "a3bf0994daf894da777e7a583630f6b8425a3375409c4cde6883ae032eacc732"
+    },
+    {
+      "id": "03-check",
+      "kind": "certificate-check",
+      "receipt": "coffee-receipt.json"
+    },
+    {
+      "id": "04-canonical-observation",
+      "kind": "canonical-observation",
+      "receipt": "coffee-receipt.json"
+    }
+  ],
+  "recipeSha256": "a518e2a2d5443250fdd7aafcd4368add1bb0407b85cb58fb7d7cab70a10a0353",
+  "driverSha256": "19a9b8a3630d2a305273ae4a7beded01a9a2a77d50037a9f910141b5416f6c6d",
+  "fixtureSha256": "388a65e4475914caf6509ffda0b5b1697e08bfcc8b6bfbb2a9d1d9a4a523f674"
+}
