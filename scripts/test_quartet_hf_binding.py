@@ -207,8 +207,16 @@ def check_binding_consistency(binding):
     if errs:
         return errs
     gh = binding["github"]
-    if not (is_hex(gh.get("commit"), 40) and is_hex(gh.get("tree"), 40)):
+    if not is_hex(gh.get("commit"), 40):
         errs.append("BAD_GITHUB_SHA")
+    tree = gh.get("tree")
+    if tree is None:
+        # disclosed-null amendment (2026-12-25 rebind): an unresolved tree is
+        # acceptable ONLY with an explicit treeNote; an undisclosed null fails.
+        if not gh.get("treeNote"):
+            errs.append("TREE_UNDISCLOSED_NULL")
+    elif not is_hex(tree, 40):
+        errs.append("BAD_GITHUB_TREE")
     if not isinstance(binding["components"], dict) or not binding["components"]:
         errs.append("EMPTY_COMPONENTS")
     for path, comp in binding["components"].items():
@@ -309,6 +317,18 @@ def main(argv):
             record("replay_recipe_hash", match, [recipe_sha])
         else:
             record("replay_recipe_hash", False, ["RECIPE_MISSING"])
+
+        # disclosed-null tree amendment scenario: undisclosed null fails, disclosed null passes
+        import copy as _copy
+        b_null = _copy.deepcopy(binding)
+        b_null["github"]["tree"] = None
+        b_null["github"].pop("treeNote", None)
+        e1 = check_binding_consistency(b_null)
+        b_note = _copy.deepcopy(binding)
+        b_note["github"]["tree"] = None
+        b_note["github"]["treeNote"] = "disclosed unresolved field"
+        e2 = check_binding_consistency(b_note)
+        record("tree_disclosure", ("TREE_UNDISCLOSED_NULL" in e1) and ("TREE_UNDISCLOSED_NULL" not in e2), [e1, e2])
 
         binding_status = binding.get("status")
     except Exception as exc:  # fail closed on anything unexpected
