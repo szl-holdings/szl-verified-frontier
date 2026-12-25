@@ -3,24 +3,29 @@
 # Fail-closed: fields that do not yet have evidence are NOT_READY, never defaulted to PASS.
 # Model artifacts do not exist in this repository (CPU-only verification stack); they are
 # recorded NOT_READY rather than omitted. Overall readiness is HOLD.
+# REBIND 2026-12-25: main moved to 1e649ae7bd75990a5b7154374b0a22d73912141c via sibling merges (#64, #73, #74, #75 + this seat's #65/#66/#72).
+# Re-measured: 40 component files; 37 byte-identical to the previous binding, emit_receipt.py drifted
+# (sibling JCS work), canonical_jcs.py and rust/Cargo.lock added. Overall readiness remains HOLD.
+# Kimi consult owed (device rail wedged); measurements via read-only connectors, pipeline validated
+# against 37 device-computed hashes.
 
 quartet_id: szl-quartet-verified-frontier
 schema_version: szl.quartet.manifest.v1
-generated_at: "2026-12-22T02:41:26Z"
-trace_id: "796aeba0-55bc-48e7-a087-4bd55aa30456"
+generated_at: "2026-12-25T13:07:47Z"
+trace_id: "69a86e02-6f1a-4bc7-b39d-c722fc5ba8f6"
 parent_trace_id: null  # root trace of the quartet evolution program
 canonical_source:
   repo: szl-holdings/szl-verified-frontier
   ref: main
-  commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+  commit: 1e649ae7bd75990a5b7154374b0a22d73912141c
   tree: b9d4feed187c4a8fbeee5bbcfc73a44322f1278e
   commit_date: 2026-12-16T06:42:51Z
   binding: docs/quartet-hf-binding.json  # component hash map lives there (38 files)
 quartet_graph:
   repo: szl-holdings/szl-frontier
-  commit: 5dc07819344c0393661c61227677f64252677744
+  commit: f697747066497a3a287a1f56e958920eb33ac3a4
   path: quartet/graph.json
-  sha256: d95a9efb3321b7a4dc86d34c4da76d13464f1687bcbf6488fe62065a89470d18
+  sha256: d2295c07639e7116468b42e63ee584cd180bc85bb51cd032e279c78fd72f3219
 owner: stephenlutar2-hash
 agent:
   kind: agent
@@ -62,14 +67,15 @@ components:
   - id: py-orchestration
     responsibility: "Decompose, orchestrate, emit receipts; block-KV cache; Lean linkage; reference implementations."
     canonical_repo: szl-holdings/szl-verified-frontier
-    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    commit: 1e649ae7bd75990a5b7154374b0a22d73912141c
     paths:
       - python/szl_verified_frontier/__init__.py  # sha256 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
       - python/szl_verified_frontier/blockkv_cache.py  # sha256 9bcf41704ea2985c24caa85c7c6a9d9e527e641a643fce88d7a85293935fd458
-      - python/szl_verified_frontier/emit_receipt.py  # sha256 273744d40a47feac24ed6002dcfba0858caaad4b49f6938f72971b76bb694842
+      - python/szl_verified_frontier/canonical_jcs.py  # sha256 a00f58a8b7bd17adc88647c0f72667b6444e6222d3e1c3ef2202379f9416432b
+      - python/szl_verified_frontier/emit_receipt.py  # sha256 b134335690f63d9afbc0c7b9ab37fc6dfe66775f91efd04965e695463f2eaf78
       - python/szl_verified_frontier/lean_linkage.py  # sha256 21e337ac1a3c693caa996f423ff8dfb562cf87d3ffebdcbcbea59ca598a51728
       - python/szl_verified_frontier/reference.py  # sha256 567a7e197272dc4ae6b6b58555a170c755ab43120c86585b5e5561b39beaa67a
-    code_tree_aggregate_sha256: a963ff934c00689710d0f4d672fdd9b1306f8ad6f28a1e79ca6d6b6a0bd58cde
+    code_tree_aggregate_sha256: a738c9cdc2afdaa553cc11c62ba9f37016d0858c83df3dd401e774cca13d090d
     language_runtime: "Python 3.11/3.12 (CI-pinned); stdlib-first"
     api_schema_version: "receipts/receipt-schema.v1.json; szl.quartet.receipt.v1 (this branch)"
     hf_repo: none  # components are source-only; the quartet HF artifacts are receipt datasets, not component mirrors
@@ -77,8 +83,9 @@ components:
   - id: rust-kernels
     responsibility: "Numerical kernel plane: dot_f64, TMM 1D, LIP write kernels with differential witnesses."
     canonical_repo: szl-holdings/szl-verified-frontier
-    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    commit: 1e649ae7bd75990a5b7154374b0a22d73912141c
     paths:
+      - rust/Cargo.lock  # sha256 cf7b77464abfd27ab0160cc3f2444eae57c70f5666f0da9c0be0f72288be83d3
       - rust/Cargo.toml  # sha256 9df5dae8e7f585520f99280ae8aedaa6fa57ea533ea5678d8c3a9d8b5d6cd2e4
       - rust/src/bin/dot_dump.rs  # sha256 bd0d1fb130d56951d76e26876eb8093dc527d569fd1a5a367ec722be68f619ff
       - rust/src/bin/lip_dump.rs  # sha256 a74fa08436a23370f4a6e3aeffca4c036e4c82d30873db73d73738a5d64b4717
@@ -87,7 +94,7 @@ components:
       - rust/src/lip.rs  # sha256 c153c5b9c63535f690566ba70df70c6be3590200e56286df9d0f73549ec9b033
       - rust/src/lip_write.rs  # sha256 0c5250a274bd8ccc9bcc25985532c865bef3f1285141fe697c1a49e16d29011f
       - rust/src/tmm.rs  # sha256 d58b0e18339ff8b6b2177d474fa8edfcf4e124383f2ba1445f65cf129411f13e
-    code_tree_aggregate_sha256: 9f568653f7acb3d8beb33001410f5ac28a3626c6cb9043dc0c40cd491de66fd6
+    code_tree_aggregate_sha256: d84aa235ba2db319bd2e11f800f6d8dced07061906fa1f1e3c808b398a9ca446
     language_runtime: "Rust 1.100.1 (RUSTUP_TOOLCHAIN pinned in .github/workflows/ci.yml)"
     api_schema_version: "rust/Cargo.toml package surface; differential harness contracts (40 dot_f64 vectors, 41 LIP cases, 361-point TMM grid)"
     hf_repo: none  # components are source-only; the quartet HF artifacts are receipt datasets, not component mirrors
@@ -95,7 +102,7 @@ components:
   - id: lean-theorems
     responsibility: "Formal contracts: stdlib theorem plane and mathlib4 band certificates (LipWrite, Sensitivity)."
     canonical_repo: szl-holdings/szl-verified-frontier
-    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    commit: 1e649ae7bd75990a5b7154374b0a22d73912141c
     paths:
       - lean-mathlib/SzlVerifiedFrontier/LipWrite.lean  # sha256 9f0933cfbb333b929b653948f8ca70d72930e963d0d591964079128551b2d789
       - lean-mathlib/SzlVerifiedFrontier/Mathlib.lean  # sha256 e84ef5c56860290f096a30973898454ed136de00f14f15bdae6b64bb84275f20
@@ -119,7 +126,7 @@ components:
   - id: coffee-language
     responsibility: "Material-science language: lexer, parser, canonical IR, certificates, checker, solver."
     canonical_repo: szl-holdings/szl-verified-frontier
-    commit: 0e239cc7f2292fed116c63c0b2749b1cf9e7c790
+    commit: 1e649ae7bd75990a5b7154374b0a22d73912141c
     paths:
       - coffee/__init__.py  # sha256 6f228a0b17029bc8954c47f79f514c7320f3feb1669e15929bd04decc5cbe7c2
       - coffee/ast_nodes.py  # sha256 2fe3210a3959ed46601e6ac0ff579062cb08afb4bb8d935e640302b1d0744ff2
@@ -143,7 +150,7 @@ planes:
   compute_plane: PARTIAL  # CPU baseline = existing CI suites; Blackwell lane NOT_READY (admission gates specified, unimplemented)
   product_plane: NOT_READY  # no backend/frontend yet; read-model contract specified in quartet/architecture.md
 test_matrix:
-  existing_green_at_fd00696: [quartet-hf-binding, ci, repo-hygiene, gitleaks, trivy, sbom]
+  merged_since: [#65 binding, #66 foundation, #72 adversarial, #73/#74/#75 sibling JCS+LF hardening]; sibling PR #76 (bounded COFFEE replay) and #77 (Rust/JCS parity) in flight
   new_this_branch: [scripts/test_quartet_receipts.py, scripts/test_quartet_verifier.py]
   component_contract_tests: NOT_READY  # four-component contract test owed (issue to be filed)
   replay_from_clean_machine: NOT_READY  # owed; blocks the quartet-hf-binding PASS
@@ -156,6 +163,7 @@ gate_state:
     - component contract tests and failure injection not yet implemented
     - product plane not started
     - no estate signing key provisioned; receipts in tests use ephemeral keys only
+    - rebind 2026-12-25: G3 declaration covers predecessor commit (new HF declaration owed; rail wedged); tree SHA unresolved (disclosed); replay still pending
 current_szl_truth:
   yarqa: "YARQA is a CPU-only research prototype, not a validated production model."
   wink: "The public Wink application has a deployed source-aligned build; scientific readiness is HOLD when its readiness data is stale."
