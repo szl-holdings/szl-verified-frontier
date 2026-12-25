@@ -14,6 +14,24 @@ Separate the mathematical reference problem from the empirical JEPA architecture
 - **C2 — uniqueness.** Formalize the paper's restricted stationary independent-coordinate additive-noise diffusion setting and the regularity and spectral premises in the converse proof. Do not generalize the conclusion to all additive stochastic processes.
 - **C3 — planning equivalence.** For a fixed finite horizon T, specify an action set, initial state, action-conditioned Markov kernel, admissible policy class, stage and terminal costs. Under an orthogonal invertible coordinate map and exactly pushed-forward dynamics, policies and costs, compare the expected accumulated costs and minima in both coordinate systems. This is a value-equivalence statement, not a distance-ranking guarantee. Alignment alone does not identify action-conditioned dynamics. The paper's coordinate equivalence does not imply a learned controller is optimal or safe.
 
+### Bounded C3 evidence (general claim still owed)
+
+[Planning.lean](../lean/SzlVerifiedFrontier/Planning.lean) proves `value_transport` and
+`minimum_transport` for a fresh fair bit at each step, exact rational costs and a
+common index of admissible deterministic policies. Both transitions must commute
+with the state map for the same bit. Actions, stage costs and terminal costs must
+agree at corresponding states. Induction preserves each policy's expected cost
+and consequently every attained minimum, without assuming a minimizer exists.
+This does not establish identifiability, general kernel transport or controller quality.
+
+Run `cd lean && lake build` for the kernel examples and axiom lists
+(`propext`, `Classical.choice`, `Quot.sound` for each theorem). From the repository
+root, run [the differential check](../tests/differential/differential_planning.py)
+with `python -S tests/differential/differential_planning.py`. It enumerates all fair-bit
+paths for a separate two-state fixture in Python and asks Lean to check 20 exact
+expectations across horizons 0–4. This shares the Lean kernel and grants no
+independent proof admission.
+
 ## Empirical evidence leg (historical, December 18 report)
 
 | Rung | Config | Reported mean linear-probe R² | Reported verdict |
