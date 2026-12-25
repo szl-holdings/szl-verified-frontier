@@ -13,3 +13,10 @@ rust/src/bin/receipt_dump.rs text eol=lf
 tests/differential/differential_receipt_jcs.py text eol=lf
 # Replay recipe SHA-256 includes its committed LF bytes on every platform.
 docs/quartet-replay-recipe.json text eol=lf
+# Preserve COFFEE, verification and replay source bytes across checkouts.
+*.py text eol=lf
+*.lean text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+.gitattributes text eol=lf

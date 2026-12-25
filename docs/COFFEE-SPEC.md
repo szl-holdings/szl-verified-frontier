@@ -34,11 +34,13 @@ value      := NUMBER [unit] | NAME
 
 ## Semantic constraints (validated, fail-closed)
 
+- every numeric input must be a finite binary64 value; exponent notation that overflows (for example `1e309`) is rejected during semantic validation
 - material: `density > 0`, `sound_speed > 0`, `0 <= loss_factor <= 2`
 - stack: at least one layer, `thickness > 0`, every material declared, `backing: rigid` only
-- band: `f_min > 0`, `f_max > f_min`, `points >= 2`
+- band: `f_min > 0`, `f_max > f_min`, `points` is an integer in `[2, 100000]`; the upper bound prevents unbounded grid allocation
 - target: `0 < absorption_min <= 1`
 - program: medium/stack/band/target must all be declared; at least one program must exist
+- canonical JSON serialization rejects NaN and infinities; neither solver formulation emits a result when an intermediate or final numerical value is non-finite
 
 ## Solver contract: szl-verified-frontier/coffee_tmm_1d:v1
 
