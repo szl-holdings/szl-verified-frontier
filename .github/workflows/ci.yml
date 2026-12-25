@@ -46,6 +46,8 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustc --version
           cargo test --locked --manifest-path rust/Cargo.toml
+      - name: Execute Rust/Python receipt reader parity fixtures
+        run: python tests/differential/differential_receipt_jcs.py
       - name: Compare Rust and Python on the 40 fixed vectors
         run: |
           python tests/differential/differential_dot_f64.py --receipt "$RUNNER_TEMP/dot-f64.json"

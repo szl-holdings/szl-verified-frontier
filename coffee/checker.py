@@ -22,6 +22,7 @@ if _PY_PLANE not in sys.path:
 from szl_verified_frontier.emit_receipt import REQUIRED_FIELDS  # noqa: E402
 
 from . import canonical, parser, solver, validate  # noqa: E402
+from .lexer import CoffeeSyntaxError  # noqa: E402
 
 TWO_PI = 2.0 * math.pi
 CONTRACT_ID = "szl-verified-frontier/coffee_tmm_1d:v1"
@@ -31,20 +32,50 @@ class CertificateRejected(Exception):
     """Raised when a receipt fails independent validation. Fail-closed."""
 
 
+def _require_receipt_number(value, what):
+    """Receipt fields are real JSON numbers, never complex arithmetic values."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise CertificateRejected("%s must be a finite real number" % what)
+    try:
+        float(value)
+        finite = math.isfinite(value)
+    except (OverflowError, ValueError):
+        finite = False
+    if not finite:
+        raise CertificateRejected("%s must be a finite real number" % what)
+    return value
+
+
+def _require_finite(value, what):
+    if isinstance(value, complex):
+        valid = math.isfinite(value.real) and math.isfinite(value.imag)
+    else:
+        valid = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if not valid:
+        raise CertificateRejected("%s must be a finite number" % what)
+    return value
+
+
 def _layer_matrix(Zc, k, d):
     """2x2 transfer matrix for one layer (pressure/particle-velocity states)."""
-    c = cmath.cos(k * d)
-    s = cmath.sin(k * d)
+    c = _require_finite(cmath.cos(k * d), "layer cosine")
+    s = _require_finite(cmath.sin(k * d), "layer sine")
     return [
-        [c, 1j * Zc * s],
-        [1j * s / Zc, c],
+        [c, _require_finite(1j * Zc * s, "matrix entry")],
+        [_require_finite(1j * s / Zc, "matrix entry"), c],
     ]
 
 
 def _mat_mul(a, b):
     return [
-        [a[0][0] * b[0][0] + a[0][1] * b[1][0], a[0][0] * b[0][1] + a[0][1] * b[1][1]],
-        [a[1][0] * b[0][0] + a[1][1] * b[1][0], a[1][0] * b[0][1] + a[1][1] * b[1][1]],
+        [
+            _require_finite(a[0][0] * b[0][0] + a[0][1] * b[1][0], "matrix entry"),
+            _require_finite(a[0][0] * b[0][1] + a[0][1] * b[1][1], "matrix entry"),
+        ],
+        [
+            _require_finite(a[1][0] * b[0][0] + a[1][1] * b[1][0], "matrix entry"),
+            _require_finite(a[1][0] * b[0][1] + a[1][1] * b[1][1], "matrix entry"),
+        ],
     ]
 
 
@@ -69,15 +100,17 @@ def surface_impedance_matrix(materials, layers, f):
     # Zs = p_front / v_front = M00 / M10.
     if total[1][0] == 0:
         return None  # v_front == 0: rigid-wall limit, alpha = 0
-    return total[0][0] / total[1][0]
+    return _require_finite(total[0][0] / total[1][0], "surface impedance")
 
 
 def absorption_matrix(materials, layers, Z0, f):
+    _require_finite(Z0, "medium impedance")
+    _require_finite(f, "frequency")
     Zs = surface_impedance_matrix(materials, layers, f)
     if Zs is None:
         return 0.0  # rigid-wall limit
-    R = (Zs - Z0) / (Zs + Z0)
-    return 1.0 - abs(R) ** 2
+    R = _require_finite((Zs - Z0) / (Zs + Z0), "reflection coefficient")
+    return _require_finite(1.0 - abs(R) ** 2, "absorption coefficient")
 
 
 def _band_matrix(can, program_name):
@@ -87,17 +120,23 @@ def _band_matrix(can, program_name):
     band = can["bands"][prog["band"]]
     target = can["targets"][prog["target"]]
     f_min, f_max, points = band["f_min_hz"], band["f_max_hz"], band["points"]
-    df = (f_max - f_min) / (points - 1)
-    Z0 = medium["density"] * medium["sound_speed"]
-    freqs = [f_min + i * df for i in range(points)]
-    alphas = [absorption_matrix(can["materials"], stack["layers"], Z0, f) for f in freqs]
+    df = _require_finite((f_max - f_min) / (points - 1), "frequency resolution")
+    Z0 = _require_finite(medium["density"] * medium["sound_speed"], "medium impedance")
+    freqs = [_require_finite(f_min + i * df, "grid frequency") for i in range(points)]
+    alphas = [
+        _require_finite(
+            absorption_matrix(can["materials"], stack["layers"], Z0, f),
+            "absorption coefficient",
+        )
+        for f in freqs
+    ]
     band_found = solver.find_band({  # band logic is declarative; reuse of the
         "frequencies_hz": freqs,  # comparator is disclosed, physics is not shared
         "alphas": alphas,
         "threshold": target["absorption_min"],
     })
     return {"freqs": freqs, "alphas": alphas, "band": band_found,
-            "threshold": target["absorption_min"], "df": df}
+            "threshold": target["absorption_min"], "df_hz": df}
 
 
 def check_certificate(receipt, source):
@@ -107,9 +146,14 @@ def check_certificate(receipt, source):
     (fail-closed: no partial acceptance).
     """
     # 1. structural: schema fields present
+    if not isinstance(receipt, dict):
+        raise CertificateRejected("receipt must be an object")
     missing = [f for f in REQUIRED_FIELDS if f not in receipt]
     if missing:
         raise CertificateRejected("receipt missing fields: " + ", ".join(missing))
+    for field in ("inputs_sha256", "result", "tolerances"):
+        if not isinstance(receipt[field], dict):
+            raise CertificateRejected(f"invalid field type: {field}")
 
     # 2. contract identity
     if receipt.get("schema") != "szl-receipt/v1":
@@ -120,9 +164,18 @@ def check_certificate(receipt, source):
         raise CertificateRejected("unknown contract: %r" % receipt.get("contract_id"))
 
     # 3. canonical program hash must match the source exactly
-    tree = parser.parse(source)
-    validate.validate(tree)
-    prog_sha = canonical.canonical_sha256(tree)
+    try:
+        tree = parser.parse(source)
+        validate.validate(tree)
+        prog_sha = canonical.canonical_sha256(tree)
+    except (
+        CoffeeSyntaxError,
+        validate.CoffeeValidationError,
+        ArithmeticError,
+        TypeError,
+        ValueError,
+    ) as error:
+        raise CertificateRejected("invalid COFFEE source: " + str(error)) from error
     claimed = receipt.get("inputs_sha256", {}).get("coffee_program")
     if claimed != prog_sha:
         raise CertificateRejected(
@@ -133,16 +186,49 @@ def check_certificate(receipt, source):
     can = canonical.canonical_form(tree)
     result = receipt.get("result") or {}
     program_name = result.get("program")
+    if not isinstance(program_name, str):
+        raise CertificateRejected("receipt program must be a string")
     if program_name not in can["programs"]:
         raise CertificateRejected("receipt names unknown program %r" % program_name)
-    indep = _band_matrix(can, program_name)
+    try:
+        indep = _band_matrix(can, program_name)
+    except CertificateRejected:
+        raise
+    except (ArithmeticError, ValueError) as error:
+        raise CertificateRejected(
+            "independent numerical re-derivation failed: " + str(error)
+        ) from error
 
-    # 5. cross-method agreement on the receipt claims
+    # 5. cross-method agreement on every numerical receipt claim
     band = result.get("band")
+    for field in ("threshold", "df_hz", "alpha_min_grid", "alpha_peak_grid"):
+        _require_receipt_number(result.get(field), "receipt " + field)
+    _require_receipt_number(result.get("points"), "receipt points")
+    if not isinstance(result["points"], int) or result["points"] != len(indep["freqs"]):
+        raise CertificateRejected("receipt points disagree with independent grid")
+    for field in ("band_edge_resolution_hz", "alpha_comparison_guard"):
+        _require_receipt_number(receipt["tolerances"].get(field), "receipt tolerance " + field)
+    tol_edge = receipt["tolerances"]["band_edge_resolution_hz"]
+    for field in ("threshold", "df_hz"):
+        if abs(result[field] - indep[field]) > 1e-9:
+            raise CertificateRejected("receipt %s disagrees with independent grid" % field)
+    if abs(result["alpha_min_grid"] - min(indep["alphas"])) > 1e-6:
+        raise CertificateRejected("claimed grid minimum disagrees with independent method")
+    if result["df_hz"] <= 0 or tol_edge < 0:
+        raise CertificateRejected("frequency resolution and band edge tolerance must be nonnegative")
+    if abs(tol_edge - indep["df_hz"] / 2.0) > 1e-9:
+        raise CertificateRejected("band edge tolerance disagrees with independent grid")
+    if receipt["tolerances"]["alpha_comparison_guard"] != 0.0:
+        raise CertificateRejected("alpha comparison guard must be zero for this contract")
     if result.get("certified") is True:
         if not indep["band"]:
             raise CertificateRejected("receipt certified a band the independent method cannot confirm")
-        tol_edge = float(receipt.get("tolerances", {}).get("band_edge_resolution_hz", 0.0))
+        if not isinstance(band, dict):
+            raise CertificateRejected("certified receipt requires a band object")
+        _require_receipt_number(band.get("start_hz"), "band start")
+        _require_receipt_number(band.get("end_hz"), "band end")
+        _require_receipt_number(band.get("alpha_min"), "claimed alpha_min")
+        _require_receipt_number(band.get("alpha_peak"), "claimed alpha_peak")
         if abs(indep["band"]["start_hz"] - band["start_hz"]) > tol_edge + 1e-9:
             raise CertificateRejected("band start disagrees beyond edge tolerance")
         if abs(indep["band"]["end_hz"] - band["end_hz"]) > tol_edge + 1e-9:
@@ -156,12 +242,14 @@ def check_certificate(receipt, source):
     elif result.get("certified") is False:
         if indep["band"]:
             raise CertificateRejected("receipt claims no band but independent method finds one")
+        if band is not None:
+            raise CertificateRejected("uncertified receipt must have a null band")
     else:
         raise CertificateRejected("receipt has no certified flag")
 
     # 6. grid-level agreement (method cross-check across the whole band)
-    claimed_peak = result.get("alpha_peak_grid")
-    if claimed_peak is not None and abs(claimed_peak - max(indep["alphas"])) > 1e-6:
+    claimed_peak = result["alpha_peak_grid"]
+    if abs(claimed_peak - max(indep["alphas"])) > 1e-6:
         raise CertificateRejected("claimed peak alpha disagrees with independent method")
 
     return {

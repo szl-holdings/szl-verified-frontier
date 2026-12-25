@@ -7,3 +7,7 @@ description = "Contract-spine skeleton for the szl-verified-frontier initiative 
 [lib]
 name = "szl_verified_frontier"
 path = "src/lib.rs"
+
+[dependencies]
+ryu-js = "1.0.3"
+sha2 = "0.10.9"

@@ -61,7 +61,11 @@ def canonical_form(tree):
 
 
 def canonical_bytes(tree):
-    return json.dumps(canonical_form(tree), sort_keys=True, separators=(",", ":")).encode("utf-8")
+    # Python otherwise emits JavaScript NaN/Infinity tokens, outside JSON/JCS.
+    # RFC 8785 section 3.2.2.3 requires non-finite numbers to raise.
+    return json.dumps(
+        canonical_form(tree), sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
 
 
 def canonical_sha256(tree):

@@ -25,12 +25,24 @@ import math
 TWO_PI = 2.0 * math.pi
 
 
+def _finite(value, what):
+    if isinstance(value, complex):
+        valid = math.isfinite(value.real) and math.isfinite(value.imag)
+    else:
+        valid = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if not valid:
+        raise ValueError("%s must be finite" % what)
+    return value
+
+
 def _layer_impedance(Zc, k, d, z_load):
     """Input impedance of one layer terminated by z_load (None = rigid)."""
-    t = cmath.tan(k * d)
+    t = _finite(cmath.tan(k * d), "layer tangent")
     if z_load is None:  # rigid: Z -> -i Zc cot(k d)
-        return -1j * Zc / t
-    return Zc * (z_load + 1j * Zc * t) / (Zc + 1j * z_load * t)
+        return _finite(-1j * Zc / t, "layer impedance")
+    return _finite(
+        Zc * (z_load + 1j * Zc * t) / (Zc + 1j * z_load * t), "layer impedance"
+    )
 
 
 def surface_impedance(materials, layers, f):
@@ -54,9 +66,11 @@ def surface_impedance(materials, layers, f):
 
 def absorption_at(materials, layers, Z0, f):
     """Normal-incidence absorption coefficient at f."""
-    Zs = surface_impedance(materials, layers, f)
-    R = (Zs - Z0) / (Zs + Z0)
-    return 1.0 - abs(R) ** 2
+    Zs = _finite(surface_impedance(materials, layers, f), "surface impedance")
+    _finite(Z0, "medium impedance")
+    _finite(f, "frequency")
+    R = _finite((Zs - Z0) / (Zs + Z0), "reflection coefficient")
+    return _finite(1.0 - abs(R) ** 2, "absorption coefficient")
 
 
 def solve_band(canonical, program_name):
@@ -75,10 +89,13 @@ def solve_band(canonical, program_name):
     target = canonical["targets"][prog["target"]]
 
     f_min, f_max, points = band["f_min_hz"], band["f_max_hz"], band["points"]
-    df = (f_max - f_min) / (points - 1)
-    freqs = [f_min + i * df for i in range(points)]
-    Z0 = medium["density"] * medium["sound_speed"]
-    alphas = [absorption_at(canonical["materials"], stack["layers"], Z0, f) for f in freqs]
+    df = _finite((f_max - f_min) / (points - 1), "frequency resolution")
+    freqs = [_finite(f_min + i * df, "grid frequency") for i in range(points)]
+    Z0 = _finite(medium["density"] * medium["sound_speed"], "medium impedance")
+    alphas = [
+        _finite(absorption_at(canonical["materials"], stack["layers"], Z0, f), "absorption coefficient")
+        for f in freqs
+    ]
 
     return {
         "program": program_name,
