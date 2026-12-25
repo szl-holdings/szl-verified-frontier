@@ -107,6 +107,12 @@
       "sha256": "b134335690f63d9afbc0c7b9ab37fc6dfe66775f91efd04965e695463f2eaf78",
       "bytes": 2407,
       "license": "Apache-2.0"
+    },
+    {
+      "path": "python/szl_verified_frontier/canonical_jcs.py",
+      "sha256": "a00f58a8b7bd17adc88647c0f72667b6444e6222d3e1c3ef2202379f9416432b",
+      "bytes": 4411,
+      "license": "Apache-2.0"
     }
   ],
   "stages": [
@@ -142,6 +148,6 @@
     }
   ],
   "recipeSha256": "a518e2a2d5443250fdd7aafcd4368add1bb0407b85cb58fb7d7cab70a10a0353",
-  "driverSha256": "87306fdca224f8e5c2d028e469f98cb7ba4dc8b52077ce53ea73a3ac95281b7d",
-  "fixtureSha256": "7c226485f0c3e865ed9b794190c88249f8b0a3937e738d141e55043869e324fe"
+  "driverSha256": "9a4dcbcbe8672d382c0e6583784d610d3911d7af8ee1c5602dbdca4dbac8986e",
+  "fixtureSha256": "8ad40f74e35c83c6d866875817953c362b0ace142529a59dc6763d231124fd9f"
 }

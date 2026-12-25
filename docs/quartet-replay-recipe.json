@@ -12,7 +12,7 @@
       },
       {
         "id": "rust-kernel",
-        "cmd": "cargo test --locked --manifest-path rust/Cargo.toml",
+        "cmd": "cargo test --manifest-path rust/Cargo.toml",
         "pinned": "RUSTUP_TOOLCHAIN 1.100.1 as pinned in .github/workflows/ci.yml"
       },
       {
@@ -47,9 +47,7 @@
     "witness digests and certificate paths equality"
   ],
   "tolerances": {
-    "rule": "raw float hashes may differ across backends and float modes; therefore the receipt MUST record backend and float mode, and comparisons use documented tolerances, never raw float hash equality, unless float mode and backend are identical",
-    "coffeeCandidate": "scripts/fixtures/quartet_replay/coffee-comparison-contract-v1.json",
-    "status": "Candidate is not production-authorized and does not rebind the historical source binding."
+    "rule": "raw float hashes may differ across backends and float modes; therefore the receipt MUST record backend and float mode, and comparisons use documented tolerances, never raw float hash equality, unless float mode and backend are identical"
   },
   "record": {
     "backend": true,

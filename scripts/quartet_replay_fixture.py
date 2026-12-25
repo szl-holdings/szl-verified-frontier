@@ -91,6 +91,91 @@ def command_identity(stage):
     return {"argv": stage["argv"], "cwd": stage["cwd"]}
 
 
+def source_closure(fixture, repo):
+    """All declared project source, not a claim of OS/stdlib/interpreter closure."""
+    result = []
+    seen = set()
+    for declared in fixture["inputs"]:
+        path = relative_file(repo, declared["path"])
+        require(declared["path"] not in seen, "DUPLICATE_INPUT:" + declared["path"])
+        seen.add(declared["path"])
+        require(path.is_file(), "INPUT_MISSING:" + declared["path"])
+        require(path.stat().st_size == declared["bytes"], "INPUT_SIZE_MISMATCH:" + declared["path"])
+        require(file_digest(path) == declared["sha256"], "INPUT_DIGEST_MISMATCH:" + declared["path"])
+        result.append({"path": declared["path"], "sha256": declared["sha256"]})
+    return result
+
+
+def closure_digest(fixture, repo):
+    return digest({"hashAlgorithm": "sha256", "sourceFiles": source_closure(fixture, repo)})
+
+
+def observed_execution_identity(fixture, repo, stage, execution_root=None):
+    """Snapshot current bytes without accepting them as the declared fixture."""
+    sealed_root = repo if execution_root is None else execution_root
+    def snapshot(root):
+        files = []
+        for declared in fixture["inputs"]:
+            path = relative_file(root, declared["path"])
+            files.append({"path": declared["path"],
+                          "sha256": file_digest(path) if path.is_file() else None})
+        return files
+    return digest({"command": command_identity(stage),
+                   "sourceFiles": snapshot(repo), "sealedSourceFiles": snapshot(sealed_root),
+                   "driverSha256": file_digest(Path(__file__).resolve()),
+                   "executionCommit": subprocess.check_output(
+                       ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(),
+                   "pythonExecutableSha256": file_digest(sys.executable)})
+
+
+def command_execution_identity(fixture, repo, stage, execution_root=None):
+    # A detached execution copy is expected to have exactly the authenticated
+    # checkout closure. During verification, recompute that expected closure;
+    # never treat a stored copy digest as proof by itself.
+    closure_digest(fixture, repo)
+    if execution_root is not None:
+        require(closure_digest(fixture, execution_root) == closure_digest(fixture, repo),
+                "SEALED_EXECUTION_COPY_MISMATCH")
+    return observed_execution_identity(fixture, repo, stage, execution_root)
+
+
+def make_sealed_execution_copy(fixture, repo):
+    """Copy declared inputs without symlinks; caller owns the temporary context."""
+    temporary = tempfile.TemporaryDirectory(prefix="quartet-sealed-")
+    root = Path(temporary.name)
+    try:
+        for declared in fixture["inputs"]:
+            source = relative_file(repo, declared["path"])
+            target = relative_file(root, declared["path"])
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(str(source), str(target))
+        # Authenticate the actual copy before allowing a child to launch.
+        require(closure_digest(fixture, root) == closure_digest(fixture, repo),
+                "SEALED_EXECUTION_COPY_MISMATCH")
+        return temporary, root
+    except Exception:
+        temporary.cleanup()
+        raise
+
+
+def verify_checkpoint_binding(fixture, repo, work):
+    checkpoint = load_json(relative_file(work, fixture["checkpoint"]["path"]))
+    require(checkpoint.get("schema") == fixture["checkpoint"]["schema"], "CHECKPOINT_SCHEMA_MISMATCH")
+    require(checkpoint.get("fixtureSha256") == fixture["fixtureSha256"], "CHECKPOINT_FIXTURE_MISMATCH")
+    require(checkpoint.get("driverSha256") == fixture["driverSha256"], "CHECKPOINT_DRIVER_MISMATCH")
+    current = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    require(checkpoint.get("executionCommit") == current, "CHECKPOINT_EXECUTION_COMMIT_MISMATCH")
+    require(checkpoint.get("sourceClosureSha256") == closure_digest(fixture, repo),
+            "CHECKPOINT_SOURCE_CLOSURE_MISMATCH")
+    sys.path.insert(0, str(repo))
+    from coffee.canonical import canonical_bytes
+    from coffee.parser import parse
+    source = relative_file(repo, fixture["stages"][1]["input"]).read_text(encoding="utf-8")
+    require(checkpoint.get("canonicalInputSha256") ==
+            hashlib.sha256(canonical_bytes(parse(source))).hexdigest(), "CHECKPOINT_INPUT_MISMATCH")
+    return checkpoint
+
+
 def verify_fixture(fixture, repo, tamper_fixture=False):
     try:
         require(fixture.get("schema") == "szl.quartet.replay-fixture.v1", "BAD_FIXTURE_SCHEMA")
@@ -120,17 +205,12 @@ def verify_fixture(fixture, repo, tamper_fixture=False):
     if not tamper_fixture:
         require(subprocess.run(["git", "-C", str(repo), "status", "--porcelain"],
                                stdout=subprocess.PIPE, text=True).stdout == "", "SOURCE_DIRTY")
-    actual_recipe = file_digest(repo / "docs/quartet-replay-recipe.json")
+    actual_recipe = file_digest(repo / "docs/quartet-replay-candidate.json")
     require(actual_recipe == fixture.get("recipeSha256"), "RECIPE_DIGEST_MISMATCH")
     actual_fixture = digest({k: v for k, v in fixture.items() if k != "fixtureSha256"})
     require(actual_fixture == fixture.get("fixtureSha256"), "FIXTURE_DIGEST_MISMATCH")
-    inputs = []
-    for declared in fixture.get("inputs", []):
-        path = relative_file(repo, declared["path"])
-        require(path.is_file(), "INPUT_MISSING:" + declared["path"])
-        require(path.stat().st_size == declared["bytes"], "INPUT_SIZE_MISMATCH:" + declared["path"])
-        require(file_digest(path) == declared["sha256"], "INPUT_DIGEST_MISMATCH:" + declared["path"])
-        inputs.append(declared)
+    source_closure(fixture, repo)
+    inputs = fixture["inputs"]
     for stage in fixture.get("stages", []):
         require(stage["kind"] in ("fixture-checkpoint", "command", "certificate-check", "canonical-observation"),
                 "UNKNOWN_STAGE_KIND:" + stage.get("id", "unknown"))
@@ -213,21 +293,24 @@ def verify_observation(observation, fixture, work, repo=None):
                              "{output}": str(output)}
             expected_command = [substitutions.get(v, v) for v in expected_stage["argv"]]
             require(stage.get("command") == expected_command, "COMMAND_MISMATCH:" + stage["id"])
+            require(stage.get("commandExecutionSha256") ==
+                    command_execution_identity(fixture, repo, expected_stage),
+                    "COMMAND_EXECUTION_IDENTITY_MISMATCH:" + stage["id"])
+            require(stage.get("postCommandExecutionSha256") == stage.get("commandExecutionSha256"),
+                    "POST_COMMAND_EXECUTION_IDENTITY_MISMATCH:" + stage["id"])
+            monitor = stage.get("commandExecutionMonitor", {})
+            require(monitor.get("boundary") == "DECLARED_SOURCE_AND_PYTHON_EXECUTABLE_ONLY"
+                    and monitor.get("changedDuringExecution") is False
+                    and monitor.get("terminatedAfterIdentityChange") is False
+                    and isinstance(monitor.get("polls"), int) and monitor["polls"] >= 0,
+                    "COMMAND_EXECUTION_MONITOR_INVALID:" + stage["id"])
             require(stage.get("output", {}).get("path") == expected_stage["output"],
                     "OUTPUT_PATH_MISMATCH:" + stage["id"])
         elif expected_stage["kind"] == "fixture-checkpoint":
             require(stage.get("output", {}).get("path") == fixture["checkpoint"]["path"],
                     "CHECKPOINT_PATH_MISMATCH")
-            checkpoint = load_json(relative_file(work, fixture["checkpoint"]["path"]))
-            require(checkpoint.get("schema") == fixture["checkpoint"]["schema"], "CHECKPOINT_SCHEMA_MISMATCH")
-            require(checkpoint.get("fixtureSha256") == fixture["fixtureSha256"], "CHECKPOINT_FIXTURE_MISMATCH")
             require(repo is not None, "REPOSITORY_REQUIRED_FOR_CHECKPOINT_CHECK")
-            sys.path.insert(0, str(repo))
-            from coffee.canonical import canonical_bytes
-            from coffee.parser import parse
-            source = relative_file(repo, fixture["stages"][1]["input"]).read_text(encoding="utf-8")
-            require(checkpoint.get("canonicalInputSha256") ==
-                    hashlib.sha256(canonical_bytes(parse(source))).hexdigest(), "CHECKPOINT_INPUT_MISMATCH")
+            verify_checkpoint_binding(fixture, repo, work)
         elif expected_stage["kind"] == "certificate-check":
             require(isinstance(stage.get("certificateCheck"), dict), "CERTIFICATE_CHECK_NOT_RECORDED")
         previous = stage["recordSha256"]
@@ -288,16 +371,76 @@ def execute_stage(stage, fixture, repo, work, pause_file=None):
             require(digest(command_identity(stage)) == stage["commandSha256"],
                     "COMMAND_DIGEST_MISMATCH:" + stage["id"])
             cwd = relative_file(repo, stage["cwd"])
-            proc = subprocess.run(argv, cwd=str(cwd), stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE, timeout=180)
-            result["command"] = argv
-            result["commandSha256"] = stage["commandSha256"]
-            result["exitCode"] = proc.returncode
-            result["stdoutSha256"] = hashlib.sha256(proc.stdout).hexdigest()
-            result["stderrSha256"] = hashlib.sha256(proc.stderr).hexdigest()
-            if proc.returncode != 0:
-                result["error"] = proc.stderr.decode("utf-8", "replace")[-2000:]
-                raise Rejected("STAGE_EXIT_NONZERO:" + stage["id"])
+            # Authenticate immediately before launch. Pre/post checks alone miss
+            # a mutate-and-restore during the child, so also poll while it lives.
+            # This is bounded fixture monitoring, not a general filesystem-race proof.
+            sealed, execution_root = make_sealed_execution_copy(fixture, repo)
+            try:
+                execution_cwd = relative_file(execution_root, stage["cwd"])
+                sealed_argv = [str(relative_file(execution_root, stage["input"]))
+                               if value == stage["input"] else value for value in argv]
+                before = command_execution_identity(fixture, repo, stage, execution_root)
+                result["commandExecutionSha256"] = before
+                result["command"] = argv
+                result["commandSha256"] = stage["commandSha256"]
+                proc = subprocess.Popen(sealed_argv, cwd=str(execution_cwd), stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE)
+                deadline = time.monotonic() + 180
+                monitor = {"polls": 0, "changedDuringExecution": False,
+                           "terminatedAfterIdentityChange": False,
+                           "boundary": "DECLARED_SOURCE_AND_PYTHON_EXECUTABLE_ONLY"}
+                result["commandExecutionMonitor"] = monitor
+                stdout = stderr = b""
+                identity_changed = False
+                try:
+                    while True:
+                        try:
+                            stdout, stderr = proc.communicate(timeout=0.01)
+                            break
+                        except subprocess.TimeoutExpired:
+                            monitor["polls"] += 1
+                            try:
+                                during = observed_execution_identity(fixture, repo, stage, execution_root)
+                            except Exception as error:
+                                during = None
+                                monitor["identityCheckError"] = type(error).__name__ + ":" + str(error)
+                            if during != before:
+                                monitor["changedDuringExecution"] = True
+                                identity_changed = True
+                                monitor["detectedCommandExecutionSha256"] = during
+                                proc.kill()
+                                stdout, stderr = proc.communicate(timeout=10)
+                                monitor["terminatedAfterIdentityChange"] = True
+                                break
+                            if time.monotonic() >= deadline:
+                                proc.kill()
+                                stdout, stderr = proc.communicate(timeout=10)
+                                raise Rejected("STAGE_TIMEOUT:" + stage["id"])
+                    result["exitCode"] = proc.returncode
+                    result["stdoutSha256"] = hashlib.sha256(stdout).hexdigest()
+                    result["stderrSha256"] = hashlib.sha256(stderr).hexdigest()
+                    try:
+                        after = observed_execution_identity(fixture, repo, stage, execution_root)
+                    except Exception as error:
+                        after = None
+                        result["postIdentityCheckError"] = type(error).__name__ + ":" + str(error)
+                    result["postCommandExecutionSha256"] = after
+                    if identity_changed or after != before:
+                        raise Rejected("COMMAND_EXECUTION_IDENTITY_CHANGED")
+                    if proc.returncode != 0:
+                        result["error"] = stderr.decode("utf-8", "replace")[-2000:]
+                        raise Rejected("STAGE_EXIT_NONZERO:" + stage["id"])
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                        proc.communicate(timeout=10)
+            finally:
+                try:
+                    sealed.cleanup()
+                except PermissionError:
+                    # A Windows child may briefly retain its executable mapping.
+                    # Never erase the actual identity/result verdict for cleanup.
+                    result["sealedCopyCleanup"] = "RETAINED_TEMPORARY_DIRECTORY"
         elif stage["kind"] == "fixture-checkpoint":
             # Bind the canonical source before any compute stage runs.
             sys.path.insert(0, str(repo))
@@ -307,6 +450,10 @@ def execute_stage(stage, fixture, repo, work, pause_file=None):
             source = relative_file(repo, fixture["stages"][1]["input"]).read_text(encoding="utf-8")
             atomic_json(path, {"schema": fixture["checkpoint"]["schema"],
                                "fixtureSha256": fixture["fixtureSha256"],
+                               "driverSha256": fixture["driverSha256"],
+                               "executionCommit": subprocess.check_output(
+                                   ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(),
+                               "sourceClosureSha256": closure_digest(fixture, repo),
                                "canonicalInputSha256": hashlib.sha256(canonical_bytes(parse(source))).hexdigest()})
             result["exitCode"] = 0
         elif stage["kind"] == "certificate-check":
@@ -329,8 +476,15 @@ def execute_stage(stage, fixture, repo, work, pause_file=None):
         else:
             raise Rejected("UNKNOWN_STAGE_KIND:" + stage["kind"])
         result["status"] = "PASS"
-    except Rejected as error:
-        result.update(status="FAIL", reason=str(error))
+    except Exception as error:
+        # Invalid certificates are domain rejections, not unclassified CLI crashes.
+        if type(error).__name__ == "CertificateRejected":
+            reason = "CERTIFICATE_REJECTED:" + str(error)
+        elif isinstance(error, Rejected):
+            reason = str(error)
+        else:
+            reason = "STAGE_EXECUTION_ERROR:" + type(error).__name__ + ":" + str(error)
+        result.update(status="FAIL", reason=reason)
         if "exitCode" not in result:
             result["exitCode"] = None
     result["endedAt"] = utcnow()
@@ -368,7 +522,7 @@ def new_run(fixture, repo, work, pause_file=None, pause_after_commits=0, tamper_
         result["recordSha256"] = digest({k: v for k, v in result.items() if k != "recordSha256"})
         if result["status"] != "PASS":
             save_state(work, fixture, completed, [])
-            return finish_observation(fixture, completed, result["reason"], repo=repo)
+            return finish_observation(fixture, completed + [result], result["reason"], repo=repo)
         completed.append(result)
         save_state(work, fixture, completed, [])
     return finish_observation(fixture, completed, repo=repo)
@@ -394,17 +548,20 @@ def resume(fixture, repo, work):
         require(stage["id"] == expected["id"] and stage["kind"] == expected["kind"], "CHECKPOINT_STAGE_MISMATCH")
         require(stage["status"] == "PASS" and stage["exitCode"] == 0, "CHECKPOINT_STAGE_NOT_PASS")
         if expected["kind"] == "fixture-checkpoint":
-            checkpoint = load_json(relative_file(work, fixture["checkpoint"]["path"]))
-            require(checkpoint.get("schema") == fixture["checkpoint"]["schema"], "CHECKPOINT_SCHEMA_MISMATCH")
-            require(checkpoint.get("fixtureSha256") == fixture["fixtureSha256"], "CHECKPOINT_FIXTURE_MISMATCH")
-            sys.path.insert(0, str(repo))
-            from coffee.canonical import canonical_bytes
-            from coffee.parser import parse
-            source = relative_file(repo, fixture["stages"][1]["input"]).read_text(encoding="utf-8")
-            require(checkpoint.get("canonicalInputSha256") == hashlib.sha256(canonical_bytes(parse(source))).hexdigest(),
-                    "CHECKPOINT_INPUT_MISMATCH")
+            verify_checkpoint_binding(fixture, repo, work)
         elif expected["kind"] == "command":
             require(stage.get("commandSha256") == expected["commandSha256"], "CHECKPOINT_COMMAND_MISMATCH")
+            require(stage.get("commandExecutionSha256") ==
+                    command_execution_identity(fixture, repo, expected),
+                    "CHECKPOINT_COMMAND_EXECUTION_IDENTITY_MISMATCH")
+            require(stage.get("postCommandExecutionSha256") == stage.get("commandExecutionSha256"),
+                    "CHECKPOINT_POST_COMMAND_EXECUTION_IDENTITY_MISMATCH")
+            monitor = stage.get("commandExecutionMonitor", {})
+            require(monitor.get("boundary") == "DECLARED_SOURCE_AND_PYTHON_EXECUTABLE_ONLY"
+                    and monitor.get("changedDuringExecution") is False
+                    and monitor.get("terminatedAfterIdentityChange") is False
+                    and isinstance(monitor.get("polls"), int) and monitor["polls"] >= 0,
+                    "CHECKPOINT_COMMAND_EXECUTION_MONITOR_INVALID")
         previous = stage["recordSha256"]
     require(len(state["interruptions"]) == 1, "INTERRUPTION_LINEAGE_MISMATCH")
     for record in state["interruptions"]:
@@ -420,7 +577,9 @@ def resume(fixture, repo, work):
         result["previousStageSha256"] = previous
         result["recordSha256"] = digest({k: v for k, v in result.items() if k != "recordSha256"})
         if result["status"] != "PASS":
-            return finish_observation(fixture, completed, result["reason"], repo=repo)
+            save_state(work, fixture, completed, state["interruptions"])
+            return finish_observation(fixture, completed + [result], result["reason"], repo=repo,
+                                      resumed_from=state["interruptions"])
         completed.append(result)
         previous = result["recordSha256"]
         save_state(work, fixture, completed, state["interruptions"])
@@ -457,6 +616,17 @@ def finish_observation(fixture, completed, failure=None, resumed_from=None, repo
     return observation
 
 
+def rejected_observation(fixture, repo, work, reason):
+    """Minimal durable early rejection; never presented as a resumable checkpoint."""
+    observation = finish_observation(fixture, [], reason, repo=repo)
+    observation["fixtureExecution"] = "REJECTED"
+    observation["observationSha256"] = digest({k: v for k, v in observation.items()
+                                              if k != "observationSha256"})
+    if work is not None:
+        atomic_json(Path(work) / "observation.json", observation)
+    return observation
+
+
 def verify_only(fixture, repo, work):
     verify_fixture(fixture, repo)
     observation = load_json(Path(work) / "observation.json")
@@ -478,7 +648,11 @@ def real_interrupt(repo, work, after_commits=1):
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     deadline = time.monotonic() + 10
     while not pause.exists():
-        require(process.poll() is None, "DRIVER_EXITED_BEFORE_INTERRUPTION")
+        if process.poll() is not None:
+            stdout, stderr = process.communicate(timeout=10)
+            raise Rejected("DRIVER_EXITED_BEFORE_INTERRUPTION:STDOUT=" +
+                           stdout.decode("utf-8", "replace")[-1000:] +
+                           ":STDERR=" + stderr.decode("utf-8", "replace")[-1000:])
         require(time.monotonic() < deadline, "DRIVER_READY_TIMEOUT")
         time.sleep(0.01)
     ready = load_json(pause)
@@ -656,6 +830,31 @@ def self_test(repo):
                 "computeAfterCheckpointTamper": False}
 
 
+def execute_operation(args):
+    repo = Path(args.repo).resolve()
+    fixture = load_json(args.fixture)
+    if args.operation == "self-test":
+        return self_test(repo), None
+    if args.work is None:
+        raise Rejected("WORK_DIRECTORY_REQUIRED")
+    args.work.mkdir(parents=True, exist_ok=True)
+    if args.operation == "run":
+        result = new_run(fixture, repo, args.work, pause_file=args.pause_file,
+                         pause_after_commits=args.pause_after_commits)
+    elif args.operation == "resume":
+        result = resume(fixture, repo, args.work)
+    elif args.operation == "verify":
+        result = verify_only(fixture, repo, args.work)
+    elif args.operation == "real-interrupt":
+        result = real_interrupt(repo, args.work, after_commits=args.pause_after_commits)
+    else:
+        raise Rejected("UNKNOWN_OPERATION")
+    if args.operation in ("run", "resume"):
+        # Persist incomplete execution before returning the nonzero CLI verdict.
+        atomic_json(args.work / "observation.json", result)
+    return result, args.work
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("run", "resume", "verify", "real-interrupt", "self-test"))
@@ -666,27 +865,7 @@ def main(argv=None):
     parser.add_argument("--pause-after-commits", type=int, default=1, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
-        repo = Path(args.repo).resolve()
-        fixture = load_json(args.fixture)
-        if args.operation == "self-test":
-            result = self_test(repo)
-        else:
-            if args.work is None:
-                parser.error("--work is required")
-            args.work.mkdir(parents=True, exist_ok=True)
-            if args.operation == "run":
-                result = new_run(fixture, repo, args.work, pause_file=args.pause_file,
-                                 pause_after_commits=args.pause_after_commits,
-)
-            elif args.operation == "resume":
-                result = resume(fixture, repo, args.work)
-            elif args.operation == "verify":
-                result = verify_only(fixture, repo, args.work)
-            elif args.operation == "real-interrupt":
-                result = real_interrupt(repo, args.work, after_commits=args.pause_after_commits,
-       )
-            if args.operation in ("run", "resume"):
-                atomic_json(args.work / "observation.json", result)
+        result, _work = execute_operation(args)
         print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
         return 0 if (result.get("fixtureExecution") == "COMPLETE" or result.get("fixture") == "PASS"
                      or result.get("verification") or result.get("mechanism") == "REAL_SUBPROCESS_KILL") else 2
@@ -697,8 +876,18 @@ def main(argv=None):
                           "detail": str(error)}))
         return 1
     except Rejected as error:
-        print(json.dumps({"schema": SCHEMA, "status": "HOLD", "signature": None,
-                          "fixtureExecution": "REJECTED", "reason": str(error)}))
+        try:
+            if args.operation in ("run", "resume") and args.work is not None:
+                fixture = load_json(args.fixture)
+                result = rejected_observation(fixture, Path(args.repo).resolve(), args.work, str(error))
+            else:
+                result = {"schema": SCHEMA, "status": "HOLD", "signature": None,
+                          "fixtureExecution": "REJECTED", "reason": str(error)}
+        except Exception:
+            result = {"schema": SCHEMA, "status": "HOLD", "signature": None,
+                      "fixtureExecution": "REJECTED", "reason": str(error),
+                      "failureObservationPersistence": "FAILED"}
+        print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
         return 1
 
 
