@@ -62,8 +62,8 @@
     },
     {
       "path": "coffee/canonical.py",
-      "sha256": "921d74b73c0d333ba8837d95a8419669acbb17b126d1a24c6c2cf5673be6e647",
-      "bytes": 2080,
+      "sha256": "137406225c07f3d3703b408eabe9504d5eb2a01b33322eb276871c025054b810",
+      "bytes": 2259,
       "license": "Apache-2.0"
     },
     {
@@ -74,8 +74,8 @@
     },
     {
       "path": "coffee/checker.py",
-      "sha256": "6eaa0b711ae19ea837937c9f227dd1b8e40575bc0ab740b2062bb610a7420910",
-      "bytes": 7155,
+      "sha256": "e9d87d99d73c144b013ccf2a1bb5870460e50ea7125e55a47283ad79c3252397",
+      "bytes": 11547,
       "license": "Apache-2.0"
     },
     {
@@ -86,14 +86,14 @@
     },
     {
       "path": "coffee/solver.py",
-      "sha256": "5c8ff7dcda32aed3482d52039718ebad61ff638afe00fa0aa0a4316fc09903a6",
-      "bytes": 4526,
+      "sha256": "b9f77171f713733b3247083b262dfc420f1f364dcf444eeabc625b2166407db1",
+      "bytes": 5270,
       "license": "Apache-2.0"
     },
     {
       "path": "coffee/validate.py",
-      "sha256": "4bc4371ba03d90ea63e604cd96fdad37ca6eb4e0a6c5ce43b4cd060e088a52e7",
-      "bytes": 4235,
+      "sha256": "81b31ec27ee420ed265297336380d5b0e1573eb69250ce6718518827be8bd104",
+      "bytes": 5463,
       "license": "Apache-2.0"
     },
     {
@@ -148,6 +148,6 @@
     }
   ],
   "recipeSha256": "a518e2a2d5443250fdd7aafcd4368add1bb0407b85cb58fb7d7cab70a10a0353",
-  "driverSha256": "9a4dcbcbe8672d382c0e6583784d610d3911d7af8ee1c5602dbdca4dbac8986e",
-  "fixtureSha256": "8ad40f74e35c83c6d866875817953c362b0ace142529a59dc6763d231124fd9f"
+  "driverSha256": "19a9b8a3630d2a305273ae4a7beded01a9a2a77d50037a9f910141b5416f6c6d",
+  "fixtureSha256": "388a65e4475914caf6509ffda0b5b1697e08bfcc8b6bfbb2a9d1d9a4a523f674"
 }

@@ -61,9 +61,18 @@ def atomic_json(path, value):
     os.replace(str(temporary), str(path))
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise Rejected("DUPLICATE_JSON_KEY:" + key)
+        result[key] = value
+    return result
+
+
 def load_json(path):
     with Path(path).open("r", encoding="utf-8") as stream:
-        value = json.load(stream)
+        value = json.load(stream, object_pairs_hook=unique_object)
     if not isinstance(value, dict):
         raise Rejected("JSON_OBJECT_REQUIRED:" + str(path))
     return value
@@ -192,9 +201,15 @@ def verify_fixture(fixture, repo, tamper_fixture=False):
                 and math.isfinite(tolerance) and tolerance >= 0, "BAD_NUMERIC_TOLERANCE")
     except (KeyError, TypeError, ValueError) as error:
         raise Rejected("FIXTURE_MALFORMED:" + type(error).__name__)
+    require(fixture["decisions"], "DECISION_SELECTORS_MISSING")
+    require(isinstance(fixture.get("witnessDigestSelector"), str) and fixture["witnessDigestSelector"],
+            "WITNESS_SELECTOR_MISSING")
     require(fixture.get("source", {}).get("repo") == "szl-holdings/szl-verified-frontier",
             "BAD_SOURCE_REPOSITORY")
     commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    # `source.commit` identifies the historical declared-input baseline. Every
+    # declared byte is still pinned below; the separate executionCommit is the
+    # exact HEAD. A committed fixture cannot contain its own commit hash.
     base = fixture["source"].get("commit")
     require(subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", base, commit]).returncode == 0,
             "SOURCE_NOT_DESCENDED_FROM_BASE_COMMIT")
@@ -324,12 +339,43 @@ def verify_observation(observation, fixture, work, repo=None):
     source = relative_file(repo, fixture["stages"][1]["input"]).read_text(encoding="utf-8")
     try:
         fresh_check = check_certificate(receipt, source)
-    except (CertificateRejected, KeyError, TypeError, ValueError) as error:
+        from coffee.checker import _band_matrix
+        from coffee.canonical import canonical_form, canonical_bytes
+        from coffee.parser import parse
+        tree = parse(source)
+        require(hashlib.sha256(canonical_bytes(tree)).hexdigest() == receipt["inputs_sha256"]["coffee_program"],
+                "CANONICAL_INPUT_BINDING_MISMATCH")
+        independent_values = _band_matrix(canonical_form(tree), receipt["result"]["program"])
+        for key in ("df_hz", "threshold"):
+            require(abs(receipt["result"][key] - independent_values[key]) <= 1e-9,
+                    "INDEPENDENT_GRID_BINDING_MISMATCH:" + key)
+        require(abs(receipt["tolerances"]["band_edge_resolution_hz"] - independent_values["df_hz"] / 2) <= 1e-9,
+                "INDEPENDENT_TOLERANCE_BINDING_MISMATCH")
+    except (CertificateRejected, ArithmeticError, AttributeError, KeyError, TypeError, ValueError) as error:
         raise Rejected("CERTIFICATE_REJECTED:" + str(error))
     require(stages[2].get("certificateCheck") == fresh_check, "CERTIFICATE_CHECK_REPORT_MISMATCH")
     expected_values = {name: pointer(receipt, name) for name in fixture["canonicalOutputSelectors"]}
     expected_decisions = {name: pointer(receipt, name) for name in fixture["decisions"]}
     expected_witnesses = {fixture["witnessDigestSelector"]: pointer(receipt, fixture["witnessDigestSelector"])}
+    # Independent reference values are recomputed, never selected twice from the receipt.
+    independent = {"points": len(independent_values["freqs"]),
+                   "alpha_min_grid": min(independent_values["alphas"]),
+                   "alpha_peak_grid": max(independent_values["alphas"])}
+    for field, claimed in independent.items():
+        actual = pointer(receipt, "/result/" + field)
+        require(isinstance(actual, (int, float)) and not isinstance(actual, bool) and math.isfinite(actual)
+                and abs(actual - claimed) <= max(fixture["numericTolerance"], 1e-6),
+                "INDEPENDENT_NUMERIC_MISMATCH:/result/" + field)
+    require(receipt["result"]["certified"] is (independent_values["band"] is not None),
+            "INDEPENDENT_DECISION_MISMATCH:/result/certified")
+    for key in ("start_hz", "end_hz", "alpha_min", "alpha_peak"):
+        selector = "/result/band/" + key
+        if selector in expected_values:
+            actual = pointer(receipt, selector)
+            expected = independent_values["band"][key]
+            require(isinstance(actual, (int, float)) and not isinstance(actual, bool)
+                    and math.isfinite(actual) and abs(actual - expected) <= max(fixture["numericTolerance"], 1e-9),
+                    "INDEPENDENT_NUMERIC_MISMATCH:" + selector)
     require(set(final.get("values", {})) == set(fixture["canonicalOutputSelectors"]),
             "CANONICAL_OUTPUT_SELECTORS_MISMATCH")
     require(final.get("values") == expected_values, "CANONICAL_VALUES_MISMATCH")
@@ -343,8 +389,7 @@ def verify_observation(observation, fixture, work, repo=None):
         if isinstance(expected, (int, float)) and not isinstance(expected, bool):
             require(isinstance(observed, (int, float)) and not isinstance(observed, bool)
                     and math.isfinite(observed) and math.isfinite(expected), "OUTPUT_NONFINITE:" + name)
-            tolerance = fixture["numericTolerance"]
-            require(abs(observed - expected) <= tolerance, "OUTPUT_TOLERANCE_EXCEEDED:" + name)
+            require(observed == expected, "OUTPUT_RECORD_MISMATCH:" + name)
         else:
             require(observed == expected, "OUTPUT_DECISION_MISMATCH:" + name)
     return True
@@ -535,10 +580,11 @@ def resume(fixture, repo, work):
             "CHECKPOINT_DIGEST_MISMATCH")
     require(state["fixtureSha256"] == fixture["fixtureSha256"], "CHECKPOINT_FIXTURE_MISMATCH")
     completed = state["completed"]
+    require(isinstance(completed, list) and len(completed) < len(fixture["stages"]), "CHECKPOINT_NOT_RESUMABLE")
+    require(isinstance(state.get("interruptions"), list), "CHECKPOINT_INTERRUPTIONS_MALFORMED")
     require([s["id"] for s in completed] == [s["id"] for s in fixture["stages"][:len(completed)]],
             "CHECKPOINT_STAGE_SEQUENCE_MISMATCH")
     previous = None
-    require(isinstance(completed, list) and len(completed) < len(fixture["stages"]), "CHECKPOINT_NOT_RESUMABLE")
     for index, stage in enumerate(completed):
         require(stage["previousStageSha256"] == previous, "CHECKPOINT_LINK_MISMATCH:" + stage["id"])
         record = {k: v for k, v in stage.items() if k != "recordSha256"}
@@ -683,10 +729,31 @@ def self_test(repo):
     with tempfile.TemporaryDirectory(prefix="quartet-replay-test-") as temporary:
         root = Path(temporary)
         tamper_repo = root / "tamper-repo"
-        shutil.copytree(str(repo), str(tamper_repo), ignore=shutil.ignore_patterns(".lake", "__pycache__", "target", "scripts/__pycache__"))
-        subprocess.run(["git", "-C", str(tamper_repo), "config", "core.autocrlf", "false"],
+        # Never copy a linked-worktree .git pointer: it would redirect checkouts
+        # into the real source worktree. The tamper repository is self-contained.
+        shutil.copytree(str(repo), str(tamper_repo), ignore=shutil.ignore_patterns(
+            ".git", ".lake", "__pycache__", "target", "scripts/__pycache__"))
+        for command in (["init", "--initial-branch=fixture-test"],
+                        ["config", "core.autocrlf", "false"],
+                        ["config", "commit.gpgsign", "false"],
+                        ["config", "user.email", "fixture-test@example.invalid"],
+                        ["config", "user.name", "Fixture Test"]):
+            subprocess.run(["git", "-C", str(tamper_repo)] + command,
+                           check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(["git", "-C", str(tamper_repo), "add", "-A"],
                        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        execution_commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+        subprocess.run(["git", "-C", str(tamper_repo), "commit", "-m", "isolated tamper fixture"],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        execution_commit = subprocess.check_output(["git", "-C", str(tamper_repo), "rev-parse", "HEAD"], text=True).strip()
+        tamper_fixture = copy.deepcopy(fixture)
+        tamper_fixture["source"]["commit"] = execution_commit
+        tamper_fixture["fixtureSha256"] = digest({k: v for k, v in tamper_fixture.items() if k != "fixtureSha256"})
+        atomic_json(tamper_repo / "scripts/fixtures/quartet_replay/coffee-fixture-v1.json", tamper_fixture)
+        subprocess.run(["git", "-C", str(tamper_repo), "add", "scripts/fixtures/quartet_replay/coffee-fixture-v1.json"],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(["git", "-C", str(tamper_repo), "commit", "-m", "isolated fixture binding"],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        execution_commit = subprocess.check_output(["git", "-C", str(tamper_repo), "rev-parse", "HEAD"], text=True).strip()
         subprocess.run(["git", "-C", str(tamper_repo), "checkout", "--detach",
                         execution_commit], check=True, stdout=subprocess.PIPE,
                        stderr=subprocess.PIPE)
@@ -696,7 +763,7 @@ def self_test(repo):
         original = source_path.read_bytes()
         source_path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
         try:
-            new_run(fixture, tamper_repo, root / "tampered-input", tamper_fixture=True)
+            new_run(tamper_fixture, tamper_repo, root / "tampered-input", tamper_fixture=True)
         except Rejected as error:
             require(str(error).startswith("INPUT_DIGEST_MISMATCH"), "WRONG_INPUT_TAMPER_REJECTION")
         else:
@@ -869,11 +936,21 @@ def main(argv=None):
         print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
         return 0 if (result.get("fixtureExecution") == "COMPLETE" or result.get("fixture") == "PASS"
                      or result.get("verification") or result.get("mechanism") == "REAL_SUBPROCESS_KILL") else 2
-    except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError,
+    except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError, AttributeError,
             subprocess.SubprocessError) as error:
-        print(json.dumps({"schema": SCHEMA, "status": "HOLD", "signature": None,
-                          "fixtureExecution": "REJECTED", "reason": "EXECUTION_ERROR:" + type(error).__name__,
-                          "detail": str(error)}))
+        reason = "EXECUTION_ERROR:" + type(error).__name__
+        try:
+            if args.operation in ("run", "resume") and args.work is not None:
+                fixture = load_json(args.fixture)
+                result = rejected_observation(fixture, Path(args.repo).resolve(), args.work, reason)
+            else:
+                result = {"schema": SCHEMA, "status": "HOLD", "signature": None,
+                          "fixtureExecution": "REJECTED", "reason": reason}
+        except Exception:
+            result = {"schema": SCHEMA, "status": "HOLD", "signature": None,
+                      "fixtureExecution": "REJECTED", "reason": reason,
+                      "failureObservationPersistence": "FAILED"}
+        print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
         return 1
     except Rejected as error:
         try:

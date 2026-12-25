@@ -119,9 +119,11 @@ def compare(left, right, contract):
     exact = selector_list(contract, "exactSelectors")
     decisions = selector_list(contract, "decisionSelectors")
     witnesses = selector_list(contract, "witnessDigestSelectors")
+    if not decisions or not witnesses:
+        raise Rejected("DECISION_AND_WITNESS_SELECTORS_REQUIRED")
     numeric = contract.get("numericSelectors")
-    if not isinstance(numeric, dict):
-        raise Rejected("BAD_NUMERIC_SELECTORS")
+    if not isinstance(numeric, dict) or not numeric:
+        raise Rejected("NONEMPTY_NUMERIC_SELECTORS_REQUIRED")
     groups = [canonical_input] + exact + decisions + witnesses
     allowed_overlap = {canonical_input} if canonical_input in witnesses else set()
     seen = set()
@@ -153,8 +155,11 @@ def compare(left, right, contract):
             raise Rejected("NONFINITE_TOLERANCE_ARITHMETIC:" + selector)
         if difference > limit:
             raise Rejected("TOLERANCE_EXCEEDED:" + selector)
+    # There is no ranking semantics in this bounded COFFEE receipt. Never report
+    # vacuous equality: even an empty declaration remains explicitly undefined.
     if contract.get("rankings") != []:
         raise Rejected("RANKING_COMPARISON_NOT_DEFINED")
+    rankings_equal = None
     volatile = selector_list(contract, "volatileSelectorsNotCompared")
     if volatile != ["/created_at"]:
         raise Rejected("ONLY_CREATED_AT_MAY_BE_VOLATILE")
@@ -167,7 +172,7 @@ def compare(left, right, contract):
         "rightFullDocumentSha256": hashlib.sha256(canonical(right)).hexdigest(),
         "fullDocumentHashesIncludeVolatileFields": True,
         "exactSelectorsEqual": selectors, "numericSelectors": numeric,
-        "decisionsEqual": True, "rankingsEqual": True, "witnessDigestsEqual": True,
+        "decisionsEqual": True, "rankingsEqual": rankings_equal, "witnessDigestsEqual": True,
         "leftToolchain": left["toolchain"], "rightToolchain": right["toolchain"],
         "toolchainExactEqual": json_exact_equal(left["toolchain"], right["toolchain"]),
         "volatileSelectorsNotCompared": volatile,
@@ -192,14 +197,13 @@ def main():
         result = compare(load(args.left), load(args.right), load(args.contract))
         result["result"] = "WITHIN_DECLARED_TOLERANCES"
         data = json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
-        if args.out:
-            Path(args.out).write_text(data, encoding="utf-8", newline="\n")
     except Rejected as error:
         result = rejection(str(error))
     except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError, AttributeError) as error:
         result = rejection("MALFORMED_INPUT_OR_OUTPUT:" + type(error).__name__)
-    if result["result"] == "REJECTED":
-        data = json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
+    data = json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
+    if args.out:
+        Path(args.out).write_text(data, encoding="utf-8", newline="\n")
     print(data, end="")
     return 0 if result["result"] == "WITHIN_DECLARED_TOLERANCES" else 1
 

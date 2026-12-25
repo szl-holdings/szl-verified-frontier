@@ -21,15 +21,18 @@ class FixtureExecutionTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="quartet-fixture-regression-")
         self.repo = Path(self.temporary.name) / "repo"
         shutil.copytree(ROOT, self.repo, ignore=shutil.ignore_patterns(
-            ".lake", "target", "__pycache__", "node_modules"))
+            ".git", ".lake", "target", "__pycache__", "node_modules"))
+        self.run_git("init", "--initial-branch=fixture-test")
         self.run_git("config", "user.email", "fixture-test@example.invalid")
         self.run_git("config", "user.name", "Fixture Test")
         self.run_git("config", "core.autocrlf", "false")
-        (self.repo / ".git/refs/heads/replay-fixture-experiment").write_text(
-            self.run_git("rev-parse", "HEAD") + "\n")
-        attributes = self.repo / ".gitattributes"
-        attributes.write_bytes(attributes.read_bytes() +
-            b"\n# Replay tests bind exact LF source bytes on every platform.\ncoffee/*.py text eol=lf\npython/szl_verified_frontier/*.py text eol=lf\nscripts/quartet_replay_fixture.py text eol=lf\nscripts/fixtures/quartet_replay/*.json text eol=lf\ndocs/quartet-replay*.json text eol=lf\n")
+        self.run_git("config", "commit.gpgsign", "false")
+        self.run_git("config", "tag.gpgsign", "false")
+        # Create a self-contained checkout, not a copy of linked-worktree internals.
+        self.run_git("add", "-A")
+        self.run_git("commit", "-m", "isolated fixture source baseline")
+        # All current source bytes, including the new LF attributes, are committed
+        # only inside this temporary repository before computing bindings.
         self.rebind()
 
     def tearDown(self):
@@ -45,14 +48,16 @@ class FixtureExecutionTests(unittest.TestCase):
             source = self.repo / declared["path"]
             declared["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
             declared["bytes"] = source.stat().st_size
+        fixture["source"]["commit"] = self.run_git("rev-parse", "HEAD")
         fixture["driverSha256"] = hashlib.sha256(
             (self.repo / "scripts/quartet_replay_fixture.py").read_bytes()).hexdigest()
         fixture["fixtureSha256"] = replay.digest(
             {k: v for k, v in fixture.items() if k != "fixtureSha256"})
         replay.atomic_json(path, fixture)
+        # Only `path` is inside the temporary repository; ROOT is never staged.
         self.run_git("add", "-A")
-        self.run_git("add", str(path.relative_to(self.repo)))
-        self.run_git("commit", "-m", "temporary fixture test mutation")
+        if subprocess.run(["git", "-C", str(self.repo), "diff", "--cached", "--quiet"]).returncode:
+            self.run_git("commit", "-m", "temporary fixture test mutation")
         return fixture
 
     def test_early_checkpoint_rejection_persists_minimal_hold(self):
@@ -215,6 +220,22 @@ sys.exit(driver.main(["run", "--repo", str(repo), "--work", sys.argv[3]]))
         self.assertEqual(observation["failures"], ["COMMAND_EXECUTION_IDENTITY_CHANGED"])
         self.assertEqual(observation["stages"][-1]["status"], "FAIL")
         self.assertEqual(len(json.loads((work / "state.json").read_text())["completed"]), 1)
+
+    def test_duplicate_keys_and_malformed_resume_fail_closed(self):
+        duplicate = Path(self.temporary.name) / "duplicate.json"
+        duplicate.write_text('{"schema":"szl.quartet.replay-fixture.v1","schema":"bad"}')
+        with self.assertRaisesRegex(replay.Rejected, "DUPLICATE_JSON_KEY"):
+            replay.load_json(duplicate)
+        work = Path(self.temporary.name) / "malformed-resume"
+        self.assertEqual(self.invoke("real-interrupt", work), 0)
+        state = replay.load_json(work / "state.json")
+        state["completed"] = {}
+        state["stateSha256"] = replay.digest({k: v for k, v in state.items() if k != "stateSha256"})
+        replay.atomic_json(work / "state.json", state)
+        self.assertEqual(self.invoke("resume", work), 1)
+        observation = replay.load_json(work / "observation.json")
+        self.assertEqual(observation["fixtureExecution"], "REJECTED")
+        self.assertEqual(observation["failures"], ["CHECKPOINT_NOT_RESUMABLE"])
 
     def test_declared_source_closure_contains_actual_jcs_dependency(self):
         fixture = json.loads((ROOT / "scripts/fixtures/quartet_replay/coffee-fixture-v1.json").read_text())

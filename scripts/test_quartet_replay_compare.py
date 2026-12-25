@@ -3,6 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 
 from quartet_replay_compare import Rejected, compare, json_exact_equal, load
@@ -34,15 +36,16 @@ class ComparisonTests(unittest.TestCase):
             with self.assertRaisesRegex(Rejected, reason):
                 compare(left, right, contract or self.contract)
 
-    def test_real_windows_wsl_receipts(self):
-        root = Path(__file__).resolve().parents[2]
-        left = root / "replay-evidence/exact-coffee-receipt.json"
-        right = Path("C:/Users/steph/SZL/replay-6252fde/coffee-receipt.json")
-        if not left.is_file() or not right.is_file():
-            self.skipTest("external replay receipts unavailable")
-        result = compare(json.loads(left.read_text()), json.loads(right.read_text()), self.contract)
+    def test_reproducible_fixture_and_ranking_not_vacuous(self):
+        other = json.loads(json.dumps(self.receipt))
+        other["created_at"] = "2027-01-01T00:00:00Z"
+        result = compare(self.receipt, other, self.contract)
         self.assertEqual(result["status"], "HOLD")
-        self.assertEqual(result["witnessDigestsEqual"], True)
+        self.assertIs(result["witnessDigestsEqual"], True)
+        self.assertIsNone(result["rankingsEqual"])
+        contract = dict(self.contract)
+        contract["rankings"] = ["/result/alpha_peak_grid"]
+        self.check(self.receipt, other, contract, reason="RANKING_COMPARISON_NOT_DEFINED")
 
     def test_one_ulp_difference_within_candidate(self):
         other = copy.deepcopy(self.receipt)
@@ -96,7 +99,7 @@ class ComparisonTests(unittest.TestCase):
                              ("numericSelectors", []), ("requiredMetadataEquality", "schema")]:
             contract = copy.deepcopy(self.contract)
             contract[field] = value
-            self.check(self.receipt, self.receipt, contract, "DUPLICATE_SELECTOR|BAD_NUMERIC_SELECTORS|BAD_SELECTOR_LIST")
+            self.check(self.receipt, self.receipt, contract, "DUPLICATE_SELECTOR|NONEMPTY_NUMERIC_SELECTORS_REQUIRED|BAD_SELECTOR_LIST")
 
     def test_selector_overlap_rejected_and_witness_alias_deduplicated(self):
         contract = copy.deepcopy(self.contract)
@@ -140,6 +143,29 @@ class ComparisonTests(unittest.TestCase):
         contract = copy.deepcopy(self.contract)
         contract["numericSelectors"]["/result/alpha_min_grid"] = {"absolute": 1e308, "relative": 1.0}
         self.check(self.receipt, self.receipt, contract, "NONFINITE_TOLERANCE_ARITHMETIC")
+
+
+    def test_empty_claims_rejected_and_rejection_is_durable(self):
+        for field in ("decisionSelectors", "witnessDigestSelectors"):
+            contract = json.loads(json.dumps(self.contract))
+            contract[field] = []
+            self.check(self.receipt, self.receipt, contract,
+                       reason="DECISION_AND_WITNESS_SELECTORS_REQUIRED")
+        contract = json.loads(json.dumps(self.contract))
+        contract["numericSelectors"] = {}
+        self.check(self.receipt, self.receipt, contract,
+                   reason="NONEMPTY_NUMERIC_SELECTORS_REQUIRED")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, value in (("left.json", self.receipt), ("right.json", self.receipt),
+                                ("contract.json", contract)):
+                (root / name).write_text(json.dumps(value), encoding="utf-8")
+            output = root / "rejection.json"
+            result = subprocess.run([sys.executable, "-S", str(Path(__file__).with_name("quartet_replay_compare.py")),
+                                     str(root / "left.json"), str(root / "right.json"),
+                                     "--contract", str(root / "contract.json"), "--out", str(output)])
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(output.read_text())["result"], "REJECTED")
 
 
 if __name__ == "__main__":
