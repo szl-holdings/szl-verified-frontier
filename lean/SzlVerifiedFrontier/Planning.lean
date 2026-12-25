@@ -70,12 +70,19 @@ private theorem coupled : Transport coin flipped Bool.not := by
 example : value flipped true 2 true = value coin true 2 false :=
   value_transport coupled true 2 false
 
-example : value coin true 2 false = 7 / 2 := by decide
+example : value coin true 2 false = 7 / 2 := by decide +kernel
+
+example : Minimum flipped 2 true 0 := by
+  apply (minimum_transport coupled 2 false 0).mpr
+  constructor
+  · exact ⟨false, by decide +kernel⟩
+  · intro j
+    cases j <;> decide +kernel
 
 -- Keeping the original terminal cost breaks the coordinate change.
 private def stale : System Bool Bool Bool := { flipped with terminal := coin.terminal }
 
-example : value stale false 1 true ≠ value coin false 1 false := by decide
+example : value stale false 1 true ≠ value coin false 1 false := by decide +kernel
 
 example : ¬ Transport coin stale Bool.not := by
   intro h
