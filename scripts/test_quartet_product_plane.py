@@ -15,7 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from product.read_model import build_read_model, sign_read_model, verify_read_model  # noqa: E402
+from product.read_model import build_read_model, sign_read_model, verify_read_model, source_identity  # noqa: E402
+from product.evidence import load_product_evidence, verify_detached_signature  # noqa: E402
 from product.server import ProductState, make_handler  # noqa: E402
 from quartet_receipts.key_registry import (  # noqa: E402
     SCHEMA, check_private_key_custody, validate_registry)
@@ -242,6 +243,53 @@ class ProvMappingTests(unittest.TestCase):
         self.assertIn("PRODUCER_AND_VERIFIER_NOT_SEPARATE", result["holds"])
         self.assertIn("DELEGATION_LABEL_IS_NOT_PERMISSION", result["holds"])
         self.assertFalse(result["delegation_is_permission"])
+
+
+
+
+class CommittedEvidenceTests(unittest.TestCase):
+    def test_server_verifies_detached_signature_and_registers_production_key(self):
+        port = ApiTests.start(self)
+        code, body, _ = ApiTests.get(self, port, "/v1/read-model")
+        self.assertEqual(code, 200)
+        model = json.loads(body)
+        replay = next(g for g in model["gates"] if g["id"] == "clean_machine_replay")
+        key = next(g for g in model["gates"] if g["id"] == "production_signing_key")
+        self.assertTrue(replay["evidence"]["detached_signature_verified"])
+        binding = replay["evidence"]["commit_binding"]
+        if binding["applies"]:
+            self.assertEqual(replay["status"], "PASS", replay)
+            self.assertIn(binding["reason"], {"EXACT_SOURCE_COMMIT", "EVIDENCE_ONLY_DESCENDANT"})
+        else:
+            self.assertEqual(replay["status"], "HOLD", replay)
+            self.assertIn("REPLAY_OBSERVATION_STALE", replay["reasons"])
+        self.assertFalse(replay["evidence"]["second_environment_recorded"])
+        self.assertEqual(key["status"], "PASS", key)
+        self.assertNotEqual(model["overall"]["status"], "PASS")
+        self.assertIsNone(model["signature"])
+
+    def test_tampered_observation_does_not_pass(self):
+        obs = (ROOT / "receipts/quartet/clean-replay-observation-forever-home.json").read_bytes()
+        sig = json.loads((ROOT / "receipts/quartet/clean-replay-observation-forever-home.signature.json").read_text())
+        registry = json.loads((ROOT / "registry/quartet-key-registry.json").read_text())
+        ok, reason = verify_detached_signature(obs, sig, registry)
+        self.assertTrue(ok, reason)
+        ok, reason = verify_detached_signature(obs + b" ", sig, registry)
+        self.assertFalse(ok)
+        bad = dict(sig)
+        bad["signature_b64url"] = "A" * len(sig["signature_b64url"])
+        ok, reason = verify_detached_signature(obs, bad, registry)
+        self.assertFalse(ok)
+        self.assertEqual(reason, "SIGNATURE_INVALID")
+
+    def test_unrelated_served_commit_does_not_pass(self):
+        served = source_identity(ROOT)["commit"]
+        observation, registry = load_product_evidence(ROOT, served)
+        self.assertTrue(observation["detached_signature_verified"])
+        self.assertEqual(registry["status"], "PRODUCTION_KEY_REGISTERED")
+        stale = load_product_evidence(ROOT, "0" * 40)[0]
+        self.assertNotEqual(stale.get("verdict"), "PASS")
+        self.assertFalse(stale["commit_binding"]["applies"])
 
 
 if __name__ == "__main__":
