@@ -151,6 +151,7 @@ def replay_gate(source_commit, observation: dict | None) -> dict:
 
 def build_read_model(repo: Path, *, replay_observation: dict | None = None,
                      key_registry_status: dict | None = None,
+                     deployment: dict | None = None,
                      now: dt.datetime | None = None) -> dict:
     repo = Path(repo)
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -160,10 +161,18 @@ def build_read_model(repo: Path, *, replay_observation: dict | None = None,
 
     gates = [replay_gate(source["commit"], replay_observation)]
 
-    product_status = "HOLD" if (repo / "product" / "server.py").is_file() else "NOT_READY"
-    gates.append(_gate("product_plane", 69, product_status,
-                       ["PRODUCT_PLANE_IMPLEMENTED_NOT_DEPLOYED_READINESS_FOLLOWS_SIGNED_BACKEND_STATE"]
-                       if product_status == "HOLD" else ["PRODUCT_PLANE_ABSENT"]))
+    if not (repo / "product" / "server.py").is_file():
+        gates.append(_gate("product_plane", 69, "NOT_READY", ["PRODUCT_PLANE_ABSENT"]))
+    elif isinstance(deployment, dict) and deployment.get("status") == "PASS":
+        gates.append(_gate("product_plane", 69, "PASS", [],
+                           {"url": deployment.get("url"),
+                            "deployed_commit": deployment.get("deployed_commit"),
+                            "record_sha256": deployment.get("record_sha256")}))
+    else:
+        reasons = ["PRODUCT_PLANE_IMPLEMENTED_NOT_DEPLOYED_READINESS_FOLLOWS_SIGNED_BACKEND_STATE"]
+        if isinstance(deployment, dict):
+            reasons += [r for r in deployment.get("reasons", []) if isinstance(r, str)]
+        gates.append(_gate("product_plane", 69, "HOLD", reasons))
 
     if key_registry_status is None:
         kr = {"status": "NOT_READY", "reasons": ["PRODUCTION_KEY_REGISTRY_NOT_SUPPLIED"]}

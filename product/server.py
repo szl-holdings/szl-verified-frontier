@@ -30,7 +30,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from product.read_model import build_read_model, sign_read_model, source_identity  # noqa: E402
-from product.evidence import load_product_evidence  # noqa: E402
+from product.evidence import load_deployment_record, load_product_evidence  # noqa: E402
 
 UI_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 MAX_EVENTS = 500
@@ -66,6 +66,7 @@ class ProductState:
                  window: float = 60.0, max_inflight: int = 16,
                  signer=None, replay_observation: dict | None = None,
                  key_registry_status: dict | None = None,
+                 deployment: dict | None = None,
                  load_committed_evidence: bool = True):
         self.repo = Path(repo)
         self.token = token
@@ -75,21 +76,27 @@ class ProductState:
         self.load_committed_evidence = load_committed_evidence
         self.replay_observation = replay_observation
         self.key_registry_status = key_registry_status
+        self.deployment = deployment
         self.events: deque = deque(maxlen=MAX_EVENTS)
         self.events_lock = threading.Lock()
 
     def read_model(self) -> dict:
         replay_observation = self.replay_observation
         key_registry_status = self.key_registry_status
-        if self.load_committed_evidence and (replay_observation is None or key_registry_status is None):
+        deployment = self.deployment
+        if self.load_committed_evidence and (replay_observation is None or key_registry_status is None
+                                             or deployment is None):
             served = source_identity(self.repo)["commit"]
             loaded_obs, loaded_registry = load_product_evidence(self.repo, served)
             if replay_observation is None:
                 replay_observation = loaded_obs
             if key_registry_status is None:
                 key_registry_status = loaded_registry
+            if deployment is None:
+                deployment = load_deployment_record(self.repo, served)
         model = build_read_model(self.repo, replay_observation=replay_observation,
-                                 key_registry_status=key_registry_status)
+                                 key_registry_status=key_registry_status,
+                                 deployment=deployment)
         if isinstance(replay_observation, dict):
             gate = next((g for g in model["gates"] if g["id"] == "clean_machine_replay"), None)
             if gate is not None:
@@ -100,6 +107,7 @@ class ProductState:
                 evidence["observation_source_commit"] = replay_observation.get(
                     "observation_source_commit", replay_observation.get("source_commit"))
                 evidence["second_environment_recorded"] = replay_observation.get("second_environment_recorded")
+                evidence["second_environment"] = replay_observation.get("second_environment")
                 gate["evidence"] = evidence
         if self.signer is not None:
             model = sign_read_model(model, *self.signer)

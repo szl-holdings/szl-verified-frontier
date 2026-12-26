@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from product.read_model import build_read_model, sign_read_model, verify_read_model, source_identity  # noqa: E402
-from product.evidence import load_product_evidence, verify_detached_signature  # noqa: E402
+from product.evidence import (  # noqa: E402
+    COFFEE_PRIMARY, COFFEE_SECOND, COMPARISON, DEPLOYMENT, DEPLOYMENT_DOMAIN, DEPLOYMENT_SIGNATURE,
+    DOMAIN, REGISTRY, SECOND_OBSERVATION, SECOND_SIGNATURE, evaluate_second_environment,
+    load_deployment_record, load_product_evidence, verify_detached_signature)
 from product.server import ProductState, make_handler  # noqa: E402
 from quartet_receipts.key_registry import (  # noqa: E402
     SCHEMA, check_private_key_custody, validate_registry)
@@ -257,13 +260,19 @@ class CommittedEvidenceTests(unittest.TestCase):
         key = next(g for g in model["gates"] if g["id"] == "production_signing_key")
         self.assertTrue(replay["evidence"]["detached_signature_verified"])
         binding = replay["evidence"]["commit_binding"]
-        if binding["applies"]:
+        if binding["applies"] and replay["evidence"]["second_environment_recorded"]:
             self.assertEqual(replay["status"], "PASS", replay)
             self.assertIn(binding["reason"], {"EXACT_SOURCE_COMMIT", "EVIDENCE_ONLY_DESCENDANT"})
+        elif binding["applies"]:
+            self.assertEqual(replay["status"], "HOLD", replay)
         else:
             self.assertEqual(replay["status"], "HOLD", replay)
             self.assertIn("REPLAY_OBSERVATION_STALE", replay["reasons"])
-        self.assertFalse(replay["evidence"]["second_environment_recorded"])
+        second = replay["evidence"]["second_environment_recorded"]
+        self.assertEqual(second, (ROOT / SECOND_OBSERVATION).exists() and second)
+        if binding["applies"] and not second:
+            self.assertEqual(replay["status"], "HOLD", replay)
+            self.assertIn("SECOND_ENVIRONMENT_NOT_RECORDED", replay["reasons"])
         self.assertEqual(key["status"], "PASS", key)
         self.assertNotEqual(model["overall"]["status"], "PASS")
         self.assertIsNone(model["signature"])
@@ -290,6 +299,132 @@ class CommittedEvidenceTests(unittest.TestCase):
         stale = load_product_evidence(ROOT, "0" * 40)[0]
         self.assertNotEqual(stale.get("verdict"), "PASS")
         self.assertFalse(stale["commit_binding"]["applies"])
+
+
+def detached(priv, data: bytes, domain: bytes, source_commit=None):
+    import hashlib
+    raw = priv.sign(domain + bytes([0]) + data)
+    return {
+        "schema": "szl.quartet.replay-observation-signature.v1",
+        "algorithm": "Ed25519",
+        "domain": domain.decode("ascii"),
+        "key_id": key_id_for_private(priv),
+        "observation_sha256": hashlib.sha256(data).hexdigest(),
+        "observation_bytes": len(data),
+        "signature_b64url": base64.urlsafe_b64encode(raw).decode().rstrip("="),
+        "signed_at": "2026-06-01T00:00:00Z",
+        "source_commit": source_commit,
+    }
+
+
+class SecondEnvironmentAndDeploymentTests(unittest.TestCase):
+    COMMIT = "a" * 40
+
+    def observation(self, host, coffee_sha):
+        return {
+            "schema": "szl.quartet.clean-replay-observation.v1",
+            "source_commit": self.COMMIT,
+            "checkout_clean_before": True,
+            "checkout_clean_after": True,
+            "hold_reasons": ["OWNER_SIGNER_UNAVAILABLE", "OBSERVATION_UNSIGNED"],
+            "environment": {"hostname_sha256": host, "platform": "p-" + host},
+            "steps": [{"id": "python-suite", "status": "PASS", "exit_code": 0}],
+            "coffee_receipt_sha256": coffee_sha,
+            "verdict": "HOLD",
+        }
+
+    def build(self, tmp: Path, *, second_host="h2", coffee_b_extra=None, sign_second=True):
+        import hashlib
+        priv, _ = generate_keypair()
+        self.priv = priv
+        registry = {"schema": SCHEMA, "keys": [public_entry(priv)]}
+        (tmp / "registry").mkdir(parents=True, exist_ok=True)
+        (tmp / "receipts/quartet").mkdir(parents=True, exist_ok=True)
+        (tmp / REGISTRY).write_text(json.dumps(registry))
+        coffee_a = json.dumps({"created_at": "x", "alpha": 1}).encode()
+        coffee_b_doc = {"created_at": "y", "alpha": 1}
+        coffee_b_doc.update(coffee_b_extra or {})
+        coffee_b = json.dumps(coffee_b_doc).encode()
+        (tmp / COFFEE_PRIMARY).write_bytes(coffee_a)
+        (tmp / COFFEE_SECOND).write_bytes(coffee_b)
+        sa, sb = hashlib.sha256(coffee_a).hexdigest(), hashlib.sha256(coffee_b).hexdigest()
+        primary = self.observation("h1", sa)
+        second_bytes = json.dumps(self.observation(second_host, sb)).encode()
+        (tmp / SECOND_OBSERVATION).write_bytes(second_bytes)
+        if sign_second:
+            (tmp / SECOND_SIGNATURE).write_text(json.dumps(detached(priv, second_bytes, DOMAIN, self.COMMIT)))
+        (tmp / COMPARISON).write_text(json.dumps({
+            "schema": "szl.quartet.clean-replay-comparison.v1", "source_commit": self.COMMIT,
+            "agreement": True, "environments_distinct": True,
+            "coffee_receipt_sha256": {"a": sa, "b": sb}}))
+        return primary, registry
+
+    def test_signed_distinct_agreeing_second_environment_is_recorded(self):
+        with tempfile.TemporaryDirectory() as d:
+            primary, registry = self.build(Path(d))
+            result = evaluate_second_environment(Path(d), primary, registry)
+            self.assertTrue(result["recorded"], result)
+
+    def test_same_host_is_not_independent(self):
+        with tempfile.TemporaryDirectory() as d:
+            primary, registry = self.build(Path(d), second_host="h1")
+            result = evaluate_second_environment(Path(d), primary, registry)
+            self.assertFalse(result["recorded"])
+            self.assertIn("ENVIRONMENTS_NOT_DISTINCT", result["reasons"])
+
+    def test_unsigned_or_tampered_second_environment_is_not_recorded(self):
+        with tempfile.TemporaryDirectory() as d:
+            primary, registry = self.build(Path(d), sign_second=False)
+            self.assertIn("SECOND_SIGNATURE_ABSENT",
+                          evaluate_second_environment(Path(d), primary, registry)["reasons"])
+        with tempfile.TemporaryDirectory() as d:
+            primary, registry = self.build(Path(d))
+            path = Path(d) / SECOND_OBSERVATION
+            path.write_bytes(path.read_bytes() + b" ")
+            result = evaluate_second_environment(Path(d), primary, registry)
+            self.assertFalse(result["recorded"])
+
+    def test_coffee_content_divergence_is_not_hidden(self):
+        with tempfile.TemporaryDirectory() as d:
+            primary, registry = self.build(Path(d), coffee_b_extra={"alpha": 2})
+            result = evaluate_second_environment(Path(d), primary, registry)
+            self.assertIn("COFFEE_CONTENT_MISMATCH", result["reasons"])
+
+    def deployment(self, tmp: Path, checks_ok=True, url="https://example.invalid/"):
+        record = {"schema": "szl.quartet.product-plane-deployment.v1", "issue": 69,
+                  "url": url, "deployed_commit": self.COMMIT,
+                  "checks": {n: {"status": "PASS" if checks_ok else "FAIL"}
+                             for n in ("healthz", "root_ui", "read_model", "edge_render")}}
+        data = json.dumps(record).encode()
+        (tmp / DEPLOYMENT).write_bytes(data)
+        (tmp / DEPLOYMENT_SIGNATURE).write_text(json.dumps(detached(self.priv, data, DEPLOYMENT_DOMAIN)))
+
+    def test_deployment_record_gates_product_plane(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            self.build(tmp)
+            self.assertIsNone(load_deployment_record(tmp, self.COMMIT))
+            self.deployment(tmp)
+            self.assertEqual(load_deployment_record(tmp, self.COMMIT)["status"], "PASS")
+            self.assertEqual(load_deployment_record(tmp, "b" * 40)["status"], "HOLD")
+            model = build_read_model(ROOT, deployment=load_deployment_record(tmp, self.COMMIT))
+            gate = next(g for g in model["gates"] if g["id"] == "product_plane")
+            self.assertEqual(gate["status"], "PASS")
+
+    def test_failed_check_or_bad_signature_holds_deployment(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            self.build(tmp)
+            self.deployment(tmp, checks_ok=False)
+            res = load_deployment_record(tmp, self.COMMIT)
+            self.assertEqual(res["status"], "HOLD")
+            self.assertIn("DEPLOYMENT_CHECK_NOT_PASS:edge_render", res["reasons"])
+            self.deployment(tmp)
+            (tmp / DEPLOYMENT).write_bytes((tmp / DEPLOYMENT).read_bytes() + b" ")
+            self.assertEqual(load_deployment_record(tmp, self.COMMIT)["status"], "HOLD")
+            model = build_read_model(ROOT, deployment=load_deployment_record(tmp, self.COMMIT))
+            gate = next(g for g in model["gates"] if g["id"] == "product_plane")
+            self.assertEqual(gate["status"], "HOLD")
 
 
 if __name__ == "__main__":
