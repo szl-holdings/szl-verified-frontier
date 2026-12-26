@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SZL Quartet status</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1.5rem; max-width: 60rem; color: #111; background: #fff; }
+  h1 { font-size: 1.5rem; }
+  .status { display: inline-block; padding: 0.1rem 0.5rem; border: 2px solid #333; border-radius: 4px; font-weight: 700; }
+  .PASS { border-style: solid; }
+  .HOLD { border-style: dashed; }
+  .UNKNOWN { border-style: dotted; }
+  .NOT_READY { border-style: double; border-width: 4px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 0.5rem; }
+  th, td { border: 1px solid #999; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  code, pre { font-family: ui-monospace, monospace; white-space: pre-wrap; }
+  .muted { color: #444; }
+  :focus { outline: 3px solid #005fcc; }
+</style>
+</head>
+<body>
+<a href="#main">Skip to status</a>
+<header><h1>SZL Quartet status</h1>
+<p class="muted">This page renders only the backend read model. It never shows readiness beyond that signed or unsigned backend state.</p></header>
+<main id="main">
+<p id="live" role="status" aria-live="polite">Loading read model…</p>
+<section aria-labelledby="overall-h" id="overall" hidden>
+  <h2 id="overall-h">Overall</h2>
+  <p><span id="overall-status" class="status"></span> <span id="overall-reasons"></span></p>
+  <p>Source commit: <code id="source-commit"></code> · dirty: <code id="source-dirty"></code></p>
+  <p>Read model: <code id="schema"></code> · signature: <code id="signature"></code> · generated <code id="generated"></code></p>
+</section>
+<section aria-labelledby="gates-h" id="gates-section" hidden>
+  <h2 id="gates-h">Gates</h2>
+  <table><thead><tr><th scope="col">Gate</th><th scope="col">Issue</th><th scope="col">Status</th><th scope="col">Reasons</th></tr></thead>
+  <tbody id="gates"></tbody></table>
+</section>
+<section aria-labelledby="roles-h" id="roles-section" hidden>
+  <h2 id="roles-h">Roles</h2><ul id="roles"></ul>
+</section>
+<section aria-labelledby="replay-h" id="replay-section" hidden>
+  <h2 id="replay-h">Replay commands</h2>
+  <pre id="replay"></pre>
+  <button type="button" id="copy">Copy replay commands</button>
+</section>
+<section aria-labelledby="empty-h" id="empty" hidden><h2 id="empty-h">No read model</h2><p>The backend returned an empty read model.</p></section>
+</main>
+<script>
+(function () {
+  var live = document.getElementById('live');
+  var allowed = {PASS: 1, HOLD: 1, UNKNOWN: 1, NOT_READY: 1};
+  function label(s) { return allowed[s] ? s : 'UNKNOWN'; }
+  function setStatus(el, s) { var v = label(s); el.textContent = v.replace('_', ' '); el.className = 'status ' + v; }
+  function text(id, v) { document.getElementById(id).textContent = v == null ? 'UNKNOWN' : String(v); }
+  fetch('/v1/read-model', {cache: 'no-store', headers: {'Accept': 'application/json'}})
+    .then(function (r) {
+      if (r.status === 401) { throw new Error('UNAUTHORIZED: this API requires a bearer token'); }
+      if (!r.ok) { throw new Error('READ_MODEL_HTTP_' + r.status); }
+      return r.json();
+    })
+    .then(function (m) {
+      if (!m || !m.schema) { live.textContent = 'Empty response.'; document.getElementById('empty').hidden = false; return; }
+      if (m.schema !== 'szl.quartet.read-model.v1') { throw new Error('READ_MODEL_SCHEMA_MISMATCH'); }
+      live.textContent = 'Read model loaded.';
+      document.getElementById('overall').hidden = false;
+      setStatus(document.getElementById('overall-status'), m.overall && m.overall.status);
+      text('overall-reasons', ((m.overall && m.overall.reasons) || []).join('; '));
+      text('source-commit', m.source && m.source.commit);
+      text('source-dirty', m.source && m.source.dirty);
+      text('schema', m.schema);
+      text('signature', m.signature_status);
+      text('generated', m.generated_at);
+      var tb = document.getElementById('gates');
+      (m.gates || []).forEach(function (g) {
+        var tr = document.createElement('tr');
+        [g.id, g.issue == null ? '' : '#' + g.issue].forEach(function (v) {
+          var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+        });
+        var st = document.createElement('td'); var span = document.createElement('span'); setStatus(span, g.status); st.appendChild(span); tr.appendChild(st);
+        var rs = document.createElement('td'); rs.textContent = (g.reasons || []).join('; '); tr.appendChild(rs);
+        tb.appendChild(tr);
+      });
+      document.getElementById('gates-section').hidden = false;
+      var ul = document.getElementById('roles');
+      (m.roles || []).forEach(function (r) { var li = document.createElement('li'); li.textContent = r.role + ': ' + r.action; ul.appendChild(li); });
+      document.getElementById('roles-section').hidden = false;
+      var cmds = (m.replay_commands || []).join('\n');
+      text('replay', cmds);
+      document.getElementById('replay-section').hidden = false;
+      document.getElementById('copy').addEventListener('click', function () {
+        if (navigator.clipboard) { navigator.clipboard.writeText(cmds).then(function () { live.textContent = 'Replay commands copied.'; }); }
+      });
+    })
+    .catch(function (e) { live.textContent = 'Error: ' + e.message; });
+})();
+</script>
+</body>
+</html>

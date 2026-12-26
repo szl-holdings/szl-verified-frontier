@@ -115,15 +115,15 @@ sources:
     organization: World Wide Web Consortium
     artifact: "PROV-DM: The PROV Data Model (W3C Recommendation)"
     url: https://www.w3.org/TR/prov-dm/
-    revision: "NOT_READ this pass: w3.org refused automated access on 2026-12-22; recorded as an access-blocked source, not studied"
-    license: "W3C document license (stated by W3C; page not read this pass)"
+    revision: "Earlier blocked read preserved: NOT_READ on 2026-12-22 because w3.org refused automated access. Later read on 2026-12-26: W3C Recommendation 30 April 2013, https://www.w3.org/TR/2013/REC-prov-dm-20130430/ HTTP 200 sha256 5c925c21bc96c285b25017c3b90d82cf74251d07713b71fcb81ca60f873c9e88; PROV-CONSTRAINTS REC 30 April 2013 HTTP 200 sha256 0e65d02339347af6f6e5744cb69a99cf56430e8fd9dd904ac476541634361287. See docs/STUDY_w3c_prov_dm.md."
+    license: "W3C document; retrieved pages state W3C liability, trademark and document use rules apply"
     problem_solved: "Interchangeable provenance records for entities, activities, and agents"
     mechanism: "Entity/Activity/Agent with generation, usage, derivation, attribution, delegation"
-    evidence_standard: "n/a this pass"
-    failure_mode: "n/a this pass"
-    transferable_principle: "NONE ADOPTED THIS PASS - this entry is deliberately empty of adopted principles because the source was not read"
-    szl_adaptation: "Owed: a human-readable read from an allowed reader before any PROV principle is claimed. The receipt schema's actor/delegation fields anticipate but do not claim PROV conformance"
-    rejected_idea: "Claiming PROV alignment without having read the spec this pass"
+    evidence_standard: "Usage is an observed utilization, not a declaration; derivation is underpinned by an activity; generation precedes usage (PROV-CONSTRAINTS Constraint 37)"
+    failure_mode: "Treating a declared input as used or derived, or treating a delegation label as permission"
+    transferable_principle: "Declared input is not usage, and usage is not derivation. Derivation needs distinct influence evidence. Generation precedes downstream use. Delegation is responsibility, not permission."
+    szl_adaptation: "Read-only mapping in research/prov/prov_mapping.py. No historical receipt schema change and no PROV compliance claim."
+    rejected_idea: "Claiming PROV alignment or conformance; rewriting historical receipt schemas into PROV vocabulary"
     reviewer: "CTO seat 2026-12-22"
 
   - id: in-toto
