@@ -1,0 +1,187 @@
+{
+  "checkout_clean_after": true,
+  "checkout_clean_before": true,
+  "coffee_receipt_sha256": "40d17154e77642b437bc43a61ca649d3a74017b51965cfbdd31c441a863142b6",
+  "environment": {
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "container": false,
+    "hostname_sha256": "607aed5f4dd6a62422b33986bf1cccdabd8a2ab41acb7ea4eeac6644421df02f",
+    "lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "machine": "x86_64",
+    "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "python_executable_sha256": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "hold_reasons": [
+    "OWNER_SIGNER_UNAVAILABLE",
+    "OBSERVATION_UNSIGNED"
+  ],
+  "issue": 67,
+  "label": "forever-home-clean",
+  "limitations": [
+    "Unsigned observation. It cannot establish promotion, signed provenance, or production readiness.",
+    "Independent second environment is established only by comparing two observations with distinct environment identities."
+  ],
+  "recorded_at": "2026-12-26T15:45:55Z",
+  "schema": "szl.quartet.clean-replay-observation.v1",
+  "signed": false,
+  "source_commit": "7c09a84d70669264c392f99b30116b2389b387de",
+  "steps": [
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "run_tests.py"
+      ],
+      "exit_code": 0,
+      "id": "python-suite",
+      "log_sha256": "dcc5d68858b497828ed33a73dc9807ff12f7aeeba74564ff4ff3bb7caf9a27a5",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 0.815
+    },
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "-S",
+        "scripts/test_receipt_canonicalisation.py"
+      ],
+      "exit_code": 0,
+      "id": "receipt-canonicalisation",
+      "log_sha256": "83c6ec81044d7be3e319509010f03578f7e5aef6e583a4187863b8c14a4f1beb",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 0.032
+    },
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "-m",
+        "coffee.cli",
+        "examples/multilayer_absorber.coffee",
+        "--out",
+        "/home/stephen/szl_ops_20261226/nb5/replay/forever-home/coffee-receipt.json"
+      ],
+      "exit_code": 0,
+      "id": "coffee-demo",
+      "log_sha256": "6deae86228f300be236edaf4ad2710af1d5c77346a8c18b3a1cc86985472c584",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 0.032
+    },
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "scripts/test_quartet_receipts.py"
+      ],
+      "exit_code": 0,
+      "id": "quartet-receipts",
+      "log_sha256": "b3bd5f55482bdea9ac1a2aed49cc88e64439ede4d490e92d21f7b009c56fc651",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 0.114
+    },
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "scripts/test_quartet_verifier.py"
+      ],
+      "exit_code": 0,
+      "id": "quartet-verifier",
+      "log_sha256": "49c3b74006304f5e2a8c5c43f7be18a1ee737b69e616ab6d9a0a88b11440de74",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 0.615
+    },
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "scripts/test_quartet_integration.py",
+        "--results",
+        "/home/stephen/szl_ops_20261226/nb5/replay/forever-home/integration.json"
+      ],
+      "exit_code": 0,
+      "id": "quartet-integration",
+      "log_sha256": "70743a7ccb8dd542f6d0cd6d54db763238451dde69b104e633ac8b3e89101ee0",
+      "outputs": {
+        "integration.json": "8746f74d29670e01ef7852828b95affb3ebbfb6ef426618c228a65b94385a255"
+      },
+      "status": "PASS",
+      "wall_seconds": 1.917
+    },
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "-S",
+        "scripts/test_quartet_hf_binding.py",
+        "--receipt",
+        "/home/stephen/szl_ops_20261226/nb5/replay/forever-home/binding.json"
+      ],
+      "exit_code": 0,
+      "id": "quartet-hf-binding",
+      "log_sha256": "42e9d53c335269a7034fa8baeeb0567b708b011a360fe8a802e10a77a991730d",
+      "outputs": {
+        "binding.json": "42e9d53c335269a7034fa8baeeb0567b708b011a360fe8a802e10a77a991730d"
+      },
+      "status": "PASS",
+      "wall_seconds": 0.032
+    },
+    {
+      "cmd": [
+        "/usr/bin/python3",
+        "-B",
+        "-S",
+        "scripts/quartet_replay_fixture.py",
+        "self-test",
+        "--repo",
+        "."
+      ],
+      "exit_code": 0,
+      "id": "replay-fixture-self-test",
+      "log_sha256": "867846f7cfa8cdf1121cac084d87ec09d9e5d0dd06107764e74fab9840bea3f3",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 0.715
+    },
+    {
+      "cmd": [
+        "cargo",
+        "test",
+        "--locked",
+        "--manifest-path",
+        "rust/Cargo.toml"
+      ],
+      "exit_code": 0,
+      "id": "rust-kernel",
+      "log_sha256": "667c619cb6b8c519fd2efed57b45d711d95c43e37e17301c447631320b8f57c1",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 1.316
+    },
+    {
+      "cmd": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "id": "lean-stdlib",
+      "log_sha256": "0ab09076b6e55ff943988c5792001adaa6095c577ff3b9db5b6aba456d74472f",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 0.665
+    },
+    {
+      "cmd": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "id": "lean-mathlib",
+      "log_sha256": "7e81866e691dca650be386f537b1c2c50f232a4408960f648030c2d6db69e7ae",
+      "outputs": {},
+      "status": "PASS",
+      "wall_seconds": 356.667
+    }
+  ],
+  "verdict": "HOLD"
+}

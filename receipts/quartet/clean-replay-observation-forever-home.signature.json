@@ -1,0 +1,81 @@
+{
+  "algorithm": "Ed25519",
+  "domain": "szl.quartet.clean-replay-observation.v1",
+  "issue": 67,
+  "key_id": "55db482965a9fbfa2e283bf63d3d47ed32fbf76919d3d28e8b3797e9d7f76295",
+  "label": "forever-home-clean",
+  "note": "Detached signature over the observation bytes. The observation document remains the driver's unsigned HOLD record. A signature authenticates the observation; it does not change its verdict to PASS.",
+  "observation_bytes": 5501,
+  "observation_hold_reasons": [
+    "OWNER_SIGNER_UNAVAILABLE",
+    "OBSERVATION_UNSIGNED"
+  ],
+  "observation_schema": "szl.quartet.clean-replay-observation.v1",
+  "observation_sha256": "c4444602c1b9074b9201b64039e0331cac5edf82041fbb043e5bf2b1592ffd4a",
+  "observation_signed_flag": false,
+  "observation_verdict": "HOLD",
+  "receipt_status": "PASS",
+  "receipt_status_reasons": [],
+  "schema": "szl.quartet.replay-observation-signature.v1",
+  "signature_b64url": "3tj75pUNM7I4DPZ3RpB1RV2V15OIheBIR3gjvQEC4IzKadacJBGQ_-37utm08VLaBdYb8TeJ5r4JvHAEdovZBw",
+  "signed_at": "2026-12-26T15:50:43Z",
+  "signer_host": "forever-home",
+  "source_commit": "7c09a84d70669264c392f99b30116b2389b387de",
+  "steps": [
+    {
+      "exit_code": 0,
+      "id": "python-suite",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "receipt-canonicalisation",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "coffee-demo",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "quartet-receipts",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "quartet-verifier",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "quartet-integration",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "quartet-hf-binding",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "replay-fixture-self-test",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "rust-kernel",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "lean-stdlib",
+      "status": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "lean-mathlib",
+      "status": "PASS"
+    }
+  ]
+}
