@@ -1,0 +1,71 @@
+{
+  "actor": {
+    "id": "forever-home-quartet-signer",
+    "kind": "service",
+    "version": "nb5"
+  },
+  "authorization": {
+    "decision": "ALLOW",
+    "policy_sha256": "43312acb8770f81ac4fb576754ae4c185b3c9f14187585a744bacdb58ebf6325",
+    "reason": "Owner standing instruction to provision the production key and sign the clean-machine replay observation. All recorded replay steps passed on forever-home. The driver observation file itself stays HOLD because that driver never signs and never writes PASS."
+  },
+  "delegation": {
+    "expires_at": "2027-12-26T00:00:00Z",
+    "granted_by": "stephenlutar2-hash",
+    "issued_at": "2026-12-26T00:00:00Z",
+    "scope": "quartet-production-key-sample-and-replay-observation"
+  },
+  "disclosure": {
+    "public_fields": [
+      "source",
+      "inputs",
+      "stages",
+      "status"
+    ],
+    "redacted_fields": []
+  },
+  "environment": {
+    "cuda": null,
+    "gpu": null,
+    "kernel": "6.8.0-155-generic",
+    "os": "linux",
+    "python": "3.12.3"
+  },
+  "inputs": [
+    {
+      "bytes": 5501,
+      "license": "Apache-2.0",
+      "sha256": "c4444602c1b9074b9201b64039e0331cac5edf82041fbb043e5bf2b1592ffd4a",
+      "uri": "file://forever-home/szl_ops_20261226/nb5/replay/observation.json"
+    }
+  ],
+  "metrics": {},
+  "parent_trace_id": null,
+  "parity": {
+    "numeric_tolerance": 0.0,
+    "semantic": "PASS"
+  },
+  "receipt_id": "0ad1a3c3-07c8-4a00-9c12-9b9cb2e05440",
+  "schema": "szl.quartet.receipt.v1",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "55db482965a9fbfa2e283bf63d3d47ed32fbf76919d3d28e8b3797e9d7f76295",
+    "value": "UrXoL5EtDIPtcDnqbHzg-fpYdGy5T_jvYKkYrJrp5JHDI6ve71_dZrzT3OvK5qQg9XtOuju7sfgKIqjMQp43Cw"
+  },
+  "source": {
+    "commit": "7c09a84d70669264c392f99b30116b2389b387de",
+    "dirty": false,
+    "repo": "szl-holdings/szl-verified-frontier"
+  },
+  "stages": [
+    {
+      "ended_at": "2026-12-26T15:50:43Z",
+      "name": "clean-machine-replay-observation",
+      "output_sha256": "c4444602c1b9074b9201b64039e0331cac5edf82041fbb043e5bf2b1592ffd4a",
+      "started_at": "2026-12-26T15:45:55Z",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS",
+  "trace_id": "291cd648-f8ab-4476-8af0-dd74ad93fcd7"
+}

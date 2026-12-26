@@ -1,0 +1,15 @@
+{
+  "keys": [
+    {
+      "key_id": "55db482965a9fbfa2e283bf63d3d47ed32fbf76919d3d28e8b3797e9d7f76295",
+      "note": "Quartet production Ed25519 public key. Private key custody: forever-home /home/stephen/.szl_keys/quartet_prod_ed25519.pem, mode 0600, regular file, outside the repository.",
+      "owner": "stephen-lutar",
+      "public_key_pem_b64": "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQXhib1M4UzQrSGpXa1BKVEZmOG5udmQwTGlpaHRsSERIVXJ3dWRZOHp3ajg9Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo=",
+      "purpose": "production",
+      "revoked": false,
+      "valid_from": "2026-12-26T00:00:00Z",
+      "valid_to": "2027-12-26T00:00:00Z"
+    }
+  ],
+  "schema": "szl.quartet.key-registry.v1"
+}
