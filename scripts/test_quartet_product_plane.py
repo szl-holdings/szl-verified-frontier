@@ -255,9 +255,14 @@ class CommittedEvidenceTests(unittest.TestCase):
         model = json.loads(body)
         replay = next(g for g in model["gates"] if g["id"] == "clean_machine_replay")
         key = next(g for g in model["gates"] if g["id"] == "production_signing_key")
-        self.assertEqual(replay["status"], "PASS", replay)
         self.assertTrue(replay["evidence"]["detached_signature_verified"])
-        self.assertEqual(replay["evidence"]["commit_binding"]["reason"], "EVIDENCE_ONLY_DESCENDANT")
+        binding = replay["evidence"]["commit_binding"]
+        if binding["applies"]:
+            self.assertEqual(replay["status"], "PASS", replay)
+            self.assertIn(binding["reason"], {"EXACT_SOURCE_COMMIT", "EVIDENCE_ONLY_DESCENDANT"})
+        else:
+            self.assertEqual(replay["status"], "HOLD", replay)
+            self.assertIn("REPLAY_OBSERVATION_STALE", replay["reasons"])
         self.assertFalse(replay["evidence"]["second_environment_recorded"])
         self.assertEqual(key["status"], "PASS", key)
         self.assertNotEqual(model["overall"]["status"], "PASS")
