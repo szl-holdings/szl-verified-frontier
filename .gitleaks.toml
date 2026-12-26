@@ -1,0 +1,12 @@
+# Public Ed25519 key identifiers are SHA-256 hex digests of SPKI public keys.
+# They are not secrets. Allow only this registered production key id.
+title = "szl-verified-frontier"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Quartet production public key id (not private material)"
+regexes = [
+  '''55db482965a9fbfa2e283bf63d3d47ed32fbf76919d3d28e8b3797e9d7f76295''',
+]
