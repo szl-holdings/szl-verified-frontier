@@ -1,0 +1,63 @@
+{
+  "schema": "szl.quartet.prov-study.v1",
+  "issue": 71,
+  "study_status": "READ",
+  "read_at": "2026-12-26",
+  "reader": "automated HTTPS GET from the execution box; HTTP 200 for each document",
+  "earlier_blocked_read": {
+    "date": "2026-12-22",
+    "record": "research/leader-register.yaml entry w3c-prov-dm recorded NOT_READ because w3.org refused automated access",
+    "preserved": true
+  },
+  "sources": [
+    {
+      "document": "PROV-DM: The PROV Data Model",
+      "status": "W3C Recommendation 30 April 2013",
+      "url": "https://www.w3.org/TR/2013/REC-prov-dm-20130430/",
+      "http_status": 200,
+      "bytes": 271572,
+      "sha256": "5c925c21bc96c285b25017c3b90d82cf74251d07713b71fcb81ca60f873c9e88"
+    },
+    {
+      "document": "PROV-CONSTRAINTS: Constraints of the PROV Data Model",
+      "status": "W3C Recommendation 30 April 2013",
+      "url": "https://www.w3.org/TR/2013/REC-prov-constraints-20130430/",
+      "http_status": 200,
+      "bytes": 285333,
+      "sha256": "0e65d02339347af6f6e5744cb69a99cf56430e8fd9dd904ac476541634361287"
+    },
+    {
+      "document": "PROV-Overview",
+      "status": "W3C Working Group Note 30 April 2013",
+      "url": "https://www.w3.org/TR/prov-overview/",
+      "http_status": 200,
+      "bytes": 34025,
+      "sha256": "fc45beed479aef763da4dd6e11d1f92e0e7b91e9c19c30a0ed9ba279de36b556"
+    }
+  ],
+  "license": "W3C document; pages state W3C liability, trademark and document use rules apply. No specification text is copied into code.",
+  "sections_read": [
+    "PROV-DM 5.1.3 Generation",
+    "PROV-DM 5.1.4 Usage",
+    "PROV-DM 5.2.1 Derivation",
+    "PROV-DM 5.3.4 Delegation",
+    "PROV-DM 5.3.5 Influence",
+    "PROV-CONSTRAINTS 6.2 Constraint 37 (generation-precedes-usage)",
+    "PROV-CONSTRAINTS 6.2 Constraint 41 (derivation-usage-generation-ordering)"
+  ],
+  "adopted_principles": [
+    "A declared input is not a usage. Usage is the beginning of utilizing an entity by an activity (PROV-DM 5.1.4).",
+    "Derivation is a transformation, update, or construction of an entity from a pre-existing entity, underpinned by an activity (PROV-DM 5.2.1). Declaration alone is not derivation.",
+    "Generation completes production of a new entity, which becomes available for usage only after generation (PROV-DM 5.1.3). Constraint 37 requires generation to precede usage of that entity.",
+    "Delegation (actedOnBehalfOf) records responsibility between agents (PROV-DM 5.3.4). It is not an authorization decision.",
+    "Influence is the generic capacity to have an effect, including by usage and derivation (PROV-DM 5.3.5). Derivation in this mapping requires distinct influence evidence."
+  ],
+  "rejected": [
+    "Claiming PROV compliance or conformance.",
+    "Changing historical receipt schemas to PROV vocabulary.",
+    "Treating a delegation label as permission.",
+    "Reporting a declared-but-unread input as used or derived."
+  ],
+  "implementation": "research/prov/prov_mapping.py (read-only mapping) and scripts/test_prov_mapping.py",
+  "prov_compliance_claimed": false
+}
