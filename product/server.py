@@ -214,6 +214,10 @@ def make_handler(state: ProductState):
                                  "bounded_to": MAX_EVENTS, "events": events,
                                  "trace_id": trace}, trace)
                 return 200
+            if path == "/favicon.ico":
+                # No icon asset; answer explicitly so browsers do not log a 404.
+                self._send(204, b"", "image/x-icon", trace)
+                return 204
             if path in ("/", "/index.html"):
                 try:
                     body = UI_PATH.read_bytes()
