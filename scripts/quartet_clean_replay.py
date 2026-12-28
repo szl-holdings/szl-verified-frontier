@@ -8,7 +8,8 @@ and its verdict is HOLD unless an owner signature exists; this driver never
 signs and never reports PASS.
 
   run      execute one replay in this environment
-  compare  compare two observations from distinct environments
+  compare  require complete baseline records from two distinct environments
+           (agreement compares reports only and cannot admit a theorem)
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -74,6 +76,24 @@ def run_step(name, cmd, cwd, log_dir, env, outputs=()):
     return record
 
 
+def baseline_plan(out: Path) -> list:
+    """Full runbook baseline, including stages omitted by partial CI runs."""
+    py = sys.executable
+    return [
+        ("python-suite", [py, "run_tests.py"], ()),
+        ("receipt-canonicalisation", [py, "-S", "scripts/test_receipt_canonicalisation.py"], ()),
+        ("coffee-demo", [py, "-m", "coffee.cli", "examples/multilayer_absorber.coffee", "--out", str(out / "coffee-receipt.json")], ()),
+        ("quartet-receipts", [py, "scripts/test_quartet_receipts.py"], ()),
+        ("quartet-verifier", [py, "scripts/test_quartet_verifier.py"], ()),
+        ("quartet-integration", [py, "scripts/test_quartet_integration.py", "--results", str(out / "integration.json")], ("integration.json",)),
+        ("quartet-hf-binding", [py, "-S", "scripts/test_quartet_hf_binding.py", "--receipt", str(out / "binding.json")], ("binding.json",)),
+        ("replay-fixture-self-test", [py, "-B", "-S", "scripts/quartet_replay_fixture.py", "self-test", "--repo", "."], ()),
+        ("rust-kernel", ["cargo", "test", "--locked", "--manifest-path", "rust/Cargo.toml"], ()),
+        ("lean-stdlib", ["lake", "build"], ()),
+        ("lean-mathlib", ["lake", "build"], ()),
+    ]
+
+
 def run(args) -> int:
     repo = Path(args.repo).resolve()
     out = Path(args.out).resolve()
@@ -83,27 +103,14 @@ def run(args) -> int:
     commit = git(repo, "rev-parse", "HEAD")
     dirty = bool(git(repo, "status", "--porcelain"))
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-    py = sys.executable
     steps = []
-    plan = [
-        ("python-suite", [py, "run_tests.py"], ()),
-        ("receipt-canonicalisation", [py, "-S", "scripts/test_receipt_canonicalisation.py"], ()),
-        ("coffee-demo", [py, "-m", "coffee.cli", "examples/multilayer_absorber.coffee", "--out", str(out / "coffee-receipt.json")], ()),
-        ("quartet-receipts", [py, "scripts/test_quartet_receipts.py"], ()),
-        ("quartet-verifier", [py, "scripts/test_quartet_verifier.py"], ()),
-        ("quartet-integration", [py, "scripts/test_quartet_integration.py", "--results", str(out / "integration.json")], ("integration.json",)),
-        ("quartet-hf-binding", [py, "-S", "scripts/test_quartet_hf_binding.py", "--receipt", str(out / "binding.json")], ("binding.json",)),
-        ("replay-fixture-self-test", [py, "-B", "-S", "scripts/quartet_replay_fixture.py", "self-test", "--repo", "."], ()),
-    ]
-    if not args.skip_rust:
-        plan.append(("rust-kernel", ["cargo", "test", "--locked", "--manifest-path", "rust/Cargo.toml"], ()))
-    if not args.skip_lean:
-        plan.append(("lean-stdlib", ["lake", "build"], ()))
-    for name, cmd, outputs in plan:
-        cwd = repo / "lean" if name == "lean-stdlib" else repo
+    for name, cmd, outputs in baseline_plan(out):
+        if args.skip_rust and name == "rust-kernel":
+            continue
+        if args.skip_lean and name in ("lean-stdlib", "lean-mathlib"):
+            continue
+        cwd = repo / {"lean-stdlib": "lean", "lean-mathlib": "lean-mathlib"}.get(name, ".")
         steps.append(run_step(name, cmd, cwd, out, env, outputs))
-    if not args.skip_lean:
-        steps.append(run_step("lean-mathlib", ["lake", "build"], repo / "lean-mathlib", out, env))
 
     dirty_after = bool(git(repo, "status", "--porcelain"))
     failed = [s["id"] for s in steps if s["status"] == "FAIL"]
@@ -129,7 +136,7 @@ def run(args) -> int:
             "platform": platform.platform(),
             "machine": platform.machine(),
             "python": platform.python_version(),
-            "python_executable_sha256": sha256_file(Path(py)),
+            "python_executable_sha256": sha256_file(Path(sys.executable)),
             "rustc": tool_version(["rustc", "--version"]),
             "cargo": tool_version(["cargo", "--version"]),
             "lean": tool_version(["lean", "--version"]),
@@ -176,6 +183,46 @@ def compare_coffee(path_a: Path, path_b: Path) -> dict:
     }
 
 
+def index_steps(obs: dict, tag: str, reasons: list[str]) -> dict:
+    """Never let a later PASS obscure a duplicate or malformed record."""
+    steps = obs.get("steps")
+    if not isinstance(steps, list):
+        reasons.append("INVALID_STEPS:" + tag)
+        return {}
+    indexed = {}
+    for step in steps:
+        sid = step.get("id") if isinstance(step, dict) else None
+        if not isinstance(sid, str) or not sid.strip():
+            reasons.append("INVALID_STEP_ID:" + tag)
+        elif sid in indexed:
+            reasons.append(f"DUPLICATE_STEP:{tag}:{sid}")
+            indexed[sid] = {}
+        else:
+            indexed[sid] = step
+    return indexed
+
+
+def step_status(step, tag, sid, expected_cmd, reasons) -> str:
+    if step is None:
+        reasons.append(f"MISSING_STEP:{tag}:{sid}")
+        return "UNKNOWN"
+    status = step.get("status")
+    if status != "PASS":
+        reasons.append("STEP_NOT_PASS:" + sid)
+        return status if isinstance(status, str) and status.strip() else "UNKNOWN"
+    code = step.get("exit_code")
+    if type(code) is not int or code != 0:
+        reasons.append(f"STEP_EXIT_NOT_ZERO:{tag}:{sid}")
+        return "UNKNOWN"
+    if sid in ("lean-stdlib", "lean-mathlib"):
+        log = step.get("log_sha256")
+        if (step.get("cmd") != expected_cmd or not isinstance(log, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", log)):
+            reasons.append(f"LEAN_BUILD_EVIDENCE_INCOMPLETE:{tag}:{sid}")
+            return "UNKNOWN"
+    return "PASS"
+
+
 def compare(args) -> int:
     a = json.loads(Path(args.a).read_text(encoding="utf-8"))
     b = json.loads(Path(args.b).read_text(encoding="utf-8"))
@@ -189,22 +236,32 @@ def compare(args) -> int:
                (eb.get("hostname_sha256"), eb.get("platform"), eb.get("container"))
     if not distinct:
         reasons.append("ENVIRONMENTS_NOT_DISTINCT")
-    sa = {s["id"]: s for s in a.get("steps", [])}
-    sb = {s["id"]: s for s in b.get("steps", [])}
+    sa = index_steps(a, "A", reasons)
+    sb = index_steps(b, "B", reasons)
     if set(sa) != set(sb):
         reasons.append("STEP_SET_MISMATCH")
+    required = {name: cmd for name, cmd, _ in baseline_plan(Path("."))}
     step_results = {}
-    for sid in sorted(set(sa) & set(sb)):
-        same_exit = sa[sid]["exit_code"] == sb[sid]["exit_code"]
-        step_results[sid] = {"a": sa[sid]["status"], "b": sb[sid]["status"], "exit_equal": same_exit}
-        if sa[sid]["status"] != "PASS" or sb[sid]["status"] != "PASS":
-            reasons.append("STEP_NOT_PASS:" + sid)
+    for sid in sorted(required.keys() | set(sa) | set(sb)):
+        row = {
+            "a": step_status(sa.get(sid), "A", sid, required.get(sid), reasons),
+            "b": step_status(sb.get(sid), "B", sid, required.get(sid), reasons),
+        }
+        left = sa.get(sid, {}).get("exit_code")
+        right = sb.get(sid, {}).get("exit_code")
+        row["exit_equal"] = type(left) is int and type(right) is int and left == right
+        step_results[sid] = row
     coffee = compare_coffee(Path(args.a).parent / "coffee-receipt.json",
                             Path(args.b).parent / "coffee-receipt.json")
     if coffee["status"] != "AGREE":
         reasons.append("COFFEE_" + coffee["status"])
     for obs, tag in ((a, "A"), (b, "B")):
-        if not obs.get("checkout_clean_before") or not obs.get("checkout_clean_after"):
+        holds = obs.get("hold_reasons", [])
+        if not isinstance(holds, list) or any(
+            r not in ("OWNER_SIGNER_UNAVAILABLE", "OBSERVATION_UNSIGNED") for r in holds
+        ):
+            reasons.append("OBSERVATION_ON_HOLD:" + tag)
+        if obs.get("checkout_clean_before") is not True or obs.get("checkout_clean_after") is not True:
             reasons.append("CHECKOUT_NOT_CLEAN:" + tag)
     reasons.append("OWNER_SIGNER_UNAVAILABLE")
     result = {
@@ -212,6 +269,11 @@ def compare(args) -> int:
         "source_commit": a.get("source_commit"),
         "environments_distinct": distinct,
         "steps": step_results,
+        "independent_proof_status": "UNKNOWN",
+        "limitations": [
+            "Comparison checks recorded results only. It runs no proof checker and does not inspect logs.",
+            "Lean build agreement cannot establish independent theorem verification.",
+        ],
         "coffee_receipt_sha256": {"a": a.get("coffee_receipt_sha256"), "b": b.get("coffee_receipt_sha256")},
         "coffee_comparison": coffee,
         "agreement": not [r for r in reasons if r != "OWNER_SIGNER_UNAVAILABLE"],
