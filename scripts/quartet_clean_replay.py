@@ -136,7 +136,7 @@ def run(args) -> int:
             "platform": platform.platform(),
             "machine": platform.machine(),
             "python": platform.python_version(),
-            "python_executable_sha256": sha256_file(Path(py)),
+            "python_executable_sha256": sha256_file(Path(sys.executable)),
             "rustc": tool_version(["rustc", "--version"]),
             "cargo": tool_version(["cargo", "--version"]),
             "lean": tool_version(["lean", "--version"]),
