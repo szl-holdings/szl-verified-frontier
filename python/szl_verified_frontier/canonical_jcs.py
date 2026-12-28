@@ -7,6 +7,13 @@ algorithm. New receipts may opt into receipt_sha256_jcs.
 The encoder fails closed for values that cannot have one interoperable
 serialization. JSON numbers use the ECMAScript-compatible shortest form that
 RFC 8785 requires, and object keys are ordered by UTF-16 code units.
+
+Values nested more than 128 levels deep are refused. RFC 8785 sets no limit,
+but the Rust receipt reader (rust/src/receipt.rs) stops at 128, so a digest of
+anything deeper could be issued here and never confirmed there. Levels are
+counted as the reader counts them: the outermost value is level 1, and every
+value inside an array or object, scalars included, is one level deeper. The
+legacy receipt_sha256 does not use this module and has no such limit.
 """
 from __future__ import annotations
 
@@ -23,6 +30,9 @@ class CanonicalisationError(ValueError):
 # silently producing a digest that another IEEE-754 implementation cannot
 # reproduce.
 _MAX_SAFE_INTEGER = 2**53 - 1
+
+# Must equal the depth limit of Parser::value in rust/src/receipt.rs.
+_MAX_NESTING = 128
 
 _ESCAPES = {
     0x08: "\\b",
@@ -97,6 +107,14 @@ def number(value) -> str:
 
 
 def encode(value) -> str:
+    return _encode(value, 1)
+
+
+def _encode(value, level) -> str:
+    if level > _MAX_NESTING:
+        raise CanonicalisationError(
+            "nesting exceeds %d levels" % _MAX_NESTING
+        )
     if value is None:
         return "null"
     if value is True:
@@ -108,7 +126,7 @@ def encode(value) -> str:
     if isinstance(value, (int, float)):
         return number(value)
     if isinstance(value, (list, tuple)):
-        return "[" + ",".join(encode(item) for item in value) + "]"
+        return "[" + ",".join(_encode(item, level + 1) for item in value) + "]"
     if isinstance(value, dict):
         for key in value:
             if not isinstance(key, str):
@@ -118,7 +136,7 @@ def encode(value) -> str:
         except UnicodeEncodeError:
             raise CanonicalisationError("object key contains a lone surrogate") from None
         return "{" + ",".join(
-            _string(key) + ":" + encode(value[key]) for key in ordered
+            _string(key) + ":" + _encode(value[key], level + 1) for key in ordered
         ) + "}"
     raise CanonicalisationError("unsupported type %r" % (type(value),))
 

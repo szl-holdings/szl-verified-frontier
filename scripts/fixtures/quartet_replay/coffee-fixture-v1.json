@@ -110,8 +110,8 @@
     },
     {
       "path": "python/szl_verified_frontier/canonical_jcs.py",
-      "sha256": "a00f58a8b7bd17adc88647c0f72667b6444e6222d3e1c3ef2202379f9416432b",
-      "bytes": 4411,
+      "sha256": "4bdfe27b5ea33588f7b69ff0885104af9aa01dd4117708604326f4f154e8b9cc",
+      "bytes": 5176,
       "license": "Apache-2.0"
     }
   ],
@@ -149,5 +149,5 @@
   ],
   "recipeSha256": "a518e2a2d5443250fdd7aafcd4368add1bb0407b85cb58fb7d7cab70a10a0353",
   "driverSha256": "19a9b8a3630d2a305273ae4a7beded01a9a2a77d50037a9f910141b5416f6c6d",
-  "fixtureSha256": "388a65e4475914caf6509ffda0b5b1697e08bfcc8b6bfbb2a9d1d9a4a523f674"
+  "fixtureSha256": "9bdebfea964f4d1cdf83b9f596070322a4f9ece44037d0242bcad833b332a8a1"
 }

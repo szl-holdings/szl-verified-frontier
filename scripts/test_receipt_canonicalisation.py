@@ -61,6 +61,10 @@ LEGACY_SHA256 = (
 JCS_SHA256 = (
     "86c980b7f27f28acc048b417f1ff18dd7969f3db594b241b4d4729ac18be011e"
 )
+# The legacy digest of nested("mixed", 200, 1), taken before the JCS limit existed.
+LEGACY_DEEP_SHA256 = (
+    "b332609d8a0032fceef3e4a6d5f01bf5c4c0220831e20af31a8de5c7df3a03b3"
+)
 
 
 ASCII_RECEIPT = {
@@ -76,6 +80,34 @@ ASCII_RECEIPT = {
 ASCII_SHA256 = (
     "c987904fa2270f7cdd8220ae8f1520e4053cc418b7c05086f5eaf5a285c9337d"
 )
+
+
+# Nesting is counted as rust/src/receipt.rs counts it: the outermost value is
+# level 1 and every value inside a container, scalars included, is one level
+# deeper. tests/differential/differential_receipt_jcs.py runs these same vectors
+# through the Rust reader.
+NESTING_LIMIT = 128
+
+
+def nested(shape, levels, leaf):
+    """An object whose innermost value, leaf, sits at exactly this level."""
+    value = leaf
+    for level in range(levels - 1, 0, -1):
+        as_object = level == 1 or shape == "objects" or (
+            shape == "mixed" and level % 2)
+        value = {"a": value} if as_object else [value]
+    return value
+
+
+# (label, value, whether both languages must accept it)
+NESTING_VECTORS = [
+    ("%s, %s at level %d" % (shape, name, levels),
+     nested(shape, levels, leaf), levels <= NESTING_LIMIT)
+    for shape in ("arrays", "objects", "mixed")
+    for name, leaf in (("number", 1), ("string", "x"), ("null", None),
+                       ("empty array", []), ("empty object", {}))
+    for levels in (127, 128, 129)
+]
 
 
 def _must_raise(call, label):
@@ -110,6 +142,40 @@ def main() -> int:
             _must_raise(lambda value=value: J.encode(value), label)
         except AssertionError as exc:
             failures.append(str(exc))
+
+    for label, value, accepted in NESTING_VECTORS:
+        try:
+            if accepted:
+                got = J.encode(value)
+                expected = json.dumps(value, separators=(",", ":"))
+                if got != expected:
+                    failures.append("nesting: %s -> %r" % (label, got))
+            else:
+                _must_raise(lambda value=value: J.encode(value), label)
+        except (AssertionError, J.CanonicalisationError) as exc:
+            failures.append("nesting: %s: %s" % (label, exc))
+
+    # Far past the limit the answer must still be the named error, not
+    # RecursionError, whichever public function was called.
+    cycle = []
+    cycle.append(cycle)
+    for label, value in (
+        ("100000 nested arrays", nested("arrays", 100000, 1)),
+        ("100000 nested objects", nested("objects", 100000, 1)),
+        ("list that contains itself", cycle),
+    ):
+        for call in (J.encode, J.dumpb, J.sha256_of, E.receipt_sha256_jcs):
+            try:
+                _must_raise(lambda: call(value), label)
+            except (AssertionError, RecursionError) as exc:
+                failures.append("%s: %s: %s: %s" % (
+                    call.__name__, label, type(exc).__name__, exc))
+
+    # The limit belongs to the JCS path. The legacy digest is what existing
+    # prior_receipt links were built with, so it must not start refusing.
+    deep = nested("mixed", 200, 1)
+    if E.receipt_sha256(deep) != LEGACY_DEEP_SHA256:
+        failures.append("legacy digest of a 200-level value moved")
 
     legacy = E.receipt_sha256(DIGEST_RECEIPT)
     if legacy != LEGACY_SHA256:
@@ -148,6 +214,7 @@ def main() -> int:
         failures.append("audit ASCII/integer control is not reproducible and honest")
 
     print("serialisation vectors: %d" % len(SERIALISATION_VECTORS))
+    print("nesting vectors: %d" % len(NESTING_VECTORS))
     print("legacy sha256 : %s" % legacy)
     print("jcs    sha256 : %s" % jcs)
     if failures:

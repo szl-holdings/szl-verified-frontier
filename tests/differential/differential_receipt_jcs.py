@@ -16,8 +16,10 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
+sys.path.insert(0, str(REPO / "scripts"))
 from szl_verified_frontier import canonical_jcs as J  # noqa: E402
 from szl_verified_frontier import emit_receipt as E  # noqa: E402
+from test_receipt_canonicalisation import NESTING_VECTORS  # noqa: E402
 
 
 def strict_object(pairs):
@@ -308,6 +310,27 @@ class ReceiptReaderAcceptance(unittest.TestCase):
                     with self.assertRaises((ValueError, UnicodeError)):
                         strict_load(path)
                     self.reject(path, error)
+
+    def test_nesting_limit_is_the_same_in_both_languages(self):
+        verdicts = set()
+        with tempfile.TemporaryDirectory() as directory:
+            for index, (label, value, accepted) in enumerate(NESTING_VECTORS):
+                with self.subTest(label=label):
+                    verdicts.add(accepted)
+                    # The vector is the whole receipt: "a" is an extra member
+                    # of the root object, so its levels are the vector's own.
+                    receipt = {**self.parent, **value}
+                    path = self.write(directory, f"nested-{index}.json", receipt)
+                    self.assertEqual(strict_load(path), receipt)
+                    if accepted:
+                        self.check_digest(path, receipt, "legacy")
+                        self.check_digest(path, receipt, "jcs")
+                    else:
+                        self.reject(path, "JSON nesting exceeds 128 levels")
+                        with self.assertRaisesRegex(J.CanonicalisationError,
+                                                    "nesting exceeds 128 levels"):
+                            E.receipt_sha256_jcs(receipt)
+        self.assertEqual(verdicts, {True, False})
 
     def test_python_producer_field_contract(self):
         produced = E.make_receipt(
